@@ -54,6 +54,66 @@
       "alt": "学员在课桌前听讲",
       "w": 1200,
       "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-09.jpg",
+      "alt": "老师在大屏前讲解",
+      "w": 900,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-10.jpg",
+      "alt": "老师在电脑前指导学员",
+      "w": 911,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-11.jpg",
+      "alt": "学员在课堂上操作电脑",
+      "w": 900,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-12.jpg",
+      "alt": "课堂展示物理实验页面",
+      "w": 1170,
+      "h": 658
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-13.jpg",
+      "alt": "老师与学员合影",
+      "w": 1170,
+      "h": 651
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-14.jpg",
+      "alt": "物理实验页面的现场演示",
+      "w": 1200,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-15.jpg",
+      "alt": "活动现场交流",
+      "w": 1200,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/video-frame-01.jpg",
+      "alt": "课堂实作全景（视频截图）",
+      "w": 1600,
+      "h": 900
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/video-frame-02.jpg",
+      "alt": "老师讲解 AI 工具（视频截图）",
+      "w": 1600,
+      "h": 900
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/video-frame-03.jpg",
+      "alt": "老师指导学员操作电脑（视频截图）",
+      "w": 900,
+      "h": 1600
     }
   ],
   "videoPoster": "./assets/events/camp-2026-12-19/video-poster.jpg",
