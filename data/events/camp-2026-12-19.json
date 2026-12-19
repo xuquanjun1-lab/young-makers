@@ -59,9 +59,9 @@
   "videoPoster": "./assets/events/camp-2026-12-19/video-poster.jpg",
   "resourcesUrl": "https://tcnc5bt9avms.feishu.cn/wiki/CNXRw52imiqKTEkKTWxcNVjXntf",
   "sections": [
-    "photos",
     "video",
-    "works"
+    "works",
+    "photos"
   ],
   "galleryHeading": "这半天，他们是这样度过的",
   "worksHeading": "半天做出来的，点开就能体验",
