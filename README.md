@@ -1,7 +1,7 @@
 # 少年创想家官网
 
-正式网址 [youngmakers.com.cn](https://youngmakers.com.cn/)。
+正式网址 [youngmakers.com.cn](https://youngmakers.com.cn/)。域名接管完成前，可访问 [GitHub Pages](https://xuquanjun1-lab.github.io/young-makers/) 查看新仓库的发布版本。
 
-本分支根目录存放 GitHub Pages 发布文件。正式域名的发布绑定仍待切换。入口是 `index.html`，样式、图片与脚本单独传输。学习区组件滚动接近后加载。部署文件由源码分支的 `npm run build:static` 生成。保留根目录的 `CNAME` 和 `.nojekyll`。
+GitHub Pages 发布 `main` 分支根目录。通过 Codex 或 Git 修改时，将验证过的改动推送或合并到 `main`，GitHub Pages 会自动部署。活动列表在 `data/past-events.json`，单场详情在 `data/events/<slug>.json`，现场照片位于 `assets/events/`，站内作品位于 `works/`。
 
-开发代码、设计文档和构建说明见 [source 分支](https://github.com/xuquanjun1-lab/young-makers/tree/source)。
+页面源码、技术文档和静态构建命令见 [source 分支](https://github.com/xuquanjun1-lab/young-makers/tree/source)。重新构建发布文件时，保留已有的活动数据、素材、作品以及 Pages 生成的 `CNAME`。
