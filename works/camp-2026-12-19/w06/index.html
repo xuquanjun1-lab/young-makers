@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html data-page-node-id="C5orwN6Waao45caQ3MAc09" lang="zh-CN">
+<head data-page-node-id="qwScq3fszFI4SQCoABC1Cy">
+<meta data-page-node-id="r7c6EjD9QAx1TycAB5jCsA" charset="UTF-8">
+<meta data-page-node-id="2ypfIXkfV1KQaKysSA8xix" content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport">
+<title data-page-node-id="9WTk8ckDVxLXSLnaRXrxnN" data-pnid-children="hT9xVIGXZdFlJcvWnftvkJ">海滩导弹守卫战</title>
+<style data-page-node-id="slno97EBDXndCmlUOJI7sr" data-pnid-children="X1QI9RPNFyW6wJx59vzAMw">
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #0b1b2b;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; touch-action: manipulation;
+  }
+  #wrap {
+    position: relative;
+    width: min(100vw, 960px);
+    aspect-ratio: 960 / 600;
+    max-height: 100vh;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #8fd3f4;
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  .hud {
+    position: absolute; top: 12px; left: 14px; right: 14px;
+    display: flex; gap: 10px; align-items: center;
+    pointer-events: none;
+  }
+  .chip {
+    background: rgba(9,30,50,.55);
+    color: #fff;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,.22);
+    white-space: nowrap;
+  }
+  .chip b { color: #ffd54f; font-size: 17px; }
+  .chip.spacer { margin-left: auto; background: rgba(9,30,50,.4); }
+  #lives { letter-spacing: 1px; font-size: 16px; }
+  .miss { color: rgba(255,255,255,.75); font-size: 12px; font-weight: 600; }
+
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(6,24,40,.62), rgba(6,24,40,.82));
+    color: #fff; text-align: center;
+    padding: 20px;
+    z-index: 5;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h1 {
+    font-size: clamp(28px, 5.2vw, 52px);
+    letter-spacing: 2px;
+    text-shadow: 0 4px 0 rgba(0,0,0,.25);
+    margin-bottom: 6px;
+  }
+  .overlay h1 span { color: #ffd54f; }
+  .overlay p { font-size: clamp(13px, 2vw, 16px); line-height: 1.9; color: #d6eaf8; max-width: 520px; }
+  .overlay .tips {
+    margin: 16px 0 22px; padding: 12px 20px;
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 12px;
+    font-size: clamp(12px, 1.9vw, 15px);
+  }
+  .overlay .tips em { color: #ffd54f; font-style: normal; font-weight: 700; }
+  button {
+    font-family: inherit;
+    font-size: clamp(15px, 2.4vw, 19px);
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #17324a;
+    background: linear-gradient(180deg, #ffe082, #ffb300);
+    border: 0;
+    padding: 13px 42px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c77f00, 0 10px 22px rgba(0,0,0,.35);
+    transition: transform .1s, box-shadow .1s;
+  }
+  button:active { transform: translateY(4px); box-shadow: 0 2px 0 #c77f00, 0 5px 12px rgba(0,0,0,.35); }
+  .pause-btn {
+    pointer-events: auto;
+    cursor: pointer;
+    background: rgba(9,30,50,.65);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .pause-btn:hover { background: rgba(9,30,50,.9); }
+  .shop-balance { margin: 6px 0 2px; font-size: 15px; color: #d6eaf8; }
+  .shop-balance b { color: #ffd54f; font-size: 26px; margin-left: 6px; }
+  .goods {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px; width: min(680px, 94%); margin: 14px 0 20px;
+  }
+  .good {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 12px; padding: 10px 12px; text-align: left;
+  }
+  .gicon { font-size: 26px; width: 36px; flex: none; text-align: center; }
+  .ginfo { flex: 1; min-width: 0; }
+  .gname { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .glv { font-size: 11px; color: #9fd8ff; font-weight: 600; margin-left: 5px; }
+  .gdesc { font-size: 11px; color: #b9d9e8; margin-top: 3px; line-height: 1.35; }
+  .buy {
+    font-size: 13px; font-weight: 800; letter-spacing: 0;
+    padding: 8px 13px; border-radius: 999px; border: 0;
+    background: linear-gradient(180deg,#ffe082,#ffb300); color: #17324a;
+    cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 #c77f00;
+  }
+  .buy.off {
+    background: rgba(255,255,255,.15); color: rgba(255,255,255,.5);
+    box-shadow: none; cursor: not-allowed;
+  }
+  .buy:not(.off):active { transform: translateY(2px); box-shadow: 0 1px 0 #c77f00; }
+  .quiz-box {
+    width: min(620px, 94%);
+    background: rgba(9,30,50,.7);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 18px;
+    padding: 22px 26px;
+  }
+  .quiz-tag {
+    display: inline-block; color: #ffd54f; font-size: 12px; font-weight: 800;
+    letter-spacing: 2px; border: 1px solid rgba(255,213,79,.5);
+    border-radius: 999px; padding: 4px 12px; margin-bottom: 14px;
+  }
+  .quiz-q { font-size: clamp(19px, 3vw, 27px); font-weight: 700; line-height: 1.5; margin-bottom: 16px; }
+  .blank { display: inline-block; min-width: 66px; border-bottom: 3px solid #ffd54f; color: #ffd54f; }
+  .quiz-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .opt {
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    padding: 12px 14px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.1); color: #fff;
+    cursor: pointer; text-align: left; box-shadow: none;
+    transition: background .15s, transform .1s;
+  }
+  .opt:hover:not(:disabled) { background: rgba(255,255,255,.22); }
+  .opt:active:not(:disabled) { transform: translateY(2px); }
+  .opt:disabled { cursor: not-allowed; opacity: .55; }
+  .opt.wrong { background: rgba(229,57,53,.8); border-color: #ff8a80; opacity: 1; }
+  .opt.correct { background: rgba(67,160,71,.85); border-color: #b9f6ca; opacity: 1; }
+  .quiz-msg { margin: 14px 0 2px; font-size: 14px; color: #b9d9e8; min-height: 20px; }
+  .quiz-msg.bad { color: #ff8a80; font-weight: 800; }
+  .quiz-giveup {
+    font-size: 13px; font-weight: 700; letter-spacing: 0;
+    background: transparent; color: rgba(255,255,255,.65);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 8px 18px; box-shadow: none; margin-top: 10px;
+  }
+  .quiz-giveup:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+  .quiz-giveup:disabled { opacity: .35; cursor: not-allowed; }
+  @media (max-width: 700px) {
+    .quiz-opts { grid-template-columns: 1fr; }
+    .quiz-q { font-size: 18px; }
+
+    .goods { grid-template-columns: 1fr; }
+    .gdesc { display: none; }
+    #miss { display: none; }
+  }
+  .final { font-size: clamp(15px, 2.6vw, 20px); margin: 6px 0 22px; }
+  .final b { color: #ffd54f; font-size: 1.5em; }
+  .badge {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    color: #fff; background: rgba(198,40,40,.85);
+    padding: 6px 18px; border-radius: 999px;
+    font-weight: 800; font-size: 14px; letter-spacing: 1px;
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+  }
+  .badge.show { opacity: 1; }
+</style>
+</head>
+<body data-page-node-id="Xd3qsXZ2AZ0wQ3P6a1BspM">
+<div data-page-node-id="xZQLludD5YIyWLfCY488tR" id="wrap">
+  <canvas data-page-node-id="urrOgqfSbHvqiG2JZ8X9AS" id="game"></canvas>
+
+  <div data-page-node-id="fxcnxzWRsyK91DbeIrOdgl" class="hud">
+    <div data-page-node-id="Vh2IlE2GoioAbGjw0Ryvik" class="chip"><!--pnid:SrFGguGPtQY2us9CbyYkPq-->分数 <b data-page-node-id="h7HmeNeCB0bKRLBQ006cHY" id="score"><!--pnid:FQObZ7jEHNUs2gwfbXlzF4-->0</b></div>
+    <div data-page-node-id="QwDhEfwUr5RZxF7bOf60Ob" class="chip"><!--pnid:NQTiBr94pIo1Wr46NzVafJ-->生命 <span data-page-node-id="SJSHRh7NU8rfZa4aolMKJn" id="lives"><!--pnid:5sZ5y2syyTpR2ybaAx3fXF-->❤️❤️❤️❤️❤️</span></div>
+    <div data-page-node-id="4mvugSJPDLeDZjMBixyEjq" class="chip"><!--pnid:x4FzGbPGJCQdPhPWZtZQcM-->第 <b data-page-node-id="ZPZgWWGEvKXioaR68eHi5I" id="wave"><!--pnid:xxQbguH5wsBhFqw2NsRfwP-->1</b><!--pnid:ZiEYVUPhMiE7L5wsfYAT0X--> 波</div>
+    <div data-page-node-id="rwptXjkf32wTNEIWsgi00E" class="chip"><!--pnid:iBL2XN6euPKgHjhkyLwcC4-->积分 <b data-page-node-id="BBENLQTEqbAzEVYSWhVNkk" id="coins"><!--pnid:pNSebZZ2se2ej4hnRugBbt-->0</b></div>
+    <div data-page-node-id="GfAoAFMNAPFodq4pXyFNEH" class="chip"><!--pnid:kVRfN4p2W6W9BNrWuJKP0f-->弹<b data-page-node-id="66kaypgUHyWQcOeAnwAeqc" id="shotN"><!--pnid:r8StrcN8YVPfMNHsDHqZ6n-->1</b><!--pnid:EdgZBjmhzdQAkjkikdWwaK--> · 力<b data-page-node-id="E5jEkTHhaFCOohyJffHoUO" id="powerN"><!--pnid:Oxfw4L4J5iCpXhNSwnVMPW-->1</b><!--pnid:84yTD1LQ2On8IS9HWdXxqk--> · 台<b data-page-node-id="ZBtpsX8rweXaiT4I2EI4SX" id="turretN"><!--pnid:fEybgbLdC0SjEdQyBrbJ8s-->1</b></div>
+    <div data-page-node-id="Togk1qZxb9LwlEwSA3eN8v" class="chip spacer miss" id="miss"><!--pnid:MAaTXXc3NIwSeH6jIxBaNl-->命中率 100%</div>
+    <div data-page-node-id="lFU6go8dPEXrtpPSSG3Z9A" class="pause-btn" id="shopBtn"><!--pnid:lkClhQ7iviZQP2qhMDs1pa-->🛒 商店</div>
+    <div data-page-node-id="sBuDUaugVlmQmOA2QHWeBh" class="pause-btn" id="pauseBtn"><!--pnid:LOpua6DIwalv1swh4uYAZh-->⏸ 暂停</div>
+  </div>
+
+  <div data-page-node-id="qCHORBFgXcrDty8Dq7K8KR" class="badge" id="badge"><!--pnid:apjrit89U3oSIcRt5TlGal-->新一波来袭！</div>
+
+  <div data-page-node-id="jbS37pxUHbwor84MWbaIs3" class="overlay" id="startScreen">
+    <h1 data-page-node-id="RoIuuNCQ3s5KRNkK8pkKCb"><!--pnid:9jBnB4UQSBwWYJ2TfghKVy-->🏖️ 海滩<span data-page-node-id="dzWykJDNhFuCdofb1hY7MU"><!--pnid:OZvEenXlEFdQdK2u6GCf4K-->导弹</span><!--pnid:kTiVi2CaNor2oz2lmfEMvO-->守卫战</h1>
+    <p data-page-node-id="HeA3oJgSFKb2GOH4BBGX6x"><!--pnid:e8RDnqOqYBP4HEwxCyhElS-->怪兽正从海里爬向你的基地。<br data-page-node-id="3OHmaNCpcXsJO66b5eqh8M"><!--pnid:Vm1spIjU8jAQYFDYi2gOwv-->点击或触摸屏幕任意位置发射导弹，把它们炸回大海！</p>
+    <div data-page-node-id="YMBrC27IfULjebTsQksrYL" class="tips"><!--pnid:d0sdzfqVLfqlsurgFpe1Og-->
+      ♾️ 无尽波次：越往后怪兽越快、越硬、越密<br data-page-node-id="u9F7kQbz1XhnYZo30uHmgg"><!--pnid:3aJ2wXDtU5Sw66sHK5Zs7p-->
+      📝 <em data-page-node-id="CG1US2ncsa5cU6WUZfLiKB"><!--pnid:lOZtSlmRufJJpNRbSDYiTn-->每次射击前必须答对一道英语题</em><!--pnid:QTvB3ldsFMcjs7jOJd2S7T-->，答对后全部炮台齐射<br data-page-node-id="DYV1a3XztT40ENHrV1CORQ"><!--pnid:YkoBaPQY1z0UcX9qk6Dsy3-->
+      ❌ 答错则锁定 <em data-page-node-id="z9TjjfOjsak9SR370L0rR8"><!--pnid:g1b7JnjPn1cr2IdVrzQ0e0-->3 秒</em><!--pnid:gSXGG4csr85acKc3kAIC0q--> 不能射击，之后自动换题<br data-page-node-id="MjODxPYvKqY5VPH2UhZQLw"><!--pnid:k87kG0AyQhao0uZ1rnBNyD-->
+      💥 爆炸范围内的怪兽一起受伤　·　🛒 击杀怪兽得积分升级火力<br data-page-node-id="mcfdDWrUZq49Qmlg77ObZC"><!--pnid:DPX6jFTX6YbEy6vNcNi5qY-->
+      ⌨️ <em data-page-node-id="iy4ZJrGDKoOxV1He8t3mxe"><!--pnid:J4d316P5ILaEQqUIbyfuND-->P</em><!--pnid:sxaCEJBb2LjdOcTEWQOUha-->/<em data-page-node-id="ANKxHkRG6AKbhkQXv2SmCu"><!--pnid:njeVM9jijkuhWURU5RR1f1-->Esc</em><!--pnid:nl7KKP5t4UocegOqIZ2yQQ--> 暂停　·　<em data-page-node-id="TkTVlDnp7ZFBJcYb3RHZkw"><!--pnid:tMtJ6zoYsDf7HCSJeQjiLb-->B</em><!--pnid:O1fI8d0dz1Z8qyIH0RzX3T--> 打开商店
+    </div>
+    <button data-page-node-id="iTucLcNRIIFDAvimqUrTRd" id="startBtn"><!--pnid:7rgV3scYZQoDir01s5Et9P-->开始游戏</button>
+  </div>
+
+  <div data-page-node-id="aYTEYFE4DUNQzQBPXJw3KK" class="overlay hidden" id="overScreen">
+    <h1 data-page-node-id="NqB9NKQg2RCTcz6ff2kpuW"><!--pnid:t7hOD8sGXcZIxU02noUlm2-->基地失守</h1>
+    <div data-page-node-id="mY7k0eW0n2eNoLUqJ1lINl" class="final"><!--pnid:hNKILolbsMT9GnnoGLMbGD-->最终得分 <b data-page-node-id="rF5wGYxGOyngNFZLzhYzfv" id="finalScore"><!--pnid:ewnFoY4MtnIgHZ7lDLfgmZ-->0</b></div>
+    <p data-page-node-id="FjcvXm6t7eUd6DYm6vo7cS" id="finalStat"><!--pnid:YUTMNnTVRJGtDBmIZGvtcd-->坚持到第 1 波 · 命中率 0%</p>
+    <button data-page-node-id="c7sHEdMfqP5hiozZi47G22" id="restartBtn"><!--pnid:wCyAopqzjB9mQ7Y9GarMNT-->再来一局</button>
+  </div>
+
+  <div data-page-node-id="mViWSv9GPWMRXZeSYzEXXW" class="overlay hidden" id="pauseScreen">
+    <h1 data-page-node-id="wkzz7gnjhzyCmgu1Ca4bjz"><!--pnid:fE9ISzzppuSpjRyeR1XhpW-->⏸️ 暂停中</h1>
+    <p data-page-node-id="Bwbo9miOR9Ge1jxbG1QNlG"><!--pnid:pIoS4NbgXJtgp7RV4zCP7d-->海滩暂时安静了。<br data-page-node-id="27ikkZfDqxgAiPAR4nmROa"><!--pnid:ZUWy46W79fRMwH7YHwNbGf-->怪兽停在原地等你回来。</p>
+    <div data-page-node-id="Z9zCP1tuz9MZfcwqit4tLp" class="tips"><!--pnid:rPt1o0mJ2bnNbCzCb2nhXJ-->按 <em data-page-node-id="Mx5BWB5QZvvOhqpayNiIf1"><!--pnid:O78IEpOIYKlnNzTfkEnaRw-->P</em><!--pnid:x7ZMAyIScveoqSMOsqWDF2--> / <em data-page-node-id="nK9yN8WmEivbHBGzOeOAP8"><!--pnid:BPZaRvD1VoLH1rqMjRApVH-->Esc</em><!--pnid:ezfJKKKXk82106yPqMDUOQ--> 也可以继续</div>
+    <button data-page-node-id="hx5bZl12BgRr2VEQyw5pht" id="resumeBtn"><!--pnid:l6rF4hMOmmOKEvaeGdqmNB-->继续游戏</button>
+  </div>
+
+  <div data-page-node-id="EEnKDIQVWoQ9qkMzqubgmC" class="overlay hidden" id="shopScreen">
+    <h1 data-page-node-id="eDM7Y2pqvpqHQyeUOjBGQK"><!--pnid:Ml0BNVm1852AwxpkRmhdA7-->🛒 海滩补给站</h1>
+    <p data-page-node-id="CFnuyO22ZwEyZJ3amnm8hH"><!--pnid:XQPFX35dr2EWpKWrB3e7nQ-->击杀怪兽赚取积分，升级你的火力配置。</p>
+    <div data-page-node-id="Otdk8oDPDRgFpl8PRLyfAE" class="shop-balance"><!--pnid:xoFNYI3Gt7G8dJO6Srb9zA-->可用积分 <b data-page-node-id="gTz5OYAJPhTcWnxGrgWNdr" id="shopScore"><!--pnid:pjN7wbvkCt4PwA4bnjA384-->0</b></div>
+    <div data-page-node-id="mfdKxduvvDsBNGteGH4RD7" class="goods" id="goods"></div>
+    <button data-page-node-id="n2CZ1IdE2xlMlauFxeI3xI" id="closeShopBtn"><!--pnid:Lzi2Lk2OoPjX268SRUnNhc-->返回战场</button>
+  </div>
+
+  <div data-page-node-id="BuuejuqqmN657wgMtskbmc" class="overlay hidden" id="quizScreen">
+    <div data-page-node-id="BDs2K6f9vzmMcVvHUbWsK3" class="quiz-box">
+      <div data-page-node-id="knkAddZqe1Ee6ZSrJ8XKJQ" class="quiz-tag"><!--pnid:CnMYiJmqJuuWiIOVkwc3Co-->英语完形填空 · 答对即可发射</div>
+      <div data-page-node-id="5Y0iqdq3u2irg7uDx8Jv4s" class="quiz-q" id="quizQ"></div>
+      <div data-page-node-id="CaPFcP3xQwRUR2L0qR8JbK" class="quiz-opts" id="quizOpts"></div>
+      <div data-page-node-id="v1FT4SeOVtpOyHjB0EAAiI" class="quiz-msg" id="quizMsg"></div>
+      <button data-page-node-id="juCPVdVIAcNrooBzAa1no5" class="quiz-giveup" id="quizGiveUp"><!--pnid:VXwWeFeUEIl4vPENHUO9rn-->放弃射击</button>
+    </div>
+  </div>
+</div>
+
+<script data-page-node-id="zUmxaHfrVulLUOCudr9fLg" data-pnid-children="mJPSHHyKSb9n1TCdsP7aNY">
+(function () {
+  'use strict';
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = 960, H = 600;
+  canvas.width = W; canvas.height = H;
+
+  const el = {
+    score: document.getElementById('score'),
+    lives: document.getElementById('lives'),
+    wave: document.getElementById('wave'),
+    miss: document.getElementById('miss'),
+    badge: document.getElementById('badge'),
+    startScreen: document.getElementById('startScreen'),
+    overScreen: document.getElementById('overScreen'),
+    finalScore: document.getElementById('finalScore'),
+    finalStat: document.getElementById('finalStat'),
+    pauseScreen: document.getElementById('pauseScreen'),
+    pauseBtn: document.getElementById('pauseBtn'),
+    shopScreen: document.getElementById('shopScreen'),
+    shopBtn: document.getElementById('shopBtn'),
+    shopScore: document.getElementById('shopScore'),
+    goods: document.getElementById('goods'),
+    coins: document.getElementById('coins'),
+    shotN: document.getElementById('shotN'),
+    powerN: document.getElementById('powerN'),
+    turretN: document.getElementById('turretN'),
+    quizScreen: document.getElementById('quizScreen'),
+    quizQ: document.getElementById('quizQ'),
+    quizOpts: document.getElementById('quizOpts'),
+    quizMsg: document.getElementById('quizMsg'),
+    quizGiveUp: document.getElementById('quizGiveUp')
+  };
+
+  const BASE = { x: 92, y: 512 };
+  const TURRET_SPOTS = [
+    { x: 92, y: 512, s: 1, main: true },
+    { x: 38, y: 446, s: 0.6 },
+    { x: 38, y: 568, s: 0.6 },
+    { x: 120, y: 446, s: 0.6 },
+    { x: 120, y: 568, s: 0.6 }
+  ];
+  const TYPES = {
+    small:  { size: 25, hp: 1, speed: 44, pts: 10, color: '#8e6bff', horn: '#6a4bd6' },
+    medium: { size: 36, hp: 2, speed: 34, pts: 25, color: '#ff6b8a', horn: '#d63e61' },
+    big:    { size: 50, hp: 3, speed: 24, pts: 50, color: '#ff9f43', horn: '#d97706' }
+  };
+
+  const GOODS = [
+    { key: 'turret', icon: '🚀', name: '增建炮台', desc: '齐射时多一座炮台开火', max: 4, base: 200, step: 180 },
+    { key: 'shot',   icon: '💣', name: '弹药扩容', desc: '每座炮台齐射 +1 枚导弹', max: 4, base: 100, step: 90 },
+    { key: 'power',  icon: '🔫', name: '炮台火力', desc: '伤害 +1，爆炸范围扩大', max: 3, base: 120, step: 110 },
+    { key: 'repair', icon: '❤️', name: '基地维修', desc: '恢复 1 点生命', max: 5, base: 70, step: 0 }
+  ];
+
+  const QUIZZES = [
+    { q: 'I ___ a student.', opts: ['am', 'is', 'are', 'be'], a: 0 },
+    { q: 'She ___ to music every evening.', opts: ['listen', 'listens', 'listening', 'listened'], a: 1 },
+    { q: 'There ___ some milk in the glass.', opts: ['is', 'are', 'have', 'has'], a: 0 },
+    { q: 'They ___ football now.', opts: ['play', 'plays', 'are playing', 'played'], a: 2 },
+    { q: 'I have been here ___ 2020.', opts: ['for', 'since', 'in', 'at'], a: 1 },
+    { q: 'He is good ___ math.', opts: ['at', 'in', 'on', 'with'], a: 0 },
+    { q: 'This book is ___ than that one.', opts: ['interesting', 'more interesting', 'most interesting', 'the most interesting'], a: 1 },
+    { q: 'If it ___ tomorrow, we will stay at home.', opts: ['rain', 'rains', 'will rain', 'rained'], a: 1 },
+    { q: 'My father ___ to Beijing last week.', opts: ['go', 'goes', 'went', 'going'], a: 2 },
+    { q: 'The boy ___ is standing there is my brother.', opts: ['who', 'which', 'what', 'whom'], a: 0 },
+    { q: "I don't like this shirt. Please show me ___.", opts: ['other', 'another', 'others', 'the other'], a: 1 },
+    { q: 'She asked me ___ I was busy.', opts: ['that', 'if', 'what', 'which'], a: 1 },
+    { q: 'We should ___ our hands before meals.', opts: ['wash', 'washes', 'washing', 'washed'], a: 0 },
+    { q: 'There are ___ apples on the table.', opts: ['much', 'many', 'a lot', 'lot of'], a: 1 },
+    { q: 'He runs ___ than his friend.', opts: ['fast', 'faster', 'fastest', 'more fast'], a: 1 },
+    { q: 'I ___ never been to Shanghai.', opts: ['have', 'has', 'had', 'having'], a: 0 },
+    { q: 'The meeting ___ at 9 a.m. yesterday.', opts: ['begin', 'began', 'begins', 'beginning'], a: 1 },
+    { q: 'Look! The cats ___ on the sofa.', opts: ['sleep', 'are sleeping', 'slept', 'sleeps'], a: 1 },
+    { q: 'This is the ___ movie I have ever seen.', opts: ['good', 'better', 'best', 'the best'], a: 2 },
+    { q: "He can't swim, ___ can I.", opts: ['so', 'neither', 'either', 'both'], a: 1 },
+    { q: "I'll call you as soon as I ___ there.", opts: ['get', 'gets', 'will get', 'got'], a: 0 },
+    { q: 'The letter ___ by Mary yesterday.', opts: ['write', 'wrote', 'was written', 'is written'], a: 2 },
+    { q: 'Would you like ___ tea?', opts: ['some', 'any', 'a', 'many'], a: 0 },
+    { q: 'She is afraid ___ dogs.', opts: ['of', 'with', 'at', 'for'], a: 0 },
+    { q: 'They have lived here ___ ten years.', opts: ['for', 'since', 'after', 'during'], a: 0 },
+    { q: "It's important ___ English well.", opts: ['learn', 'to learn', 'learning', 'learned'], a: 1 },
+    { q: 'My sister is ___ than me.', opts: ['tall', 'taller', 'tallest', 'more tall'], a: 1 },
+    { q: "I usually get up ___ six o'clock.", opts: ['at', 'in', 'on', 'for'], a: 0 }
+  ];
+
+  let state = 'start';
+  let score = 0, coins = 0, lives = 5, wave = 1, kills = 0, shots = 0, hits = 0;
+  let shotLevel = 1, powerLevel = 1;
+  let turrets = [{ ...TURRET_SPOTS[0] }], lastTarget = { x: 620, y: 430 };
+  let pendingTarget = null, quizIndex = -1, quizLocked = false, quizLockUntil = 0;
+  let recentQuizzes = [];
+  let spawnTimer = 0, spawnInterval = 2.2, time = 0, badgeTimer = 0;
+  let monsters = [], missiles = [], particles = [], blasts = [], floats = [];
+  let audioCtx = null;
+  let lastTime = performance.now();
+
+  const clouds = [
+    { x: 120, y: 78, s: 1.0, v: 5 },
+    { x: 430, y: 45, s: 0.7, v: 3 },
+    { x: 700, y: 105, s: 1.15, v: 6 }
+  ];
+  const sandDots = Array.from({ length: 90 }, () => ({
+    x: Math.random() * W,
+    y: 398 + Math.random() * 200,
+    r: 0.8 + Math.random() * 1.8,
+    a: 0.15 + Math.random() * 0.25
+  }));
+
+  /* ---------- audio ---------- */
+  function initAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { audioCtx = null; }
+  }
+  function tone(freq, dur, type, vol, slide) {
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const t = audioCtx.currentTime;
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur);
+  }
+  const sfxFire = () => tone(520, 0.16, 'square', 0.05, 180);
+  const sfxBoom = () => { tone(110, 0.32, 'sawtooth', 0.10, 40); tone(70, 0.4, 'triangle', 0.08); };
+  const sfxHit  = () => tone(680, 0.09, 'triangle', 0.06);
+  const sfxLose = () => tone(220, 0.5, 'sawtooth', 0.09, 70);
+
+  /* ---------- flow ---------- */
+  function startGame() {
+    initAudio();
+    state = 'playing';
+    score = 0; coins = 0; lives = 5; wave = 1; kills = 0; shots = 0; hits = 0;
+    shotLevel = 1; powerLevel = 1;
+    turrets = TURRET_SPOTS.slice(0, 1).map(p => ({ ...p }));
+    lastTarget = { x: 620, y: 430 };
+    spawnTimer = 0; spawnInterval = 2.2; time = 0;
+    monsters = []; missiles = []; particles = []; blasts = []; floats = [];
+    el.startScreen.classList.add('hidden');
+    el.overScreen.classList.add('hidden');
+    el.pauseScreen.classList.add('hidden');
+    el.shopScreen.classList.add('hidden');
+    el.quizScreen.classList.add('hidden');
+    pendingTarget = null; quizIndex = -1; quizLocked = false; quizLockUntil = 0; recentQuizzes = [];
+    el.pauseBtn.textContent = '⏸ 暂停';
+    syncHud();
+  }
+
+  function endGame() {
+    state = 'over';
+    sfxLose();
+    el.finalScore.textContent = score;
+    el.finalStat.textContent = `坚持到第 ${wave} 波 · 命中率 ${accuracy()}% · 击杀 ${kills} 只`;
+    el.pauseScreen.classList.add('hidden');
+    el.shopScreen.classList.add('hidden');
+    el.quizScreen.classList.add('hidden');
+    pendingTarget = null; quizLocked = false; quizLockUntil = 0;
+    el.pauseBtn.textContent = '⏸ 暂停';
+    el.overScreen.classList.remove('hidden');
+  }
+
+  /* ---------- shop ---------- */
+  function levelOf(key) {
+    if (key === 'turret') return turrets.length - 1;
+    if (key === 'shot') return shotLevel - 1;
+    if (key === 'power') return powerLevel - 1;
+    return 5 - lives;
+  }
+  function priceOf(g) { return g.base + levelOf(g.key) * g.step; }
+
+  function openShop() {
+    if (state === 'paused') {
+      state = 'playing';
+      el.pauseScreen.classList.add('hidden');
+      el.pauseBtn.textContent = '⏸ 暂停';
+    }
+    if (state !== 'playing') return;
+    state = 'shop';
+    renderShop();
+    el.shopScreen.classList.remove('hidden');
+  }
+  function closeShop() {
+    if (state !== 'shop') return;
+    state = 'playing';
+    el.shopScreen.classList.add('hidden');
+    lastTime = performance.now();
+  }
+  function buy(key) {
+    const g = GOODS.find(item => item.key === key);
+    if (!g) return;
+    const lv = levelOf(key);
+    const full = key === 'repair' ? lives >= 5 : lv >= g.max;
+    const price = priceOf(g);
+    if (full || coins < price) return;
+    coins -= price;
+    if (key === 'turret') {
+      const spot = TURRET_SPOTS[turrets.length];
+      turrets.push({ ...spot });
+    }
+    else if (key === 'shot') shotLevel++;
+    else if (key === 'power') powerLevel++;
+    else if (key === 'repair') lives = Math.min(5, lives + 1);
+    tone(880, 0.09, 'square', 0.05);
+    setTimeout(() => tone(1320, 0.14, 'square', 0.05), 80);
+    syncHud();
+    renderShop();
+  }
+  function renderShop() {
+    el.shopScore.textContent = coins;
+    el.goods.innerHTML = GOODS.map(g => {
+      const lv = levelOf(g.key);
+      const full = g.key === 'repair' ? lives >= 5 : lv >= g.max;
+      const price = priceOf(g);
+      const afford = coins >= price;
+      const tag = g.key === 'repair' ? `生命 ${lives}/5` : `Lv.${lv + 1}/${g.max + 1}`;
+      const label = full ? '已满级' : `${price} 分`;
+      const off = full || !afford ? ' off' : '';
+      const dis = off ? ' disabled' : '';
+      return `<div class="good">
+        <div class="gicon">${g.icon}</div>
+        <div class="ginfo">
+          <div class="gname">${g.name}<span class="glv">${tag}</span></div>
+          <div class="gdesc">${g.desc}</div>
+        </div>
+        <button class="buy${off}" data-key="${g.key}"${dis}>${label}</button>
+      </div>`;
+    }).join('');
+    el.goods.querySelectorAll('.buy').forEach(b => {
+      b.addEventListener('click', () => buy(b.dataset.key));
+    });
+  }
+
+  /* ---------- quiz ---------- */
+  function openQuiz() {
+    if (state !== 'playing') return;
+    state = 'quiz';
+    nextQuiz();
+    el.quizScreen.classList.remove('hidden');
+  }
+  function nextQuiz() {
+    let idx;
+    do { idx = (Math.random() * QUIZZES.length) | 0; }
+    while (recentQuizzes.includes(idx) && recentQuizzes.length < QUIZZES.length);
+    recentQuizzes.push(idx);
+    if (recentQuizzes.length > 5) recentQuizzes.shift();
+    quizIndex = idx;
+    quizLocked = false;
+    const item = QUIZZES[idx];
+    el.quizQ.innerHTML = item.q.replace('___', '<span class="blank">____</span>');
+    el.quizMsg.textContent = '选择正确答案，答对即可发射导弹';
+    el.quizMsg.className = 'quiz-msg';
+    el.quizOpts.innerHTML = item.opts.map((o, i) =>
+      `<button class="opt" data-i="${i}">${String.fromCharCode(65 + i)}. ${o}</button>`
+    ).join('');
+    el.quizOpts.querySelectorAll('.opt').forEach(b => {
+      b.addEventListener('click', () => answerQuiz(Number(b.dataset.i)));
+    });
+    el.quizGiveUp.disabled = false;
+  }
+  function answerQuiz(i) {
+    if (state !== 'quiz' || quizLocked) return;
+    const item = QUIZZES[quizIndex];
+    if (i === item.a) {
+      state = 'playing';
+      el.quizScreen.classList.add('hidden');
+      showBadge('答对！导弹已发射');
+      tone(880, 0.09, 'square', 0.05);
+      setTimeout(() => tone(1320, 0.12, 'square', 0.05), 80);
+      if (pendingTarget) fire(pendingTarget.x, pendingTarget.y);
+      pendingTarget = null;
+      return;
+    }
+    quizLocked = true;
+    quizLockUntil = performance.now() + 3000;
+    el.quizOpts.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
+    const wrongBtn = el.quizOpts.children[i];
+    const rightBtn = el.quizOpts.children[item.a];
+    if (wrongBtn) wrongBtn.classList.add('wrong');
+    if (rightBtn) rightBtn.classList.add('correct');
+    el.quizMsg.textContent = '答错了！3 秒后换题重试';
+    el.quizMsg.className = 'quiz-msg bad';
+    el.quizGiveUp.disabled = true;
+    tone(160, 0.25, 'sawtooth', 0.07);
+    setTimeout(() => { if (state === 'quiz' && quizLocked) nextQuiz(); }, 3000);
+  }
+  function giveUpQuiz() {
+    if (state !== 'quiz' || quizLocked) return;
+    state = 'playing';
+    el.quizScreen.classList.add('hidden');
+    pendingTarget = null;
+  }
+
+  /* ---------- pause ---------- */
+  function setPause(on) {
+    if (on && state === 'playing') {
+      state = 'paused';
+      el.pauseScreen.classList.remove('hidden');
+      el.pauseBtn.textContent = '▶ 继续';
+    } else if (!on && state === 'paused') {
+      state = 'playing';
+      el.pauseScreen.classList.add('hidden');
+      el.pauseBtn.textContent = '⏸ 暂停';
+      lastTime = performance.now();
+    }
+  }
+  function togglePause() { setPause(state === 'playing'); }
+
+  function accuracy() {
+    return shots ? Math.round(hits / shots * 100) : 100;
+  }
+
+  function syncHud() {
+    el.score.textContent = score;
+    el.coins.textContent = coins;
+    el.wave.textContent = wave;
+    el.lives.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 5 - lives));
+    el.miss.textContent = `命中率 ${accuracy()}%`;
+    el.shotN.textContent = shotLevel;
+    el.powerN.textContent = powerLevel;
+    el.turretN.textContent = turrets.length;
+  }
+
+  function showBadge(text) {
+    el.badge.textContent = text;
+    el.badge.classList.add('show');
+    badgeTimer = 1.8;
+  }
+
+  /* ---------- gameplay ---------- */
+  function spawnMonster() {
+    const r = Math.random();
+    let key = 'small';
+    if (wave >= 3 && r < 0.18) key = 'big';
+    else if (wave >= 2 && r < 0.48) key = 'medium';
+    const c = TYPES[key];
+    const hp = c.hp + Math.floor((wave - 1) / 5);
+    monsters.push({
+      x: W + 50,
+      y: 400 + Math.random() * 125,
+      type: key, size: c.size, color: c.color, horn: c.horn,
+      hp, maxHp: hp,
+      speed: c.speed * (1 + (wave - 1) * 0.12),
+      pts: c.pts + Math.floor((wave - 1) / 3) * 5,
+      phase: Math.random() * 6.28,
+      flash: 0
+    });
+  }
+
+  function fire(tx, ty) {
+    lastTarget = { x: tx, y: ty };
+    let fired = 0;
+    turrets.forEach(t => {
+      fired++;
+      const sx = t.x, sy = t.y - 22 * t.s;
+      for (let i = 0; i < shotLevel; i++) {
+        const px = tx + (i - (shotLevel - 1) / 2) * 20;
+        const py = ty + (i % 2 ? -14 : 8);
+        const dist = Math.hypot(px - sx, py - sy);
+        missiles.push({
+          sx, sy, tx: px, ty: py,
+          t: 0, dur: Math.max(0.32, dist / 720),
+          arc: Math.min(150, dist * 0.3)
+        });
+      }
+      for (let i = 0; i < 6; i++) {
+        particles.push({
+          x: sx, y: sy,
+          vx: -40 - Math.random() * 90, vy: (Math.random() - 0.5) * 70,
+          life: 0.25 + Math.random() * 0.2, max: 0.45,
+          color: '#ffd54f', r: 1.5 + Math.random() * 2.5
+        });
+      }
+    });
+    if (!fired) return;
+    shots += fired * shotLevel;
+    sfxFire();
+    syncHud();
+  }
+
+  function explode(x, y) {
+    const R = 78 + (powerLevel - 1) * 10;
+    blasts.push({ x, y, r: 6, max: R, life: 0.42, full: 0.42 });
+    sfxBoom();
+    const colors = ['#fff3b0', '#ffcc4d', '#ff7b54', '#ff4d6d'];
+    for (let i = 0; i < 34; i++) {
+      const a = Math.random() * 6.283;
+      const s = 70 + Math.random() * 230;
+      particles.push({
+        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+        life: 0.35 + Math.random() * 0.5, max: 0.85,
+        color: colors[(Math.random() * colors.length) | 0],
+        r: 2 + Math.random() * 4.5
+      });
+    }
+    let touched = false;
+    for (let i = monsters.length - 1; i >= 0; i--) {
+      const m = monsters[i];
+      if (Math.hypot(m.x - x, m.y - y) < R + m.size * 0.5) {
+        touched = true;
+        m.hp -= powerLevel; m.flash = 0.18;
+        if (m.hp <= 0) {
+          score += m.pts; coins += m.pts; kills++;
+          floats.push({ x: m.x, y: m.y - 20, text: '+' + m.pts, life: 0.9 });
+          for (let j = 0; j < 14; j++) {
+            const a = Math.random() * 6.283, s = 50 + Math.random() * 130;
+            particles.push({
+              x: m.x, y: m.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40,
+              life: 0.5 + Math.random() * 0.4, max: 0.9,
+              color: m.color, r: 2 + Math.random() * 4
+            });
+          }
+          monsters.splice(i, 1);
+        }
+      }
+    }
+    if (touched) { hits++; sfxHit(); }
+    syncHud();
+  }
+
+  function update(dt) {
+    if (state === 'paused' || state === 'shop' || state === 'quiz') return;
+    if (badgeTimer > 0) {
+      badgeTimer -= dt;
+      if (badgeTimer <= 0) el.badge.classList.remove('show');
+    }
+    if (state !== 'playing') {
+      updateFx(dt);
+      return;
+    }
+    time += dt;
+
+    clouds.forEach(c => { c.x += c.v * dt; if (c.x > W + 120) c.x = -120; });
+
+    spawnTimer += dt;
+    if (spawnTimer >= spawnInterval) {
+      spawnTimer = 0;
+      spawnMonster();
+      spawnInterval = Math.max(0.5, 2.2 - (wave - 1) * 0.14);
+    }
+
+    for (let i = missiles.length - 1; i >= 0; i--) {
+      const m = missiles[i];
+      m.t += dt / m.dur;
+      if (m.t >= 1) { explode(m.tx, m.ty); missiles.splice(i, 1); }
+    }
+
+    for (let i = monsters.length - 1; i >= 0; i--) {
+      const m = monsters[i];
+      m.x -= m.speed * dt;
+      m.phase += dt * 9;
+      if (m.flash > 0) m.flash -= dt;
+      if (m.x < BASE.x + 34) {
+        monsters.splice(i, 1);
+        lives--;
+        syncHud();
+        showBadge('基地被撞！剩余 ' + Math.max(0, lives) + ' 点生命');
+        for (let j = 0; j < 12; j++) {
+          particles.push({
+            x: BASE.x + 20, y: BASE.y - 15,
+            vx: (Math.random() - 0.3) * 150, vy: -Math.random() * 130,
+            life: 0.5, max: 0.5, color: '#ff5252', r: 2 + Math.random() * 3
+          });
+        }
+        if (lives <= 0) { endGame(); return; }
+      }
+    }
+
+    if (kills >= wave * 8) {
+      wave++;
+      syncHud();
+      showBadge('第 ' + wave + ' 波来袭！');
+      tone(523, 0.1, 'square', 0.05);
+      setTimeout(() => tone(784, 0.18, 'square', 0.05), 110);
+    }
+    updateFx(dt);
+  }
+
+  function updateFx(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vy += 260 * dt;
+      p.vx *= 0.98;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = blasts.length - 1; i >= 0; i--) {
+      const b = blasts[i];
+      b.life -= dt;
+      b.r = b.max * (1 - Math.pow(b.life / b.full, 2));
+      if (b.life <= 0) blasts.splice(i, 1);
+    }
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i];
+      f.life -= dt; f.y -= 32 * dt;
+      if (f.life <= 0) floats.splice(i, 1);
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  function drawBackground() {
+    const sky = ctx.createLinearGradient(0, 0, 0, 300);
+    sky.addColorStop(0, '#4fc3f7'); sky.addColorStop(1, '#b3e5fc');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 300);
+
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = '#fff9c4';
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6 + time * 0.12;
+      ctx.beginPath();
+      ctx.moveTo(826, 92);
+      ctx.lineTo(826 + Math.cos(a) * 130, 92 + Math.sin(a) * 130);
+      ctx.lineTo(826 + Math.cos(a + 0.1) * 130, 92 + Math.sin(a + 0.1) * 130);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.fillStyle = '#fff3b0';
+    ctx.beginPath(); ctx.arc(826, 92, 42, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#fffde7';
+    ctx.beginPath(); ctx.arc(826, 92, 31, 0, 6.283); ctx.fill();
+
+    clouds.forEach(drawCloud);
+
+    const sea = ctx.createLinearGradient(0, 288, 0, 400);
+    sea.addColorStop(0, '#29b6f6'); sea.addColorStop(1, '#0277bd');
+    ctx.fillStyle = sea; ctx.fillRect(0, 288, W, 112);
+
+    ctx.lineWidth = 2;
+    for (let row = 0; row < 5; row++) {
+      const y = 302 + row * 21;
+      ctx.strokeStyle = `rgba(255,255,255,${0.34 - row * 0.04})`;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 12) {
+        const yy = y + Math.sin(x * 0.028 + time * 2.1 + row * 1.3) * (3 + row);
+        if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#e1f5fe';
+    ctx.beginPath(); ctx.moveTo(0, 392);
+    for (let x = 0; x <= W; x += 8) ctx.lineTo(x, 392 + Math.sin(x * 0.035 + time * 3) * 4);
+    ctx.lineTo(W, 400); ctx.lineTo(0, 400); ctx.fill();
+
+    const sand = ctx.createLinearGradient(0, 396, 0, H);
+    sand.addColorStop(0, '#ffe3ad'); sand.addColorStop(1, '#f4c77a');
+    ctx.fillStyle = sand; ctx.fillRect(0, 398, W, H - 398);
+
+    sandDots.forEach(d => {
+      ctx.fillStyle = `rgba(150,105,50,${d.a})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill();
+    });
+
+    drawPalm(52, 392, 0.92, -1);
+    drawPalm(912, 402, 0.78, 1);
+    drawUmbrella(255, 430, 0.8);
+    drawCrab(760, 552, time);
+  }
+
+  function drawCloud(c) {
+    ctx.save();
+    ctx.translate(c.x, c.y); ctx.scale(c.s, c.s);
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 42, 17, 0, 0, 6.283);
+    ctx.ellipse(-25, -7, 24, 18, 0, 0, 6.283);
+    ctx.ellipse(6, -13, 29, 21, 0, 0, 6.283);
+    ctx.ellipse(31, -4, 22, 15, 0, 0, 6.283);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPalm(x, y, s, dir) {
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(s * dir, s);
+    ctx.strokeStyle = '#8d5524'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(18, -70, -6, -140); ctx.stroke();
+    ctx.strokeStyle = '#a8672c'; ctx.lineWidth = 4;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-4 + i, -30 - i * 22);
+      ctx.lineTo(-4 + i + (i % 2 ? 12 : -12), -34 - i * 22);
+      ctx.stroke();
+    }
+    ctx.translate(-6, -140);
+    const leaves = [[-70,-18],[-52,-52],[-18,-68],[22,-62],[55,-38],[68,-6]];
+    leaves.forEach(([lx, ly], i) => {
+      ctx.fillStyle = i % 2 ? '#2e9e5b' : '#38b866';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(lx * 0.55, ly - 26, lx, ly);
+      ctx.quadraticCurveTo(lx * 0.5, ly + 12, 0, 8);
+      ctx.fill();
+    });
+    ctx.fillStyle = '#6d4c1b';
+    ctx.beginPath(); ctx.arc(-3, 5, 7, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawUmbrella(x, y, s) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.strokeStyle = '#b07840'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -62); ctx.stroke();
+    const cols = ['#ff5c7c', '#fff'];
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = cols[i % 2];
+      ctx.beginPath();
+      ctx.moveTo(0, -62);
+      ctx.arc(0, -62, 46, Math.PI + i * Math.PI / 6, Math.PI + (i + 1) * Math.PI / 6);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawCrab(x, y, t) {
+    const w = Math.sin(t * 2) * 16;
+    ctx.save(); ctx.translate(x + w, y);
+    ctx.fillStyle = '#f2634b';
+    ctx.beginPath(); ctx.ellipse(0, 0, 13, 9, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#d14936'; ctx.lineWidth = 3;
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sy]) => {
+      ctx.beginPath(); ctx.moveTo(sx * 9, sy * 4); ctx.lineTo(sx * 17, sy * 10); ctx.stroke();
+    });
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-5, -5, 3, 0, 6.283); ctx.arc(5, -5, 3, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#222';
+    ctx.beginPath(); ctx.arc(-5, -5, 1.4, 0, 6.283); ctx.arc(5, -5, 1.4, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTurret(t) {
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    ctx.scale(t.s, t.s);
+    ctx.fillStyle = 'rgba(60,40,20,.2)';
+    ctx.beginPath(); ctx.ellipse(0, 12, 46, 11, 0, 0, 6.283); ctx.fill();
+
+    ctx.fillStyle = '#607d8b';
+    ctx.beginPath();
+    ctx.moveTo(-38, 10); ctx.lineTo(-28, -26); ctx.lineTo(28, -26); ctx.lineTo(38, 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#78909c';
+    ctx.beginPath(); ctx.moveTo(-38, 10); ctx.lineTo(-28, -26); ctx.lineTo(-4, -26); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#455a64';
+    ctx.fillRect(-42, 6, 84, 12);
+
+    ctx.fillStyle = '#37474f';
+    ctx.beginPath(); ctx.arc(0, -32, 17, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#90a4ae';
+    ctx.beginPath(); ctx.arc(0, -32, 11, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#26c6da';
+    ctx.beginPath(); ctx.arc(0, -32, 6, 0, 6.283); ctx.fill();
+
+    const aim = Math.atan2(lastTarget.y - t.y, lastTarget.x - t.x);
+    ctx.save();
+    ctx.translate(0, -22); ctx.rotate(aim);
+    const len = 46 + (powerLevel - 1) * 7;
+    const thick = 18 + (powerLevel - 1) * 2;
+    ctx.fillStyle = powerLevel > 1 ? '#ef5350' : '#455a64';
+    ctx.beginPath(); ctx.roundRect(-2, -thick / 2, len, thick, 6); ctx.fill();
+    if (powerLevel > 1) {
+      ctx.fillStyle = '#ffca28';
+      ctx.fillRect(len - 17, -thick / 2 + 2, 4, thick - 4);
+    }
+    ctx.fillStyle = '#263238';
+    ctx.fillRect(len - 6, -thick / 2 - 2, 8, thick + 4);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawMonster(m) {
+    const s = m.size;
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.fillStyle = 'rgba(60,40,20,.18)';
+    ctx.beginPath(); ctx.ellipse(0, s * 0.62, s * 0.62, s * 0.17, 0, 0, 6.283); ctx.fill();
+    const bob = Math.sin(m.phase) * 3;
+    ctx.translate(0, bob);
+
+    ctx.fillStyle = '#333';
+    const step = Math.sin(m.phase) * 5;
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.28, s * 0.55 + step, s * 0.16, s * 0.09, 0, 0, 6.283);
+    ctx.ellipse(s * 0.28, s * 0.55 - step, s * 0.16, s * 0.09, 0, 0, 6.283);
+    ctx.fill();
+
+    ctx.fillStyle = m.horn;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.46, -s * 0.32); ctx.lineTo(-s * 0.66, -s * 0.95); ctx.lineTo(-s * 0.14, -s * 0.55); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(s * 0.46, -s * 0.32); ctx.lineTo(s * 0.66, -s * 0.95); ctx.lineTo(s * 0.14, -s * 0.55); ctx.fill();
+
+    ctx.fillStyle = m.color;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, s * 0.58, s * 0.6, 0, 0, 6.283);
+    ctx.fill();
+    if (m.flash > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${m.flash / 0.18 * 0.8})`;
+      ctx.beginPath(); ctx.ellipse(0, 0, s * 0.58, s * 0.6, 0, 0, 6.283); ctx.fill();
+    }
+
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.2, -s * 0.12, s * 0.17, s * 0.2, 0, 0, 6.283);
+    ctx.ellipse(s * 0.2, -s * 0.12, s * 0.17, s * 0.2, 0, 0, 6.283);
+    ctx.fill();
+    ctx.fillStyle = '#1a1a2e';
+    const look = m.x < W * 0.5 ? -1 : 1;
+    ctx.beginPath();
+    ctx.arc(-s * 0.2 + look * s * 0.05, -s * 0.1, s * 0.075, 0, 6.283);
+    ctx.arc(s * 0.2 + look * s * 0.05, -s * 0.1, s * 0.075, 0, 6.283);
+    ctx.fill();
+
+    ctx.fillStyle = '#2b1b2e';
+    ctx.beginPath();
+    ctx.ellipse(0, s * 0.22, s * 0.2, s * 0.13, 0, 0, Math.PI);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.11, s * 0.22); ctx.lineTo(-s * 0.03, s * 0.22); ctx.lineTo(-s * 0.07, s * 0.3); ctx.fill();
+
+    if (m.maxHp > 1) {
+      const bw = s * 1.1;
+      ctx.fillStyle = 'rgba(0,0,0,.45)';
+      ctx.beginPath(); ctx.roundRect(-bw / 2, -s * 1.12, bw, 6, 3); ctx.fill();
+      ctx.fillStyle = '#69f0ae';
+      ctx.beginPath(); ctx.roundRect(-bw / 2 + 1, -s * 1.12 + 1, (bw - 2) * m.hp / m.maxHp, 4, 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawMissile(m) {
+    const x = m.sx + (m.tx - m.sx) * m.t;
+    const y = m.sy + (m.ty - m.sy) * m.t - m.arc * 4 * m.t * (1 - m.t);
+    const dy = (m.ty - m.sy) - m.arc * 4 * (1 - 2 * m.t);
+    const ang = Math.atan2(dy, m.tx - m.sx);
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(ang);
+    ctx.fillStyle = '#ffb300';
+    ctx.beginPath();
+    ctx.moveTo(-13, -5); ctx.lineTo(-30 - Math.random() * 8, 0); ctx.lineTo(-13, 5); ctx.fill();
+    ctx.fillStyle = '#ef5350';
+    ctx.beginPath();
+    ctx.moveTo(18, 0); ctx.lineTo(-12, -8); ctx.lineTo(-14, 0); ctx.lineTo(-12, 8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#b71c1c';
+    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(7, -5); ctx.lineTo(7, 5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-2, 0, 3.2, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#8e0000';
+    ctx.beginPath();
+    ctx.moveTo(-10, -8); ctx.lineTo(-18, -14); ctx.lineTo(-13, -5); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-10, 8); ctx.lineTo(-18, 14); ctx.lineTo(-13, 5); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFx() {
+    blasts.forEach(b => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, b.life / b.full);
+      const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      g.addColorStop(0, '#fffde7'); g.addColorStop(0.35, '#ffca28');
+      g.addColorStop(0.7, 'rgba(255,87,34,.75)'); g.addColorStop(1, 'rgba(255,61,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.283); ctx.fill();
+      ctx.restore();
+    });
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    floats.forEach(f => {
+      ctx.globalAlpha = Math.max(0, f.life / 0.9);
+      ctx.fillStyle = '#fff176';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 3;
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillText(f.text, f.x, f.y);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function drawCooldown() {
+    const cx = W - 62, cy = H - 62, r = 36;
+    ctx.save();
+    ctx.fillStyle = 'rgba(9,30,50,.62)';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#69f0ae';
+    ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, r - 4, 0, 6.283); ctx.stroke();
+
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(turrets.length, cx, cy - 3);
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,.7)';
+    ctx.fillText('炮台 · 答题发射', cx, cy + 48);
+    ctx.restore();
+  }
+
+  function drawAimHint() {
+    if (state !== 'playing') return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.4)';
+    ctx.lineWidth = 2; ctx.setLineDash([7, 7]);
+    ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 26, 0, 6.283); ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    drawBackground();
+    monsters.forEach(drawMonster);
+    turrets.forEach(drawTurret);
+    missiles.forEach(drawMissile);
+    drawFx();
+    drawAimHint();
+    drawCooldown();
+  }
+
+  /* ---------- input ---------- */
+  const pointer = { x: W / 2, y: 300 };
+  function toWorld(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * W / r.width,
+      y: (e.clientY - r.top) * H / r.height
+    };
+  }
+  canvas.addEventListener('pointermove', e => {
+    const p = toWorld(e); pointer.x = p.x; pointer.y = p.y;
+  });
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const p = toWorld(e);
+    pointer.x = p.x; pointer.y = p.y;
+    if (state !== 'playing') return;
+    pendingTarget = { x: p.x, y: Math.min(p.y, 470) };
+    openQuiz();
+  });
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('restartBtn').addEventListener('click', startGame);
+  document.getElementById('resumeBtn').addEventListener('click', () => setPause(false));
+  document.getElementById('closeShopBtn').addEventListener('click', closeShop);
+  el.quizGiveUp.addEventListener('click', giveUpQuiz);
+  el.pauseBtn.addEventListener('click', togglePause);
+  el.shopBtn.addEventListener('click', openShop);
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && (state === 'start' || state === 'over')) {
+      e.preventDefault(); startGame(); return;
+    }
+    if (e.code === 'KeyB') {
+      if (state === 'shop') closeShop();
+      else if (state === 'playing' || state === 'paused') openShop();
+      return;
+    }
+    if (e.code === 'Escape' && state === 'quiz') { giveUpQuiz(); return; }
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+      if (state === 'shop') { closeShop(); return; }
+      if (state === 'playing' || state === 'paused') { e.preventDefault(); togglePause(); }
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    lastTime = performance.now();
+    if (document.hidden && state === 'playing') setPause(true);
+  });
+
+  /* ---------- loop ---------- */
+  function tickQuiz() {
+    if (state !== 'quiz' || !quizLocked) return;
+    const left = Math.max(0, quizLockUntil - performance.now());
+    el.quizMsg.textContent = `答错了！${(left / 1000).toFixed(1)} 秒后换题重试`;
+    if (left <= 0) nextQuiz();
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    tickQuiz();
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

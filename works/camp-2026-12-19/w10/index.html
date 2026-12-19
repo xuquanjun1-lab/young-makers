@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html data-page-node-id="Rj5R7XVThbEEIDu81AlWCh" lang="zh-CN">
+<head data-page-node-id="Hwok0YWXeQKlEqxSbDHv1R">
+  <meta data-page-node-id="rloVki6sMbV4oTbK9jAVtW" charset="UTF-8">
+  <meta data-page-node-id="hDt6dgga7v8rqWoU0U2xno" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" name="viewport">
+  <meta data-page-node-id="3dlQjOrP1yYd4yvlc94B3T" content="#050b14" name="theme-color">
+  <title data-page-node-id="4shFjABukVN3AWnI7zfd6m" data-pnid-children="wP2Arc1FQ06xO4xJymKK6u">最后一舞 · 2030 世界杯决赛</title>
+  <link data-page-node-id="RveSLr1zU2ELRIpC5JbURR" href="./style.css" rel="stylesheet">
+</head>
+<body data-page-node-id="PavOVEz79yBHoo70Q8jH6x">
+<div data-page-node-id="xu9Fui78JvjYIMExa79isf" class="in-menu" id="app">
+
+  <!--pnid:XPe5ZwviDNa6auokHAdkt3--><!-- ============ 比赛画布 ============ -->
+  <canvas data-page-node-id="M7YdibG01sFNckpV8yJySV" aria-label="2030 世界杯决赛比赛画面" id="gameCanvas"></canvas>
+
+  <!--pnid:JzAUnjU8SjmgpXk7jI1Krv--><!-- ============ 比赛 HUD ============ -->
+  <div data-page-node-id="t9beNuRWc5QnyYcc32gocS" aria-hidden="true" class="hud hidden" id="hud">
+    <div data-page-node-id="F6M7vdfIB4DDj9hcfgd7fy" class="hud-top">
+      <div data-page-node-id="xoEhlg5Qho4mpX8tZGIqUV" class="scorebar">
+        <div data-page-node-id="Mmrqt4VFJtZ2ZfEQKeMpd8" class="sb-side por">
+          <span data-page-node-id="I42nfa4QXbE6IB8WYVkT3V" class="sb-crest" data-crest="POR"></span>
+          <div data-page-node-id="zQJTstk4NCYbCD4jQHUDUg" class="sb-name"><b data-page-node-id="j4VmpNX72NIruW733uEGdG"><!--pnid:3Pc34wZ71UKzhSnBp8M1O2-->葡萄牙</b><small data-page-node-id="pmEgwgzmgYoEVyflg9qlYb"><!--pnid:YYYYEDIBm8yb35MtRQUvw2-->POR</small></div>
+          <div data-page-node-id="64gbaeMLT4t6IAX3M7VFzK" class="sb-score" id="scorePor"><!--pnid:xcHECItNG0ksypaeBU0Xcr-->0</div>
+        </div>
+        <div data-page-node-id="mKBS2aT4EFMOB38o8THvOg" class="sb-mid">
+          <div data-page-node-id="DBkMGWtxRWtOkTR2s3FNfn" class="sb-clock" id="gameClock"><!--pnid:gv3kQK2Z3t5oAO3Q0NjTMH-->00:00</div>
+          <div data-page-node-id="wjC8DPzkYIexKnxVmsESaJ" class="sb-half" id="halfLabel"><!--pnid:SlSD1fW7Zd9skX6McuMble-->上半场</div>
+        </div>
+        <div data-page-node-id="ejcW1XX2mwwhqWjp34UPhA" class="sb-side arg">
+          <div data-page-node-id="TeNh90YXBjZafrl6GCYX9p" class="sb-score" id="scoreArg"><!--pnid:gMUsvaxZe6yMBTGYOyRC4R-->0</div>
+          <div data-page-node-id="KE5grAJCQBfsjFMinWpMWy" class="sb-name"><b data-page-node-id="X3p05lcFWeLhrdwd7FrhzU"><!--pnid:Ejv5jtm3G9jtYzDCGyLBIY-->阿根廷</b><small data-page-node-id="CsERfKHByrdp7KDwgyP2m0"><!--pnid:yr9HAqooNyH6YIOJSxSD0t-->ARG</small></div>
+          <span data-page-node-id="qa6yR6KR8UEEnjbRMikt87" class="sb-crest" data-crest="ARG"></span>
+        </div>
+      </div>
+      <div data-page-node-id="gaA0AhZAqprAuVAAvQbuKC" aria-hidden="true" class="poss-bar">
+        <div data-page-node-id="xjdtslnwNqAvKG1P6RRbQH" class="poss por" id="possPor"></div>
+        <div data-page-node-id="bS171yiPNcbfpSZfGz7DdY" class="poss arg" id="possArg"></div>
+      </div>
+    </div>
+
+    <div data-page-node-id="ODtvVSMxdm8Y4CmKAH9cB4" class="hud-bottom">
+      <div data-page-node-id="pcnQNtZgX42CjzBgDlAqKg" class="commentary">
+        <span data-page-node-id="FyDnLWyiQtqTZLS0I6dCPn" class="comm-tag"><!--pnid:pOX9oRGAGjD57nCxlVyv5K-->LIVE</span>
+        <span data-page-node-id="oRlGKHnTYvJMKY5HEl2Izo" id="commentaryText"><!--pnid:lzhBGxIam3izu0odbf0kag-->马德里之夜，决战即将打响。</span>
+      </div>
+      <div data-page-node-id="zUXWbzjvwxmtS5psyV5I1p" class="hud-tools">
+        <button data-page-node-id="qFAwfXq2WtB7KhbfO1Usli" aria-label="切换音效" class="icon-btn" id="muteBtn" title="音效" type="button">
+          <svg data-page-node-id="LsmldRmOCUR5bjmJBwv2i1" aria-hidden="true" height="20" viewBox="0 0 24 24" width="20">
+            <path data-page-node-id="Psua57K48KfvdF7kyQ4Si1" d="M4 9.5v5h3.6l4.9 3.8V5.7L7.6 9.5H4z" fill="currentColor"/>
+            <path data-page-node-id="ZaYWDCEe8N0c9uxBRrLfh8" class="sound-wave" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/>
+            <path data-page-node-id="toWp20WkBVSFnNayFGT5Y2" class="sound-mute" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/>
+          </svg>
+        </button>
+        <button data-page-node-id="MrrD86YOQmrhFq9p0XXATB" aria-label="暂停比赛" class="icon-btn" id="pauseBtn" title="暂停" type="button">
+          <svg data-page-node-id="vX5GSTfngEXzL6UyqJMMiC" aria-hidden="true" height="20" viewBox="0 0 24 24" width="20">
+            <rect data-page-node-id="kXkhnB3cKjBM0Pknd0zcxI" fill="currentColor" height="14" rx="1.2" width="4" x="6.5" y="5"/>
+            <rect data-page-node-id="UB929WPsIMF6H9UXvGqQQk" fill="currentColor" height="14" rx="1.2" width="4" x="13.5" y="5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div data-page-node-id="zdpyklkEONcWy6Yb1MVKby" class="field-toast" id="fieldToast"></div>
+
+    <div data-page-node-id="bhgNIEz71TKyPVmcPXVhTG" aria-live="polite" class="goal-banner" id="goalBanner">
+      <div data-page-node-id="VtCmcy4gCUa0GS654LR4zF" class="gb-inner">
+        <div data-page-node-id="tETW5G07ZTnlcIrOlHrWeL" class="gb-kicker"><!--pnid:d2YUguatiu4ug4mjdjKocK-->GOAL! · 进球</div>
+        <div data-page-node-id="SchwH6XLhqLvbEEeal4Xmh" class="gb-team" id="gbTeam"><!--pnid:XFHVwV1rHan4NM1FadoTUy-->葡萄牙</div>
+        <div data-page-node-id="83yEqKoMPZqisjf2yYXsOL" class="gb-scorer" id="gbScorer"><!--pnid:iEqdm2bUs4zEnEDvKdgDdK-->C罗 · 第 23 分钟</div>
+        <div data-page-node-id="vKtOKVL5EM4noFis2FEhL8" class="gb-score" id="gbScore"><!--pnid:l3ooRgzpB6LTcmTPFVlwxE-->1 : 0</div>
+      </div>
+    </div>
+
+    <!--pnid:ekZATkUhPxgZIeEk4SfByt--><!-- 竖屏提示：请横屏游玩 -->
+    <div data-page-node-id="zWbrJqwuPAxKL1F7ySlrWa" aria-hidden="true" class="portrait-lock" id="portraitLock">
+      <div data-page-node-id="JvRJPMeuomqvgMmMOTHBMa" class="pl-icon"><!--pnid:zo0BjFHChAggb5S6noe0xC-->↻</div>
+      <h3 data-page-node-id="Oc1dR288J7wxV7EcpBUGKS"><!--pnid:B1RjFXdDgIrVkxAVxD6MdU-->请横屏游玩</h3>
+      <p data-page-node-id="l0JaZgwBzcP1UEaEwez7iO"><!--pnid:sA461qLU3OJKT6pmtOzXYa-->把手机旋转至横屏，踏上马德里的决赛草坪。</p>
+    </div>
+
+    <!--pnid:M24MatSCZjrYElTKX6MDHE--><!-- 触屏操作 -->
+    <div data-page-node-id="lzu2EgNMwAmAJlSfWBIdpp" aria-hidden="true" class="mobile-controls" id="mobileControls">
+      <div data-page-node-id="qJgejROfWFyyzbUHJSMcde" class="joystick" id="joystick">
+        <div data-page-node-id="nd5PcbEqRA0uJMkxXnf6CX" class="joy-ring"></div>
+        <div data-page-node-id="OcgHpPhAtBGr8CalPdA4FT" class="joy-knob" id="joyKnob"></div>
+      </div>
+      <div data-page-node-id="qbBnRy2REU0eHCSCgCmk2L" class="touch-actions">
+        <button data-page-node-id="nYqfD39bbIb8rkqo8vR3Yp" class="tbtn pass" data-touch="pass" type="button"><!--pnid:jQEUy4Hp6gaPvIvYYrSSp7-->传球</button>
+        <button data-page-node-id="U6zj9v2dg28hpAMaC1lk58" class="tbtn shoot" data-touch="shoot" type="button"><!--pnid:6AnofvHnfqgTyrbPNBwHoX-->射门</button>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:dIGU4Ygi0NJWZt8KgFyXAK--><!-- ============ 首页 / 选队 ============ -->
+  <section data-page-node-id="sngMLyefUOsqaTt2NlROqC" class="screen menu" id="menuScreen">
+    <div data-page-node-id="wmEiGUufbS8QPcweaSmxMo" class="menu-shade"></div>
+    <header data-page-node-id="N05rP7DC92bjZyS9a5mqmu" class="menu-top">
+      <div data-page-node-id="DeSxhewD8bVnwueQExvQgQ" class="brand">
+        <span data-page-node-id="P2HhGHvrvaj04oLcDUtyUD" class="brand-mark"><!--pnid:20jzGBFLe6v2dvouHsvDsW-->30</span>
+        <span data-page-node-id="uN2FlScoQqjx0LFUvmOUq6" class="brand-text"><!--pnid:HLUpPErAkLo21M5NhGm4RO-->WORLD CUP 2030 <em data-page-node-id="hNZSdAHms5EiNJzILiP98L"><!--pnid:xWshxGW6KZ69nbNLqeMD3o-->·</em><!--pnid:Q2rDgLNk1nAu4i3pXpx6bQ--> THE FINAL</span>
+      </div>
+      <div data-page-node-id="Wjh3nY66vG18CAyD3Ctpum" class="venue"><span data-page-node-id="E7ZvkrDDM15PnlSpzAYAqH" class="live-dot"></span><!--pnid:fSVFHhcwQr7EbCDFFd3i9A--> MADRID · JUL 2030</div>
+    </header>
+
+    <main data-page-node-id="YTknXQ1OkLVmV9PkfTqWhd" class="menu-main">
+      <div data-page-node-id="ualyFvDO5YnbXCxXdaTgpe" class="hero">
+        <div data-page-node-id="lxUuxzZZY3NeT4Hmmk0Em4" class="eyebrow"><span data-page-node-id="QsXUIqJX3Wbf2oE948uj4Q"><!--pnid:yLgtEAIN7RxooUtqClDenq-->2030 世界杯决赛</span><i data-page-node-id="l070tgCrtAREy6iU47ongP"></i><span data-page-node-id="9Sq9FpLrOo91Dm7vanJ2SE"><!--pnid:p9z98Hk4ujjMIF0gQeG9k5-->马德里之夜</span></div>
+        <h1 data-page-node-id="JhZMoaaMvTNpwJUdfzy9RL"><!--pnid:QFYu8sKr63JQpiCbxLC9Ql-->最后一舞<span data-page-node-id="UuHYdxKjV9ooopKMm3BChg"><!--pnid:8GbHRGua8gPO5TmNdl8rnr-->.</span></h1>
+        <p data-page-node-id="dSww2HnYH7P6bTlqNxQH8A" class="tagline"><!--pnid:tyZJ24OsYaUx7ZKLnBxxlf-->两位传奇，一座金杯。葡萄牙与阿根廷，在巅峰之夜写下终章。</p>
+      </div>
+
+      <div data-page-node-id="MJdc5UTnqbq0E6ZY8w69IA" class="matchup" id="matchup">
+        <button data-page-node-id="GyIjA4ZBqrJh5hU5mxkvpB" aria-pressed="true" class="team-card por selected" data-team="POR" type="button">
+          <span data-page-node-id="Q46RQ3sEBHxCbmIHgh37UI" aria-hidden="true" class="card-glow"></span>
+          <span data-page-node-id="vy1Oiibb29Nyv6Y212UMpb" class="team-crest"><span data-page-node-id="r7sVRdlkgRNnCZpSiiMIza" class="crest" data-crest="POR"></span></span>
+          <span data-page-node-id="2epB1iJhM3OTLEWsNNYCiA" class="team-copy">
+            <span data-page-node-id="aTheTBangOUfCaoCvPDcUZ" class="team-en"><!--pnid:hOddtCFSOlgxhA53Se7XVn-->PORTUGAL</span>
+            <span data-page-node-id="bI8gp33CiB61sZJ92OQCuk" class="team-cn"><!--pnid:JHkOfismyPjVbhoQbsXkLK-->葡萄牙</span>
+            <span data-page-node-id="S5SXn25AzDIvRimR37ujip" class="team-tag"><!--pnid:feXWRpjSO8N1SbBYzmAlBr-->五盾军团 · 红色风暴</span>
+            <span data-page-node-id="QbXQ7A3PKtKp4iUwtVgLYG" class="team-stars"><i data-page-node-id="1S78e06FBHyrTrmoknaCIR"><!--pnid:npCkIpvotmxeLXqgm4NAcE-->C罗</i><i data-page-node-id="Oll2jaVXor8aBC5UpbYrC5"><!--pnid:k10KL6onb6b27lNbwCv0W1-->B费</i><i data-page-node-id="ADOGEEw0R4nIicfenr9ZSo"><!--pnid:yEgBo3JZHY22GH0zv9X56N-->B席</i><i data-page-node-id="5ubpAIBZAOjGSy4VZsKuNz"><!--pnid:IRKY7qawNf81ynqHibJXgd-->迪亚斯</i></span>
+          </span>
+          <span data-page-node-id="kHVfZRf61FC5aW6GagXOqT" class="pick-badge"><!--pnid:Zlsnt2gAWN0pAEoYVWu4kX-->已选择</span>
+        </button>
+
+        <div data-page-node-id="cDhK431FqwsQgyPYfvz4Rm" aria-hidden="true" class="vs-badge">
+          <span data-page-node-id="2ApWzvg5nGdICRPvgxp19b" class="vs-top"><!--pnid:LEuP7XbAzztWbJ4OdwpHFw-->FINAL</span>
+          <span data-page-node-id="cVjAuW7jO1pmADjosnCFHu" class="vs-trophy" data-trophy></span>
+          <span data-page-node-id="HfajBpmmoGtOqauT69UpvK" class="vs-text"><!--pnid:20RSlc9OVH8ik4Tt3TyzYE-->VS</span>
+        </div>
+
+        <button data-page-node-id="b5A1lvAYl2lMb5PFTywvlD" aria-pressed="false" class="team-card arg" data-team="ARG" type="button">
+          <span data-page-node-id="Seu0djOJekn3iZ4aN6AiCL" aria-hidden="true" class="card-glow"></span>
+          <span data-page-node-id="5kQEyvgLMYy17OLC09CFmG" class="team-crest"><span data-page-node-id="UotEGY6qEEBK1RcA9XB89s" class="crest" data-crest="ARG"></span></span>
+          <span data-page-node-id="LoB3kI3472mlObf8OvFNP2" class="team-copy">
+            <span data-page-node-id="5I1vNduBQkspBlz3Fs2tPm" class="team-en"><!--pnid:UqfUMdoNHe8fOVDtomfFFG-->ARGENTINA</span>
+            <span data-page-node-id="PXsECLxIaONuYWdRYC6JG3" class="team-cn"><!--pnid:y3bF84FMuMEfmQVZf3TzD0-->阿根廷</span>
+            <span data-page-node-id="OKIEgUyzPx5DEepcsjM0yn" class="team-tag"><!--pnid:UqdAfZwBtocaMDvC3DYWg3-->潘帕斯雄鹰 · 蓝白信仰</span>
+            <span data-page-node-id="jwQkbljFvhVBKoOpntJi2I" class="team-stars"><i data-page-node-id="teiubhAHR2vYledChtp3Kc"><!--pnid:W4JpjE16quUs9l6dYWAbr6-->梅西</i><i data-page-node-id="P3rmtUslCfkzNbBf1OG3Mu"><!--pnid:YyQ6g6X81LKFckf3OFemyz-->恩佐</i><i data-page-node-id="8Yvuk1uClIOAsEO2mSjEen"><!--pnid:I2eO5lKzlwAVsvn4sWAF7S-->麦卡利斯特</i><i data-page-node-id="LWFWcbkLR8HQBUs3CuA1w6"><!--pnid:gkg4xU4F88tDsLsZWMGZfK-->罗梅罗</i></span>
+          </span>
+          <span data-page-node-id="B0FKnh8X3XPD5irHWozEjt" class="pick-badge"><!--pnid:JjZsx0akScpafPMGV53IT1-->已选择</span>
+        </button>
+      </div>
+
+      <div data-page-node-id="sL58q6evzngvoDoeoOGgzY" class="menu-actions">
+        <div data-page-node-id="ioXPspFKVIzUzRQeh9hKi5" class="difficulty">
+          <span data-page-node-id="UvgUFnuvnzx52TUwRmRkR4" class="diff-label"><!--pnid:BpeJGUjy391md9cPnJDDI3-->比赛难度</span>
+          <div data-page-node-id="H8qIF7Gq4YMZjaxDtJcO0K" aria-label="比赛难度" class="segmented" id="difficulty" role="group">
+            <button data-page-node-id="oMxsasSqdbiKkkdekW5Ssh" data-diff="easy" type="button"><!--pnid:1ZDa3v9rwyiwe3eLi39als-->新星</button>
+            <button data-page-node-id="ZqwH9GN2aEWnK041dtW7WE" class="active" data-diff="normal" type="button"><!--pnid:4BDChbIzmGmTmUgp9Bxr8q-->标准</button>
+            <button data-page-node-id="3hyMaA8aSyG2CK8HYz1wLB" data-diff="hard" type="button"><!--pnid:9BxFbhafkaccyQrWNWFeM6-->传奇</button>
+          </div>
+        </div>
+        <button data-page-node-id="OPTkJHqlTKlUexbIOqRPWl" class="cta" id="startBtn" type="button">
+          <span data-page-node-id="yGFTUfZWANTQGCe3G3ZCbO" class="cta-kicker"><!--pnid:mJB4LuI1zU0xDIeNt72ppt-->KICK OFF</span>
+          <span data-page-node-id="myMJUGLGR0prrW8lb1V1vw" class="cta-label"><!--pnid:JgHYdmK6B0xdjtMmhSBamz-->开球</span>
+          <span data-page-node-id="okyI1O5Dr6blR4Zy2ehOHo" class="cta-arrow"><!--pnid:d5gqA0FuKE3z5eNRDpokQf-->→</span>
+        </button>
+      </div>
+
+      <div data-page-node-id="xbcZCQMHtssOCZCocxchok" class="controls-hint">
+        <div data-page-node-id="Qe6XE1qVrjtKdI7TNHX6vb" class="hint"><kbd data-page-node-id="jO44kbGFb2CyAQDN1vZEtG"><!--pnid:XaREmxS9oE5UwVe8LFRUDR-->WASD</kbd><kbd data-page-node-id="kMneevk392sv7eEzwUwawv"><!--pnid:oW4rA9tQ5LorsualaxLPH8-->方向键</kbd><span data-page-node-id="6JrWA2GC0F9oCaBDC5BpHc"><!--pnid:OEbOCxFxz6r8AEHtcVOoxV-->移动</span></div>
+        <div data-page-node-id="t4RLSFRC6DOLKL98iLPLHl" class="hint"><kbd data-page-node-id="TK9fCAowlUoL8iZ9W3FzBu"><!--pnid:wA5hXwqW7ihAE03E7cVf4C-->鼠标左键</kbd><kbd data-page-node-id="hUuqq3hO3WCS5DAfbZisDF"><!--pnid:EVTbAgSo7RdNcsV73NnDw3-->J</kbd><span data-page-node-id="uEJH5vLwIDi62eL5AsLWMN"><!--pnid:3m2sggvTO3jKqFXPevfayG-->射门 · 抢断</span></div>
+        <div data-page-node-id="kDdznqLjitKpo7UTaQlUHF" class="hint"><kbd data-page-node-id="0dkCnO4KOpNjk5Ju9OV2ue"><!--pnid:bqO2YkeFnyNlCQiw8wLVY8-->鼠标右键</kbd><kbd data-page-node-id="xwYd6qhzsdtLkzXlJRzB3I"><!--pnid:0n7VUkjAze5zLUJeoiNTr6-->K</kbd><span data-page-node-id="YyW6K8sd67sTRMCc4Yw0DB"><!--pnid:YPBaO1RLRUeuSWI7xyP06c-->传球 · 换人</span></div>
+        <div data-page-node-id="wvAHjyr9Qrk6GmHBnBPpC7" class="hint"><kbd data-page-node-id="Ov7WmJoSkzf2Nbzsqwic2P"><!--pnid:e4JpufvUMaWBMvLb2ymzVE-->Esc</kbd><span data-page-node-id="YiozhTNPnSn3DR8NcZbYoQ"><!--pnid:ZCN0TB0DTmwU7wingSZAuO-->暂停</span></div>
+      </div>
+    </main>
+
+    <footer data-page-node-id="lZcuAPGvH67sbWjabgtAUa" class="menu-foot">
+      <span data-page-node-id="mO536ilYkId6oAPcvI65KB"><!--pnid:VBSU8DZMbP5SbQDZWdZYND-->5 v 5 街机足球 · 左键射门 · 自动冲刺 · 战平进入点球大战</span>
+      <span data-page-node-id="IaFH53p6v4gDhS5ZVAZP2E" class="foot-right"><!--pnid:0LG0uhWtol7W0JIoP5ZoEG-->支持键盘与触屏 · 建议横屏</span>
+    </footer>
+  </section>
+
+  <!--pnid:DGVrIGPW7AYJBXYIx2iaL8--><!-- ============ 暂停 ============ -->
+  <section data-page-node-id="WawsZHrbuv5Q40H349kkVN" class="screen overlay hidden" id="pauseScreen">
+    <div data-page-node-id="CvFt6bQziKAy8DI2ParvjY" class="panel pause-panel">
+      <div data-page-node-id="bPmviafw3Ixtxs89PYnZrl" class="panel-kicker"><!--pnid:2ovyDSW2VNSabQwFoifQFM-->PAUSED</div>
+      <h2 data-page-node-id="CwFBpbuvyJfhVQv7qWXAz5"><!--pnid:CffZuIE09DDYERETZ3RfzV-->比赛暂停</h2>
+      <p data-page-node-id="CsVHSzVstNiV5fvN0x7lK9" class="panel-desc"><!--pnid:0nOYCCF2QDg7ijtnPIcW0u-->马德里之夜暂时静止。</p>
+      <div data-page-node-id="MN2AD2xmG9CJT51wA2yogA" class="panel-actions">
+        <button data-page-node-id="BYyikRECjli9Lu8GqgsjxS" class="btn-primary" id="resumeBtn" type="button"><!--pnid:haXnx1eL6K3IqCZOAC5XoP-->继续比赛</button>
+        <button data-page-node-id="KgWAOrujeMhrgu5DRJkp3O" class="btn-ghost" id="restartBtn" type="button"><!--pnid:jBZKbfFyw5ubR8btFqXIzX-->重新开始</button>
+        <button data-page-node-id="HxAMXRIdsVBm1BYVyddtXH" class="btn-ghost" id="quitBtn" type="button"><!--pnid:fN2L5fX8sWLvsTQddFlC5y-->返回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <!--pnid:OmYjoBNtJnzjLccytxMhie--><!-- ============ 半场 ============ -->
+  <section data-page-node-id="AOT2DmYNYGiXNkOWBJry2k" class="screen overlay hidden" id="halfScreen">
+    <div data-page-node-id="3uCte6ryiEOZc3VAkmJX9J" class="panel stats-panel">
+      <div data-page-node-id="CijlIqZknBfYG5aTzTSS4n" class="panel-kicker"><!--pnid:Qc2cGhfIuiHvxKNM59J3iV-->HALF TIME</div>
+      <h2 data-page-node-id="ENQupoiM6sLpPz5aYTHYtA"><!--pnid:gYmx85jYvulGyDm0Xd6Pma-->半场结束</h2>
+      <div data-page-node-id="QffLqjx6vUmKofNBuPH7Xm" class="stat-score" id="halfScore"></div>
+      <div data-page-node-id="VbONYQl1vt6WKmNCwKzVXD" class="stats-list" id="halfStats"></div>
+      <div data-page-node-id="C8eQ2DwYc1NL5mvlNrXpBh" class="panel-actions">
+        <button data-page-node-id="edzW1t7fJqLrkPjzQ2nB8d" class="btn-primary" id="secondHalfBtn" type="button"><!--pnid:OqpiLtkeeyZ4BAKG8vv0zp-->开始下半场 <span data-page-node-id="HXi4aKCepDSBEdlwqqLGow"><!--pnid:fapwgqxAgEjJRqRTVV6w5b-->→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!--pnid:nxNX4id19cxV6fnzHUbTBs--><!-- ============ 常规时间战平 ============ -->
+  <section data-page-node-id="lwaXPIznIOFoqpcdDjxnCv" class="screen overlay hidden" id="fullScreen">
+    <div data-page-node-id="3kqv8DTgy2k0pTS7CGEtuv" class="panel stats-panel">
+      <div data-page-node-id="kSSPjzboBg1e8qWBlaWyN0" class="panel-kicker"><!--pnid:sgse5WVH3EOTLlqfOfNJER-->FULL TIME</div>
+      <h2 data-page-node-id="4q4fav9WB2AMgjNe1Sx0bO"><!--pnid:UAgDdKlodNcamGlRFJ0SQL-->常规时间战平</h2>
+      <div data-page-node-id="3HIcCj7H3JWbYj5y4Ko8DR" class="stat-score" id="fullScore"></div>
+      <p data-page-node-id="nZ5m7Y8dJqeTgIlfXCTHJt" class="panel-desc"><!--pnid:79b71SyT2aDL7MUvrgSUU1-->120 分钟的悬念还不够，点球大战，一触即发。</p>
+      <div data-page-node-id="IOFeaaDU2fFBiFNeAqTTfl" class="stats-list" id="fullStats"></div>
+      <div data-page-node-id="1HsrZGNHmklyaVgpTEZyp6" class="panel-actions">
+        <button data-page-node-id="G7qQ2oXMSWdS28hyLf5ZAn" class="btn-primary" id="penaltyBtn" type="button"><!--pnid:9MT2LL0TqNrCcUy0mac8rH-->进入点球大战 <span data-page-node-id="mPHs4CvngVLOp6H6D8B1Hw"><!--pnid:UsFrE61fwrvoEvZZ5NPf8O-->→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!--pnid:eG5IP8XY0Eo2s8NFzSUzo5--><!-- ============ 点球大战 ============ -->
+  <section data-page-node-id="17ylgbvjwSNZmLwVuWIbcr" class="screen overlay penalty hidden" id="penaltyScreen">
+    <div data-page-node-id="X2zbRFYsHfC62DGPSoMHZP" class="pk-wrap">
+      <div data-page-node-id="fjhGLxTSejqORb5LIBd7Yy" class="pk-head">
+        <div data-page-node-id="fUM7ouDupGO5cNifkJyPMY" class="panel-kicker"><!--pnid:IZJ7HelPc59w6NUgVxYyVK-->PENALTY SHOOTOUT</div>
+        <h2 data-page-node-id="7clKA6nqMLWoKC2OPkguHl"><!--pnid:S1oDVV3sCi1dPaRiqs8Lds-->点球大战</h2>
+        <div data-page-node-id="FRNl9hVpGLjWSrTYzMFUdX" class="pk-scoreline">
+          <div data-page-node-id="L6g7sIKmodjmy7sdzSvoIC" class="pk-team por">
+            <span data-page-node-id="rYZEksAIMpIijim7jS0KZa" class="crest" data-crest="POR"></span>
+            <span data-page-node-id="7lznhAfVdA4mrogM7h3Cxj" class="pk-team-name"><!--pnid:TXJj1vPztArb6D96ABx0oO-->葡萄牙</span>
+            <b data-page-node-id="OA16CxkhCOqqkPmT7qNdAe" id="pkScorePor"><!--pnid:gTRbhLgoFoxweEBvyhXqh9-->0</b>
+          </div>
+          <span data-page-node-id="ZXMhYc1M6PrEWAQriUCxpz" class="pk-colon"><!--pnid:GRatg4vd0FBLBZR1mgWkaw-->:</span>
+          <div data-page-node-id="w2DBBXszgetIozJSowds7y" class="pk-team arg">
+            <b data-page-node-id="Jsrn3Zaiyil7H2GNxM22XJ" id="pkScoreArg"><!--pnid:cy8GpnGaF3i9gJr0vW9sl7-->0</b>
+            <span data-page-node-id="sptOYPUtqpj61onYVbKZXC" class="pk-team-name"><!--pnid:1DDjxAWevIdyI2N3GTQgxz-->阿根廷</span>
+            <span data-page-node-id="vgP3hS8VUTo6ci0BXGW4dK" class="crest" data-crest="ARG"></span>
+          </div>
+        </div>
+      </div>
+
+      <div data-page-node-id="lRMAACeLU26IxqVEcXg78j" class="pk-stage" id="pkStage">
+        <div data-page-node-id="eJFDBCcohoDMoiIJQC2ZTi" class="pk-glow"></div>
+        <div data-page-node-id="9Iq0DHAkLiYU4nLV6r4TXX" class="pk-goal" id="pkGoal">
+          <div data-page-node-id="edK7l4cjFG8SkcKqoKpZXv" class="pk-net"></div>
+          <div data-page-node-id="EVr0T1l7w8KYc0uNcenPUw" class="pk-frame"></div>
+          <div data-page-node-id="O6WlwmtlgSsNKjsIx6ju8E" class="pk-zones" id="pkZones">
+            <button data-page-node-id="6Vi6Tx1smBeuT3MBXVnTbL" aria-label="球门左上角" class="pk-zone" data-zone="0" type="button"><span data-page-node-id="9uSNv8WmdfbQAu5Sxsxt6L"><!--pnid:iZPRQhuGtmc6L0vOuoMEVO-->1</span></button>
+            <button data-page-node-id="o3ibQIU4JFw8rxwFkbIjYa" aria-label="球门中上" class="pk-zone" data-zone="1" type="button"><span data-page-node-id="8f3Mi6cKLoqwlQYnXQFwrN"><!--pnid:50Mi2TUE3oBZyD4II1sVPf-->2</span></button>
+            <button data-page-node-id="luyTwYBqYoeiH0eL7nEi95" aria-label="球门右上角" class="pk-zone" data-zone="2" type="button"><span data-page-node-id="o33NpBQRMIp1IjtEhn38ho"><!--pnid:P8xoifq2j3L98BHeLqWMCj-->3</span></button>
+            <button data-page-node-id="1IJBELlC1v51MGR77Ftb1M" aria-label="球门左下角" class="pk-zone" data-zone="3" type="button"><span data-page-node-id="5AD4dpUrfoaQVvKsRFTL8d"><!--pnid:Gp5PtvoS4fZq6jh3lQmRD8-->4</span></button>
+            <button data-page-node-id="oPHPmm22wBsKlt5zcXh7gz" aria-label="球门中下" class="pk-zone" data-zone="4" type="button"><span data-page-node-id="HXHo2hScnd0etbvKyUvVg7"><!--pnid:EHMFHbEGyZd1OpYbhfMlCW-->5</span></button>
+            <button data-page-node-id="p5TgzceiYCXPKQnNgFoYpi" aria-label="球门右下角" class="pk-zone" data-zone="5" type="button"><span data-page-node-id="2oS9W4OsrsIRfkGqZEzF1o"><!--pnid:F2mr2Ssc9pznORRcDfxJAW-->6</span></button>
+          </div>
+          <div data-page-node-id="KXpA0zovBMjpWuAo7oagTN" aria-hidden="true" class="pk-keeper" id="pkKeeper">
+            <span data-page-node-id="OPIKR7a0A6pkzHAWP0anZu" class="keeper-shirt"></span>
+            <span data-page-node-id="L8kYLjTWKJJCYVMNyEHfCA" class="keeper-head"></span>
+            <span data-page-node-id="sqvbXCzobENMvzdH4HFVdp" class="keeper-arm left"></span>
+            <span data-page-node-id="S7XuydLCrsUD56ZwYIcLYq" class="keeper-arm right"></span>
+          </div>
+        </div>
+        <div data-page-node-id="dqk5Fh4BzXJK1NWE8tlzZi" class="pk-spot"></div>
+        <div data-page-node-id="nuwXRk1dB12CgTCCsvg0F3" aria-hidden="true" class="pk-ball" id="pkBall"></div>
+        <div data-page-node-id="Nh2JIPYeUfK9DumGrL8Uyz" aria-hidden="true" class="pk-result" id="pkResult"></div>
+      </div>
+
+      <div data-page-node-id="AdDH51UpvhSA7X7zunqT6J" class="pk-status" id="pkStatus"><!--pnid:7gywopzzPiu3SNZe5o3V2g-->选择射门角度</div>
+      <div data-page-node-id="GLKIjHKMZvEVQhuzZR5eNp" class="pk-timer"><div data-page-node-id="dFRdX6VvpghfVCXHXP9TdW" class="pk-timer-bar" id="pkTimerBar"></div></div>
+      <div data-page-node-id="bysXWEWDtuTJJJQon0f4kV" class="pk-cue" id="pkCue"></div>
+      <div data-page-node-id="8cPkeuBuaOGb40xZTVGE56" class="pk-hint"><!--pnid:AvruLC1XiRdj8RHvkzlWMR-->点击球门区域，或按键盘 <kbd data-page-node-id="wElmWaGPd5wqDqBosNvtjB"><!--pnid:S2SICKtljbSJNCaDv3Gbbq-->1</kbd><!--pnid:iyFxd75rwbST8yuxlhOe0o-->–<kbd data-page-node-id="9cFPIQ23YxfsbE8P3Aqf2b"><!--pnid:9bcNJgGmg3jTg5jxnzHEXc-->6</kbd></div>
+      <div data-page-node-id="IRHJzntxdS8IV0nndnamaA" class="pk-history" id="pkHistory"></div>
+    </div>
+  </section>
+
+  <!--pnid:bP4kq0tuvZcK8NPNHRrYAe--><!-- ============ 冠军之夜 ============ -->
+  <section data-page-node-id="x08nihIB8J0UzVBKijWI5T" class="screen overlay champion hidden" id="championScreen">
+    <div data-page-node-id="z3VVF49FJvTdqtojSxwlGB" aria-hidden="true" class="champ-confetti" id="champConfetti"></div>
+    <div data-page-node-id="7U6QSoNcI04RJAxOuB1wuX" class="champion-card">
+      <div data-page-node-id="QuJjtbyEItmmeRPKnZ7iVr" class="panel-kicker"><!--pnid:mGSApSiqgeEc8bhbCrJGp6-->WORLD CUP 2030 · FINAL</div>
+      <div data-page-node-id="48vStO2wnSthAUt1m3XNPH" aria-hidden="true" class="champ-rays"></div>
+      <div data-page-node-id="n5aU1XJJIlloPFM7SjXfYw" class="champ-trophy" data-trophy></div>
+      <div data-page-node-id="NkBXoCk9dve5160vNNBGPf" class="champ-crest" id="champCrest"></div>
+      <div data-page-node-id="t11opUGfyvxQKWjFfrZH2e" class="champ-kicker"><!--pnid:Z6RHC3nK76ugEGPNYx2XYO-->世界冠军</div>
+      <h1 data-page-node-id="IRe9tQYBc5IN2vtcKZx7qT" id="champTitle"><!--pnid:20zV3FJ3yY4GLayMK2029x-->葡萄牙</h1>
+      <p data-page-node-id="yZzMcfJdFW9S8O7XOcvQUW" class="champ-sub" id="champSub"></p>
+      <div data-page-node-id="6DcHxwlrYHbdwzi62fB6Lw" class="champ-score" id="champScore"></div>
+      <div data-page-node-id="FrOsD6IZm7DNNWgq6trvpz" class="champ-stats" id="champStats"></div>
+      <div data-page-node-id="MNUtARgVIhBg39tmkxxhbM" class="champ-actions">
+        <button data-page-node-id="G6Z2ZBjtZOVY8TB7O3uXua" class="btn-primary" id="againBtn" type="button"><!--pnid:nU5mAkc8eewyCCgPhfVWAV-->再战一场</button>
+        <button data-page-node-id="Yk5RNiwe2BOSKKP2h4fX91" class="btn-ghost" id="homeBtn" type="button"><!--pnid:eGReqaMx0fUlbAJwQKxUDq-->返回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <div data-page-node-id="AKH4l1UPN2e5BGrY9FqXL7" class="rotate-tip" id="rotateTip"><!--pnid:JdhKITxEzgEXemqAoGZ0RW-->↻ 横屏游玩，视野更佳</div>
+</div>
+
+<script data-page-node-id="j2zYz54lJAXoCALi4nDSbG" src="./game.js"></script>
+</body>
+</html>

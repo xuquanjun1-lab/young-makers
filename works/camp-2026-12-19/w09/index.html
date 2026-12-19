@@ -1,0 +1,3475 @@
+<!DOCTYPE html>
+<html data-page-node-id="qIk5WhKEwi3FH5X46z5mSZ" lang="zh-CN">
+<head data-page-node-id="gZppd4a2tgKD7Oih2OF8ya">
+<meta data-page-node-id="Kf4Yiyo6dKIaa11yMK80h6" charset="UTF-8">
+<meta data-page-node-id="xJQjL9w25PPsj4htkDMd7T" content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport">
+<title data-page-node-id="6hePrxjvpVaFEDUtXi7E0k" data-pnid-children="yAvlSd7jFe0ryo2GJthyQr">方块世界 MiniCraft 2.0 · 村庄 · 群系 · 战斗</title>
+<style data-page-node-id="uYXLRwADPEuhHghIJrSnTc" data-pnid-children="rZyobVRcNzrudsYFdImnlG">
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: #0a101c; color: #eaf3ff;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  user-select: none; -webkit-user-select: none;
+}
+#c { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+.hidden { display: none !important; }
+img { -webkit-user-drag: none; user-select: none; }
+
+/* ---------- 屏幕特效 ---------- */
+#waterTint {
+  position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 2;
+  background: radial-gradient(ellipse at center, rgba(24, 84, 168, .22), rgba(12, 52, 120, .5));
+  transition: opacity .3s ease;
+}
+#waterTint.show { opacity: 1; }
+#hurtFlash {
+  position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 3;
+  background: radial-gradient(ellipse at center, rgba(190, 20, 20, 0) 34%, rgba(196, 18, 18, .66) 100%);
+}
+
+/* ---------- 准星 ---------- */
+#cross {
+  position: fixed; left: 50%; top: 50%; width: 20px; height: 20px;
+  transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: difference; z-index: 4;
+}
+#cross::before, #cross::after { content: ""; position: absolute; background: #fff; }
+#cross::before { left: 50%; top: 0; width: 2px; height: 100%; transform: translateX(-50%); }
+#cross::after { top: 50%; left: 0; height: 2px; width: 100%; transform: translateY(-50%); }
+
+/* ---------- 左上信息 ---------- */
+#hud {
+  position: fixed; left: 16px; top: 14px; padding: 10px 14px; z-index: 5;
+  background: rgba(8, 14, 26, .52); border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 12px; font-size: 13px; line-height: 1.75; color: #eaf3ff;
+  pointer-events: none; backdrop-filter: blur(6px); font-variant-numeric: tabular-nums;
+}
+#hud b { color: #ffd98a; font-weight: 600; }
+
+/* ---------- 提示消息 ---------- */
+#toasts {
+  position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  pointer-events: none; z-index: 6;
+}
+.toast {
+  padding: 7px 16px; border-radius: 999px; white-space: nowrap;
+  background: rgba(8, 14, 26, .76); border: 1px solid rgba(255, 255, 255, .16);
+  font-size: 13px; color: #eaf3ff; backdrop-filter: blur(6px);
+  animation: toastIn .22s ease-out;
+}
+.toast.good { border-color: rgba(150, 232, 158, .45); color: #d9ffdf; }
+.toast.bad { border-color: rgba(255, 128, 116, .5); color: #ffd9d4; }
+.toast.out { opacity: 0; transform: translateY(-6px); transition: all .36s ease; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ---------- 生命 / 饥饿 / 快捷栏 ---------- */
+#stats {
+  position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%);
+  width: min(560px, 94vw); display: flex; justify-content: space-between; align-items: center;
+  pointer-events: none; z-index: 5;
+}
+#hearts, #hunger { display: flex; gap: 1px; }
+#hunger { flex-direction: row-reverse; }
+.ic { height: 22px; width: auto; display: block; image-rendering: pixelated; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .65)); }
+
+#itemName {
+  position: fixed; left: 50%; bottom: 146px; transform: translateX(-50%);
+  font-size: 14px; font-weight: 600; letter-spacing: 1px; color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .85); opacity: 0; transition: opacity .25s;
+  pointer-events: none; z-index: 5; white-space: nowrap;
+}
+#itemName.show { opacity: 1; }
+
+#bar {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  display: flex; gap: 6px; padding: 7px 8px; z-index: 6; pointer-events: auto;
+  background: rgba(8, 14, 26, .55); border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 16px; backdrop-filter: blur(6px);
+}
+.slot {
+  position: relative; width: 50px; height: 50px; border-radius: 10px;
+  background: rgba(0, 0, 0, .45); border: 2px solid rgba(255, 255, 255, .14);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .12s ease, border-color .12s ease;
+}
+.slot.on {
+  border-color: #ffd75e; transform: translateY(-5px) scale(1.07);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, .4), 0 8px 18px rgba(0, 0, 0, .45);
+}
+.slot.empty .slotIcon { opacity: .35; }
+.slotIcon { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; display: block; }
+.slot em {
+  position: absolute; left: 5px; top: 1px; font-style: normal; font-size: 10px;
+  color: rgba(255, 255, 255, .62); font-family: Consolas, monospace;
+}
+.slot .cnt {
+  position: absolute; right: 5px; bottom: 1px; font-size: 11.5px; font-weight: 700;
+  color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, .85);
+  font-family: Consolas, monospace;
+}
+
+/* ---------- 手持物品 ---------- */
+#hand {
+  position: fixed; right: 2%; bottom: 70px; width: 128px; height: 128px;
+  pointer-events: none; z-index: 3; transform-origin: 82% 92%;
+  transform: rotate(-12deg) translateY(6px);
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .42));
+}
+#hand img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+#hand.empty { opacity: .32; }
+#hand.swing { animation: swingAnim .28s ease-out; }
+@keyframes swingAnim {
+  0% { transform: rotate(-12deg) translateY(6px); }
+  38% { transform: rotate(-64deg) translate(-30px, -24px); }
+  100% { transform: rotate(-12deg) translateY(6px); }
+}
+
+#help {
+  position: fixed; right: 16px; bottom: 12px; z-index: 4; text-align: right;
+  font-size: 11.5px; line-height: 1.65; color: rgba(234, 243, 255, .66);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .85); pointer-events: none;
+}
+
+/* ---------- 背包 ---------- */
+#bagPanel {
+  position: fixed; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
+  background: rgba(4, 8, 16, .42);
+}
+.bagBox {
+  width: min(660px, 92vw); max-height: 76vh; overflow: auto; padding: 18px 20px 20px;
+  background: rgba(12, 20, 34, .93); border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 18px; box-shadow: 0 26px 70px rgba(0, 0, 0, .62); backdrop-filter: blur(8px);
+}
+.bagTitle {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  font-size: 15px; font-weight: 700; color: #eaf3ff;
+}
+#bagHint { font-size: 11.5px; font-weight: 400; color: rgba(234, 243, 255, .58); }
+#bagGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; }
+.bagItem {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 4px 6px; border-radius: 12px; background: rgba(255, 255, 255, .05);
+  border: 2px solid transparent; cursor: pointer; transition: background .12s, border-color .12s;
+}
+.bagItem:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .2); }
+.bagItem.on { border-color: #ffd75e; background: rgba(255, 215, 94, .13); }
+.bagItem img { width: 38px; height: 38px; object-fit: contain; image-rendering: pixelated; }
+.bagItem b {
+  position: absolute; right: 7px; top: 4px; font-size: 11px; color: #ffe2a6;
+  font-family: Consolas, monospace;
+}
+.bagItem span { font-size: 11px; color: rgba(234, 243, 255, .8); white-space: nowrap; }
+
+/* ---------- 开始 / 暂停遮罩 ---------- */
+#overlay {
+  position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(120% 100% at 50% 0%, rgba(18, 36, 66, .6), rgba(5, 9, 18, .87));
+  cursor: pointer; backdrop-filter: blur(2px);
+}
+.card {
+  width: min(690px, 94vw); max-height: 94vh; overflow: auto; padding: 28px 32px 22px;
+  text-align: center; background: rgba(12, 20, 36, .8);
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: 24px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .62); backdrop-filter: blur(10px);
+}
+.card h1 {
+  margin: 0 0 4px; font-size: 40px; letter-spacing: 6px; font-weight: 800;
+  background: linear-gradient(180deg, #ffffff 18%, #ffe0a0 62%, #ffb14a);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: 0 6px 30px rgba(255, 170, 60, .22);
+}
+.card .sub { margin: 0 0 18px; font-size: 12.5px; letter-spacing: 1.5px; color: rgba(234, 243, 255, .64); }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 14px; text-align: left; font-size: 12.5px; margin-bottom: 20px; }
+.keys > div { display: flex; align-items: center; gap: 5px; color: rgba(234, 243, 255, .88); }
+.keys span { margin-left: 2px; color: rgba(234, 243, 255, .72); }
+kbd {
+  display: inline-block; min-width: 24px; padding: 2px 6px; text-align: center;
+  font-family: Consolas, monospace; font-size: 11.5px; color: #e8f4ff;
+  background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22);
+  border-bottom-width: 3px; border-radius: 6px;
+}
+#startBtn {
+  width: 100%; padding: 14px 20px; font-size: 17px; font-weight: 800; letter-spacing: 3px;
+  color: #2a1703; background: linear-gradient(180deg, #ffe8b6, #f3a94f);
+  border: 0; border-radius: 14px; cursor: pointer;
+  box-shadow: 0 12px 28px rgba(243, 169, 79, .35);
+  transition: transform .1s ease, filter .1s ease;
+}
+#startBtn:hover { filter: brightness(1.06); }
+#startBtn:active { transform: translateY(2px); }
+.tip { margin: 12px 0 0; font-size: 12px; color: rgba(234, 243, 255, .56); min-height: 16px; }
+.tip2 { margin-top: 8px; font-size: 11.5px; color: rgba(234, 243, 255, .42); line-height: 1.6; }
+#fbBtn {
+  margin-top: 8px; padding: 8px 18px; font-size: 13px; font-weight: 600;
+  color: #dff0ff; background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .28); border-radius: 10px; cursor: pointer;
+}
+#fbBtn:hover { background: rgba(255, 255, 255, .2); }
+
+/* ---------- 死亡遮罩 ---------- */
+#deathOverlay {
+  position: fixed; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(90, 10, 10, .5), rgba(40, 4, 4, .88));
+}
+.deathBox { text-align: center; transform: translateY(-6vh); }
+#deathOverlay h1 {
+  margin: 0 0 8px; font-size: 56px; letter-spacing: 12px; font-weight: 800; color: #ffd9d2;
+  text-shadow: 0 6px 30px rgba(255, 60, 40, .55), 0 2px 0 #7a1d14;
+}
+#deathSub { margin: 0 0 18px; font-size: 15px; color: rgba(255, 224, 216, .84); }
+.deathTip { margin: 0; font-size: 14px; color: rgba(255, 236, 230, .92); }
+
+/* ---------- 加载 ---------- */
+#loading {
+  position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(120% 100% at 50% 0%, #1b3a63, #070d18 72%);
+}
+.loadBox { width: min(480px, 88vw); text-align: center; }
+.loadBox h1 {
+  margin: 0 0 6px; font-size: 42px; letter-spacing: 8px; font-weight: 800;
+  background: linear-gradient(180deg, #ffffff, #ffd98a);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.loadBox .sub { margin: 0; font-size: 12px; letter-spacing: 3px; color: rgba(234, 243, 255, .55); }
+.loadTrack { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; margin: 28px 0 12px; }
+#loadBar { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #6fc6f5, #ffd98a); transition: width .15s ease; }
+.loadTxt { margin: 0; font-size: 13px; color: rgba(234, 243, 255, .62); }
+
+@media (max-width: 640px) {
+  .keys { grid-template-columns: 1fr; }
+  #help { display: none; }
+  #hand { width: 88px; height: 88px; bottom: 96px; }
+  #hud { font-size: 11.5px; padding: 8px 10px; }
+  .slot { width: 36px; height: 36px; border-radius: 8px; }
+  .slotIcon { width: 24px; height: 24px; }
+  #bar { gap: 4px; padding: 5px 6px; bottom: 10px; }
+  #stats { bottom: 70px; width: min(420px, 94vw); }
+  .ic { height: 16px; }
+  #itemName { bottom: 118px; }
+}
+
+</style>
+</head>
+<body data-page-node-id="0V71xy5vxgITLJO8eY7s3S">
+<canvas data-page-node-id="ltLJKRlTOostCvrbpLEVhu" id="c"></canvas>
+<div data-page-node-id="Nw4nMKJOSWOfugXGRARoP2" id="waterTint"></div>
+<div data-page-node-id="uQb6CuhdQuqn9dhBZNCVTn" id="hurtFlash"></div>
+<div data-page-node-id="HG00ms9aWiJuJdlVf5FTmT" id="cross"></div>
+
+<div data-page-node-id="8Bgf82pCBfljQKPjCC9v4T" id="hud">
+  <div data-page-node-id="OJtmflfx1tUBuzvVRkNDVn"><!--pnid:TImOL8r3SvoXo0UtZjNac4-->坐标 <b data-page-node-id="RTxycrgd1YxmQITv1PRaLf" id="pos"><!--pnid:GS2hmsQtEk80aCbxtTnaId-->-</b></div>
+  <div data-page-node-id="uOA4nJwfq0bmJJdKDyc7Pg"><!--pnid:kpWA2F1JjlPZxl7D79BdIC-->群系 <b data-page-node-id="0dCShxSE0vlHpJoDl8wXRB" id="biome"><!--pnid:UVJcqYPzaGVGsWvbsFiC6q-->-</b><!--pnid:7G2WP9NdJz578bzQMhBMoo--> · <b data-page-node-id="TtJs7mrefYMpI4pcfnWhQr" id="clock"><!--pnid:yBRd5wHkcvg5aLDrpZhvQL-->-</b></div>
+  <div data-page-node-id="XW2K6XyCIBBNM0oqE1plJM"><!--pnid:aqn9gLMQQQiA1EURrNBMKx-->状态 <b data-page-node-id="nmYPsMdSLTg1xx9m50t7nM" id="modeTxt"><!--pnid:V2XgCkRPFpjaQipd6EJ9Ck-->行走</b><!--pnid:uFRX5seqO7f0EZbNjbFfoT--> · FPS <b data-page-node-id="oHzdJeME0jcyFzlOW7JW3x" id="fps"><!--pnid:nbppGse39q6W2VXLVXfx0h-->-</b></div>
+  <div data-page-node-id="yC1WXl9x2wIvMWCWYYFEvx"><!--pnid:YnQb5tYp1GUylii0HiAesN-->箭矢 <b data-page-node-id="O1z59YixpYWZm41lOHPy4F" id="ammo"><!--pnid:xrrhMLsopFGr8gXpJGvqIU-->0</b><!--pnid:jbr3Ha0gPcSyoLnGYpUfqu--> · 击杀 <b data-page-node-id="5jAiG3GtXGc4PWjBpncnNz" id="kills"><!--pnid:imrtXdd8nmiyAE41Eqk8no-->0</b></div>
+</div>
+
+<div data-page-node-id="wtDmyapU43XmKAdyAFbE6t" id="toasts"></div>
+<div data-page-node-id="yvOJoJpFs8tR92pvbmfnS6" id="itemName"></div>
+
+<div data-page-node-id="SoVLuBPrikiFADYCWXpHol" id="stats">
+  <div data-page-node-id="7yb5Kg3uU2ujP0yjTluD7S" id="hearts"></div>
+  <div data-page-node-id="PeLWnasIythXyXtaPBrycm" id="hunger"></div>
+</div>
+<div data-page-node-id="XXK49yAhPlHev8rb4P5dSv" id="bar"></div>
+
+<div data-page-node-id="TcjHQolgfQvXFm3N8mZ6L6" id="hand"><img data-page-node-id="xiTvPfFPWfhCWMUdO3dssv" alt draggable="false" id="handImg"></div>
+
+<div data-page-node-id="1UlGSwHPK0vZzKjqkM0sw6" id="help"><!--pnid:320jJalrcFXiHeAdC9kK6v-->左键 攻击 / 挖掘 · 右键 放置 / 使用 · 中键 拾取方块<br data-page-node-id="z07CEq4VISuh4kXJSdRdrl"><!--pnid:EMBJP3eZny4jmiDCOeZ8Ac-->1-9 / 滚轮 切换栏位 · Q 换物 · E 背包 · F 飞行 · R 回村</div>
+
+<!--pnid:IFhgXMS0l4zIvjBqF0TfEm--><!-- 背包 -->
+<div data-page-node-id="HzEVvf2W2WA0ZvHNaatTtp" class="hidden" id="bagPanel">
+  <div data-page-node-id="Nq8YlgJ31R8y8jbLPaNU3g" class="bagBox">
+    <div data-page-node-id="ZadANQaqcDFTXHseJOKOBS" class="bagTitle"><!--pnid:oqxJTegMbO53CEY8a2JOlA-->背包 <span data-page-node-id="SL2kTwPllKM21lHJDnmXyQ" id="bagHint"><!--pnid:81x6withVYBFWSyCsdy7lo-->按 Q / Tab 切换当前栏位物品 · 1-9 选择栏位 · E 关闭</span></div>
+    <div data-page-node-id="P6Oj4VWKJGqoefCpfMMewN" id="bagGrid"></div>
+  </div>
+</div>
+
+<!--pnid:EYJuD34ahecl51RKpaoAlr--><!-- 死亡 -->
+<div data-page-node-id="IWXMMHNRH1viAdLK14WGHs" class="hidden" id="deathOverlay">
+  <div data-page-node-id="KQyeMZbBewhcxfMsG6SVpN" class="deathBox">
+    <h1 data-page-node-id="5FqAkjK3lWBD1b5q8eayEv"><!--pnid:ms3KN4NqYKzQ3N3UykJF0W-->你死了</h1>
+    <p data-page-node-id="SCGp3QYrGhSLwRjU4a3Sdi" id="deathSub"><!--pnid:7ap0BJNjZsWvZHJr1v1Fsp-->冒险暂时结束了…</p>
+    <p data-page-node-id="Htlwjb4QqFih80CGLLAjQt" class="deathTip"><!--pnid:jcww4mfEsu5hMqwPZo6QRG-->点击画面 或 按 <kbd data-page-node-id="0GawGK8yqUjIsh8FjtTa92"><!--pnid:o3JlgzucjEgID3y4b5cVSw-->R</kbd><!--pnid:e5dLbKaEYqcgOUjhQCRXK3--> 重生</p>
+  </div>
+</div>
+
+<!--pnid:ZG002RQN9e3QvygklqLiWs--><!-- 开始 / 暂停 -->
+<div data-page-node-id="ahZRR6WufMJ0ckpKsEYnOk" id="overlay">
+  <div data-page-node-id="MbERhpCPScJNMftE3DstZI" class="card">
+    <h1 data-page-node-id="PfRJOkH4gTRevLyOjQ52DL" id="ovTitle"><!--pnid:qafv3iY6VZzo8dq4fckNSh-->方块世界</h1>
+    <p data-page-node-id="dNXUiGuis3dgVlXahXtZ7U" class="sub" id="ovSub"><!--pnid:NoSQGkq4ufgqclFntPCVCA-->MINICRAFT 2.0 · 探索群系 · 发现村庄 · 挖掘矿物 · 击退僵尸</p>
+    <div data-page-node-id="VgrpXWDEayNcBGwGO9aSXu" class="keys">
+      <div data-page-node-id="52nBfFVBEZ9kEYiZcUHYz7"><kbd data-page-node-id="fBBCMHhERIjej8sizSpqri"><!--pnid:tRpnyz00KBTLl9kCL44vZ3-->W</kbd><kbd data-page-node-id="jjNXlLbwtcJD5RSkDlSydE"><!--pnid:60iG2cmLExuB3JimnYahJl-->A</kbd><kbd data-page-node-id="crbQaE1hB6s97rbvPQXugh"><!--pnid:rmsRb9eeEsIWH1zzdZ4VyS-->S</kbd><kbd data-page-node-id="1qvYmITC2oFIgK9Cj5KyEl"><!--pnid:JiyjQRQ1ovvBE4kO3ZVc6T-->D</kbd><span data-page-node-id="iXylj73tt94ccBHOTAfluX"><!--pnid:StcjIwsRgK57EswCi68BR3-->移动</span></div>
+      <div data-page-node-id="DTh0FBJBFByNMDHSp5vcay"><kbd data-page-node-id="SS8EO9wX7anRAAqkh2qEUh"><!--pnid:wR1isxcAhQwcxE9Y3j8qif-->空格</kbd><span data-page-node-id="7KigbFvliz4hQLOC43ksDY"><!--pnid:H7BZmlFWlZ4tJKqyDMmLfN-->跳跃 / 上浮</span></div>
+      <div data-page-node-id="q4dDUirdDn5L5UdR1xBl7j"><kbd data-page-node-id="n0mASyM9NiUfqjYSmgC9TJ"><!--pnid:4o1RGiGAEte5LtPWxkFxFh-->Shift</kbd><span data-page-node-id="RgwZMLsg9x1giaEGZyqkc9"><!--pnid:gRrGTjNowLt0Bm5Ms8jQ1b-->疾跑 / 飞行下降</span></div>
+      <div data-page-node-id="T21VE8WfBVGryCRV42siAT"><kbd data-page-node-id="1aA43arzTC3rao31cbLYI9"><!--pnid:nbIZLdgKi8O7r8wnEuKM3P-->F</kbd><span data-page-node-id="nC3VABNOs8rCnBkwJoIok3"><!--pnid:DGUpnHAkaoQTR6LfPizzlu-->飞行模式</span></div>
+      <div data-page-node-id="agryYIaK8Wqap8WEUUR2mw"><kbd data-page-node-id="spfaxBOBHBxPTThnCZ6kim"><!--pnid:GVT09Db3dgiCsPQjipLLBy-->左键</kbd><span data-page-node-id="CCDyYv1UN8BnoI9tITn8Lv"><!--pnid:8m0i8KkTygI3darh2012dU-->挥剑攻击 / 挖掘方块</span></div>
+      <div data-page-node-id="henuDhop87DJhHxVD7nn9k"><kbd data-page-node-id="nJptbqoMD4RoPgUoxQOQqM"><!--pnid:xh14HQNxDyNC7eXsKjzR8a-->右键</kbd><span data-page-node-id="zfe9aGQEl7ctH76bSfaX8S"><!--pnid:KldJHuF46Kf36akKA4XUpQ-->放置方块 / 拉弓 / 进食</span></div>
+      <div data-page-node-id="F4Sj6NtJBPHrNF33Q542U6"><kbd data-page-node-id="Is3PK0LFPNGT7RcQY5JNyM"><!--pnid:rHDYm3BY3ExALotpbD1iNb-->中键</kbd><span data-page-node-id="htVichGk071wIeoYSFUfoj"><!--pnid:8WHoN2SyxKsQYOInjBvvpo-->拾取方块到当前栏</span></div>
+      <div data-page-node-id="C3xezD17yTURz4m8peUMG2"><kbd data-page-node-id="IvtdIoMtRw8x0tXSpmQss3"><!--pnid:jicNqtk7USIMJdnT7VWHuc-->1</kbd><!--pnid:jdpMcAve0mzDbWoylQZg5u-->–<kbd data-page-node-id="p20ZOoq4TELTNXmcIGKC4i"><!--pnid:qs8jmjaReFSQzfogoxrnD0-->9</kbd> <kbd data-page-node-id="LCw4ipZc5ZkWeiDSFrVdve"><!--pnid:h9cO6WWwYfFFw5MBfeiyi6-->滚轮</kbd><span data-page-node-id="Ws3AKSMP5Q30dNwFbUeoCn"><!--pnid:ETm5QiIRnF2cZHWuMmFEqn-->切换栏位</span></div>
+      <div data-page-node-id="2Dkc35uMtQI6g4aonejWvh"><kbd data-page-node-id="xBnMCly9Tijf5ac8aURrhL"><!--pnid:45NI1z71n18X5c8nA6zRdU-->Q</kbd><span data-page-node-id="iAoh5Ljec9aH7R57cdrhFc"><!--pnid:I0YzgycXhMtfTbORJN0i4z-->切换当前栏位物品</span></div>
+      <div data-page-node-id="N4XE7S2T7P6gfEij4Yl6hJ"><kbd data-page-node-id="E5dQCezzaKMkGOd4myY5J4"><!--pnid:zLrvqf56CfwSFUCD30aXI7-->E</kbd><span data-page-node-id="BdVfr4gXnumCWWKVRmIB8C"><!--pnid:00m0zdyGgfM0LKMF6lLks8-->背包（矿物 / 食物）</span></div>
+      <div data-page-node-id="dpaHzFgI5WQKn5k8vaIzny"><kbd data-page-node-id="DUrtZHoHy2dIY4z3DMu1V7"><!--pnid:l3hfbfhVdZn40xbXx2Pq4z-->R</kbd><span data-page-node-id="RyI0KfJpuqgv71k2khUrim"><!--pnid:zMC8oTviXTqFovc1MG9en2-->回村庄并恢复状态</span></div>
+      <div data-page-node-id="k3gWL6o6PHZh4hHnxslNM3"><kbd data-page-node-id="Lm0XAaZTj1zR4IV7o0rffw"><!--pnid:LOQ6lc8kNcyblqXzpmfsqY-->Esc</kbd><span data-page-node-id="OZWpuHLyOebrShVgVMbPyk"><!--pnid:oz0jgdSibc8fMcD73yBTLW-->暂停</span></div>
+    </div>
+    <button data-page-node-id="CPHmqEGz2MkLF24ljzqg3l" id="startBtn"><!--pnid:M3gQxfctDot9iza6H3hn85-->点击开始游戏</button>
+    <p data-page-node-id="BEy4Ge24KWtv5IdbicyH4n" class="tip" id="tip"><!--pnid:kYhTKfly6mtbhMIdJpeXbo-->进入后鼠标将被锁定用于转动视角 · 左键攻击，右键使用</p>
+    <button data-page-node-id="Npr8j0sb4rq9q2HGu4fT09" hidden id="fbBtn"><!--pnid:gqbw1zG8ZkJINJU597Z1Of-->改用「拖动视角」模式</button>
+    <p data-page-node-id="YFc2w7vVtVu4vYvHduYuEw" class="tip tip2"><!--pnid:4lW3F43nh3eBsPbRNZNsRr-->提示：夜里僵尸会出现，白天会燃烧；苹果 / 面包 / 熟肉可以回复饱食度；挖石头能找到煤、铁、金、钻石。</p>
+  </div>
+</div>
+
+<!--pnid:IMmvfNcIFr69afTV4GC0b4--><!-- 加载 -->
+<div data-page-node-id="SvT3Ic9WWa9NVMx57Gujel" id="loading">
+  <div data-page-node-id="MEKHbLn4uOYb6k1vL9ZgGN" class="loadBox">
+    <h1 data-page-node-id="LdpnvG0rx23FOKkmYXuyf9"><!--pnid:tSTHyWdAzZsIPzDWMLY3Z9-->方块世界</h1>
+    <p data-page-node-id="PBMKzxnHmEbfOdrqUP8aCn" class="sub"><!--pnid:Tq0Bn7Ag4VMBLjUGlcK7wB-->MINICRAFT 2.0</p>
+    <div data-page-node-id="Q9Qbwar5qdBR7iPZ3Dk4Tn" class="loadTrack"><div data-page-node-id="JcYZLRPN85a3t7iWPUwsop" id="loadBar"></div></div>
+    <p data-page-node-id="xf019F14gcEd7FSemEMBnW" class="loadTxt" id="loadTxt"><!--pnid:MqlmXQzHXG0IVquHJq7lPZ-->正在生成世界…</p>
+  </div>
+</div>
+
+<script data-page-node-id="X3Jn9s5YGbdRk6NKF4yHh5" data-pnid-children="XQvzzWeZyK4cstwfrs9VcJ">
+/* ===== js/world.js ===== */
+'use strict';
+
+// ============================================================
+//  世界常量与方块定义
+// ============================================================
+const W = 256, D = 256, H = 64, CS = 16, CX = W / CS, CZ = D / CS;
+const SEA = 25;
+
+const B = {
+  AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, COBBLE: 4, SAND: 5, SANDSTONE: 6, SNOW: 7, ICE: 8, WATER: 9,
+  LOG: 10, PLANKS: 11, LEAVES: 12, GLASS: 13, BRICK: 14, STONEBRICK: 15,
+  COALORE: 16, IRONORE: 17, GOLDORE: 18, DIAMONDORE: 19, CACTUS: 20, HAY: 21, LAMP: 22, BEDROCK: 23,
+};
+
+// top / side / bottom 指向贴图图集里的 tile 编号（见 textures.js）
+const BLOCKS = {
+  [B.GRASS]:      { name: '草方块',   top: 1,  side: 2,  bottom: 3 },
+  [B.DIRT]:       { name: '泥土',     top: 3,  side: 3,  bottom: 3 },
+  [B.STONE]:      { name: '石头',     top: 4,  side: 4,  bottom: 4 },
+  [B.COBBLE]:     { name: '圆石',     top: 5,  side: 5,  bottom: 5 },
+  [B.SAND]:       { name: '沙子',     top: 6,  side: 6,  bottom: 6 },
+  [B.SANDSTONE]:  { name: '砂岩',     top: 8,  side: 7,  bottom: 8 },
+  [B.SNOW]:       { name: '雪块',     top: 9,  side: 9,  bottom: 9 },
+  [B.ICE]:        { name: '冰块',     top: 10, side: 10, bottom: 10 },
+  [B.WATER]:      { name: '水',       top: 11, side: 11, bottom: 11, liquid: true },
+  [B.LOG]:        { name: '原木',     top: 13, side: 12, bottom: 13 },
+  [B.PLANKS]:     { name: '木板',     top: 14, side: 14, bottom: 14 },
+  [B.LEAVES]:     { name: '树叶',     top: 15, side: 15, bottom: 15 },
+  [B.GLASS]:      { name: '玻璃',     top: 16, side: 16, bottom: 16 },
+  [B.BRICK]:      { name: '红砖',     top: 17, side: 17, bottom: 17 },
+  [B.STONEBRICK]: { name: '石砖',     top: 18, side: 18, bottom: 18 },
+  [B.COALORE]:    { name: '煤矿石',   top: 19, side: 19, bottom: 19 },
+  [B.IRONORE]:    { name: '铁矿石',   top: 20, side: 20, bottom: 20 },
+  [B.GOLDORE]:    { name: '金矿石',   top: 21, side: 21, bottom: 21 },
+  [B.DIAMONDORE]: { name: '钻石矿石', top: 22, side: 22, bottom: 22 },
+  [B.CACTUS]:     { name: '仙人掌',   top: 24, side: 23, bottom: 24 },
+  [B.HAY]:        { name: '麦田',     top: 26, side: 25, bottom: 26 },
+  [B.LAMP]:       { name: '灯',       top: 27, side: 27, bottom: 27 },
+  [B.BEDROCK]:    { name: '基岩',     top: 28, side: 28, bottom: 28, unbreakable: true },
+};
+
+const BIOME_NAMES = {
+  ocean: '海洋', frozen_ocean: '冰海', snow: '雪原', glacier: '冰川', peak: '雪山',
+  desert: '沙漠', mountain: '山地', forest: '森林', plains: '平原',
+};
+
+const world = new Uint8Array(W * H * D);
+const heightMap = new Int16Array(W * D);
+const villageMask = new Uint8Array(W * D);
+const GEN = { villages: [], animalSpots: [] };
+
+const idx = (x, y, z) => (y * D + z) * W + x;
+const inB = (x, z) => x >= 0 && x < W && z >= 0 && z < D;
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+
+// ============================================================
+//  噪声工具（确定性）
+// ============================================================
+function hash2i(x, z, s) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(s | 0, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function hash3i(x, y, z, s) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 2246822519) ^
+          Math.imul(z | 0, 668265263) ^ Math.imul(s | 0, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function vnoise2(x, z, s) {
+  const xi = Math.floor(x), zi = Math.floor(z);
+  const xf = x - xi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+  const a = hash2i(xi, zi, s), b = hash2i(xi + 1, zi, s);
+  const c = hash2i(xi, zi + 1, s), d = hash2i(xi + 1, zi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm2(x, z, oct, s) {
+  let sum = 0, amp = 0.5, f = 1, norm = 0;
+  for (let i = 0; i < oct; i++) {
+    sum += vnoise2(x * f, z * f, s + i * 131) * amp;
+    norm += amp; amp *= 0.5; f *= 2;
+  }
+  return sum / norm;
+}
+
+// ============================================================
+//  地形与气候
+// ============================================================
+function heightAt(x, z) {
+  const cont = fbm2(x * 0.0105 + 5.3, z * 0.0105 + 1.7, 3, 11);
+  const ridge = fbm2(x * 0.0085 + 31.7, z * 0.0085 + 19.3, 3, 101);
+  const detail = fbm2(x * 0.05 + 9.1, z * 0.05 + 4.2, 2, 202);
+  const m = Math.max(0, (ridge - 0.54) / 0.46);
+  const h = 15 + cont * 22 + detail * 4 + m * m * 27;
+  return Math.max(2, Math.min(58, Math.floor(h)));
+}
+function tempAt(x, z) {
+  return clamp((fbm2(x * 0.0075 + 7.1, z * 0.0075 + 3.3, 2, 303) - 0.5) * 2.9 + 0.5, 0, 1);
+}
+function humAt(x, z) {
+  return clamp((fbm2(x * 0.0095 + 17.1, z * 0.0095 + 8.3, 2, 404) - 0.5) * 2.7 + 0.5, 0, 1);
+}
+function classify(h, t, hu) {
+  if (h < SEA) return t < 0.37 ? 'frozen_ocean' : 'ocean';
+  if (t < 0.37) return h >= 43 ? 'peak' : h >= 36 ? 'glacier' : 'snow';
+  if (t > 0.65 && hu < 0.54) return h >= 44 ? 'mountain' : 'desert';
+  if (h >= 46) return 'peak';
+  if (h >= 40) return 'mountain';
+  return hu > 0.56 ? 'forest' : 'plains';
+}
+function biomeAt(x, z) {
+  const xi = clamp(Math.floor(x), 0, W - 1), zi = clamp(Math.floor(z), 0, D - 1);
+  return classify(heightAt(xi, zi), tempAt(xi, zi), humAt(xi, zi));
+}
+
+// ============================================================
+//  方块读写
+// ============================================================
+function getB(x, y, z) {
+  if (x < 0 || x >= W || y < 0 || y >= H || z < 0 || z >= D) return 0;
+  return world[(y * D + z) * W + x];
+}
+function setB(x, y, z, b) {
+  if (x < 0 || x >= W || y < 0 || y >= H || z < 0 || z >= D) return;
+  world[(y * D + z) * W + x] = b;
+}
+
+// ============================================================
+//  植被
+// ============================================================
+function growTree(x, z, top, kind) {
+  const r = hash2i(x * 3 + 17, z * 5 + 29, 1201);
+  if (kind === 1) { // 云杉
+    const th = 5 + Math.floor(r * 3);
+    if (top + th + 3 >= H) return;
+    for (let i = 1; i <= th; i++) setB(x, top + i, z, B.LOG);
+    const lt = top + th;
+    const layers = [[-3, 2], [-2, 2], [-1, 1], [0, 1], [1, 1], [2, 0]];
+    for (const [dy, rad] of layers) {
+      const y = lt + dy;
+      for (let dz = -rad; dz <= rad; dz++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          if (rad >= 2 && Math.abs(dx) === rad && Math.abs(dz) === rad) continue;
+          if (dx === 0 && dz === 0 && dy <= 1) continue;
+          const xx = x + dx, zz = z + dz;
+          if (!inB(xx, zz)) continue;
+          const i = idx(xx, y, zz);
+          if (world[i] === 0 || world[i] === B.SNOW) world[i] = B.LEAVES;
+        }
+      }
+    }
+    return;
+  }
+  // 橡树
+  const th = 4 + Math.floor(r * 3);
+  if (top + th + 3 >= H) return;
+  for (let i = 1; i <= th; i++) setB(x, top + i, z, B.LOG);
+  const lt = top + th;
+  const layers = [[-2, 2], [-1, 2], [0, 1], [1, 1]];
+  for (const [dy, rad] of layers) {
+    const y = lt + dy;
+    for (let dz = -rad; dz <= rad; dz++) {
+      for (let dx = -rad; dx <= rad; dx++) {
+        if (rad >= 2 && Math.abs(dx) === rad && Math.abs(dz) === rad &&
+            hash2i(x + dx * 7, z + dz * 13, 1202) < 0.55) continue;
+        const xx = x + dx, zz = z + dz;
+        if (!inB(xx, zz)) continue;
+        const i = idx(xx, y, zz);
+        if (world[i] === 0) world[i] = B.LEAVES;
+      }
+    }
+  }
+}
+function growCactus(x, z, top) {
+  const ch = 2 + Math.floor(hash2i(x * 5 + 3, z * 9 + 7, 1203) * 3);
+  for (let i = 1; i <= ch; i++) {
+    if (top + i >= H) break;
+    if (world[idx(x, top + i, z)] !== 0) break;
+    world[idx(x, top + i, z)] = B.CACTUS;
+  }
+}
+
+// ============================================================
+//  村庄建造
+// ============================================================
+function flatten(x0, z0, x1, z1, baseY, topB, underB) {
+  for (let z = z0; z <= z1; z++) {
+    for (let x = x0; x <= x1; x++) {
+      if (!inB(x, z)) continue;
+      for (let y = Math.max(1, baseY - 5); y < baseY; y++) world[idx(x, y, z)] = underB;
+      world[idx(x, baseY, z)] = topB;
+      for (let y = baseY + 1; y < H; y++) world[idx(x, y, z)] = 0;
+      heightMap[x + z * W] = baseY;
+      if (world[idx(x, 0, z)] === 0) world[idx(x, 0, z)] = B.BEDROCK;
+    }
+  }
+}
+
+function buildHouse(hx, hz, v) {
+  const desert = v.biome === 'desert';
+  const hb = heightMap[hx + hz * W];
+  if (hb < SEA + 1 || hb > 44) return null;
+
+  const groundTop = desert ? B.SAND : B.GRASS;
+  const underB = desert ? B.SANDSTONE : B.DIRT;
+  flatten(hx - 3, hz - 3, hx + 3, hz + 3, hb, groundTop, underB);
+
+  const wallB = desert ? B.SANDSTONE : B.PLANKS;
+  const cornerB = desert ? B.SANDSTONE : B.LOG;
+  const roofB = desert ? B.SANDSTONE : B.BRICK;
+  const floorB = desert ? B.SANDSTONE : B.PLANKS;
+
+  // 地板（略微下沉半格效果由脚底高度体现，保持平齐）
+  for (let dz = -2; dz <= 2; dz++)
+    for (let dx = -2; dx <= 2; dx++) setB(hx + dx, hb, hz + dz, floorB);
+
+  // 门朝向村中心
+  const vx = v.cx - hx, vz = v.cz - hz;
+  let side;
+  if (Math.abs(vx) >= Math.abs(vz)) side = vx >= 0 ? 0 : 1;
+  else side = vz >= 0 ? 2 : 3;
+
+  // 墙
+  for (let y = hb + 1; y <= hb + 3; y++) {
+    for (let dz = -2; dz <= 2; dz++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        if (Math.abs(dx) !== 2 && Math.abs(dz) !== 2) continue;
+        const corner = Math.abs(dx) === 2 && Math.abs(dz) === 2;
+        let b = corner ? cornerB : wallB;
+        const isCenter = (dx === 0 && Math.abs(dz) === 2) || (dz === 0 && Math.abs(dx) === 2);
+        const onDoorSide = (side === 0 && dx === 2) || (side === 1 && dx === -2) ||
+                           (side === 2 && dz === 2) || (side === 3 && dz === -2);
+        if (!corner && isCenter) {
+          if (onDoorSide) { if (y <= hb + 2) b = B.AIR; }
+          else if (y === hb + 2) b = B.GLASS;
+        }
+        setB(hx + dx, y, hz + dz, b);
+      }
+    }
+  }
+  // 室内吊灯
+  setB(hx, hb + 3, hz, B.LAMP);
+
+  // 屋顶（三层阶梯）
+  for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) setB(hx + dx, hb + 4, hz + dz, roofB);
+  for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) setB(hx + dx, hb + 5, hz + dz, roofB);
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) setB(hx + dx, hb + 6, hz + dz, roofB);
+
+  let doorX = hx, doorZ = hz;
+  if (side === 0) doorX = hx + 3; else if (side === 1) doorX = hx - 3;
+  else if (side === 2) doorZ = hz + 3; else doorZ = hz - 3;
+  setB(doorX, hb + 1, doorZ, 0);
+  setB(doorX, hb + 2, doorZ, 0);
+
+  return { x: hx, z: hz, baseY: hb, doorX, doorZ, side };
+}
+
+function buildWell(cx, cz, by) {
+  flatten(cx - 2, cz - 2, cx + 2, cz + 2, by, B.COBBLE, B.STONE);
+  // 井台 3x3
+  for (let dz = -1; dz <= 1; dz++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (dx === 0 && dz === 0) {
+        setB(cx, by, cz, B.WATER);
+        setB(cx, by + 1, cz, 0);
+      } else {
+        setB(cx + dx, by, cz + dz, B.STONEBRICK);
+        setB(cx + dx, by + 1, cz + dz, B.STONEBRICK);
+      }
+    }
+  }
+  // 四角木柱 + 灯顶
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    setB(cx + dx, by + 2, cz + dz, B.LOG);
+    setB(cx + dx, by + 3, cz + dz, B.LOG);
+  }
+  for (let dz = -1; dz <= 1; dz++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      setB(cx + dx, by + 4, cz + dz, (dx === 0 && dz === 0) ? B.LAMP : B.BRICK);
+    }
+  }
+}
+
+function pathCell(px, pz) {
+  if (!inB(px, pz)) return;
+  const h = heightMap[px + pz * W];
+  if (h < 1 || h + 1 >= H) return;
+  if (world[idx(px, h + 1, pz)] !== 0) return;
+  const top = world[idx(px, h, pz)];
+  if (top === B.WATER || top === B.ICE || top === B.AIR) return;
+  world[idx(px, h, pz)] = B.COBBLE;
+}
+
+function buildPath(doorX, doorZ, side, cx, cz) {
+  let x = doorX, z = doorZ;
+  const lineX = () => { const s = Math.sign(cx - x); while (x !== cx) { pathCell(x, z); x += s; } pathCell(x, z); };
+  const lineZ = () => { const s = Math.sign(cz - z); while (z !== cz) { pathCell(x, z); z += s; } pathCell(x, z); };
+  if (side === 0 || side === 1) { lineX(); lineZ(); } else { lineZ(); lineX(); }
+}
+
+function buildFarm(fx, fz, by, desert) {
+  // 检查区域是否被占用
+  for (let dz = -3; dz <= 3; dz++)
+    for (let dx = -3; dx <= 3; dx++) {
+      const x = fx + dx, z = fz + dz;
+      if (!inB(x, z)) return false;
+      const h = heightMap[x + z * W];
+      if (h < SEA + 1 || h > 42) return false;
+      if (world[idx(x, h + 1, z)] !== 0) return false;
+    }
+  flatten(fx - 3, fz - 3, fx + 3, fz + 3, by, B.DIRT, B.DIRT);
+  for (let dz = -3; dz <= 3; dz++) {
+    for (let dx = -3; dx <= 3; dx++) {
+      if ((dz & 1) === 0) {
+        setB(fx + dx, by + 1, fz + dz, B.HAY);
+      } else {
+        setB(fx + dx, by, fz + dz, B.COBBLE);
+      }
+    }
+  }
+  // 四角木桩
+  for (const [dx, dz] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) setB(fx + dx, by + 1, fz + dz, B.LOG);
+  return true;
+}
+
+function buildLamp(x, z) {
+  if (!inB(x, z) || x < 1 || x >= W - 1 || z < 1 || z >= D - 1) return;
+  const h = heightMap[x + z * W];
+  if (h < SEA + 1 || h > 44) return;
+  if (world[idx(x, h + 1, z)] !== 0) return;
+  setB(x, h + 1, z, B.LOG);
+  setB(x, h + 2, z, B.LOG);
+  setB(x, h + 3, z, B.LOG);
+  setB(x, h + 4, z, B.LAMP);
+}
+
+function buildVillage(cx, cz, biome) {
+  const baseY = heightMap[cx + cz * W];
+  const v = { cx, cz, baseY, biome, houses: [], name: biome === 'desert' ? '沙漠村庄' : '平原村庄' };
+  // 村庄范围遮罩（避免种树）
+  for (let dz = -24; dz <= 24; dz++) {
+    for (let dx = -24; dx <= 24; dx++) {
+      if (dx * dx + dz * dz > 24 * 24) continue;
+      const x = cx + dx, z = cz + dz;
+      if (inB(x, z)) villageMask[x + z * W] = 1;
+    }
+  }
+  buildWell(cx, cz, baseY);
+
+  const desert = biome === 'desert';
+  const n = desert ? 5 : 6;
+  const off = hash2i(cx, cz, 551) * 0.8;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + off;
+    const dist = 9 + hash2i(cx + i * 31, cz + i * 17, 552) * 5;
+    const hx = Math.round(cx + Math.sin(a) * dist);
+    const hz = Math.round(cz + Math.cos(a) * dist);
+    if (hx < 10 || hx >= W - 10 || hz < 10 || hz >= D - 10) continue;
+    // 与已有房屋保持距离
+    let ok = true;
+    for (const hs of v.houses) {
+      if (Math.abs(hs.x - hx) < 6 && Math.abs(hs.z - hz) < 6) { ok = false; break; }
+    }
+    if (!ok) continue;
+    const hb = heightMap[hx + hz * W];
+    if (hb < SEA + 1 || hb > 42) continue;
+    const house = buildHouse(hx, hz, v);
+    if (house) {
+      v.houses.push(house);
+      buildPath(house.doorX, house.doorZ, house.side, cx, cz);
+    }
+  }
+
+  // 农田
+  for (let k = 0; k < n; k++) {
+    const a = ((k + 0.5) / n) * Math.PI * 2 + off;
+    const fx = Math.round(cx + Math.sin(a) * 10.5);
+    const fz = Math.round(cz + Math.cos(a) * 10.5);
+    const fb = heightMap[clamp(fx, 0, W - 1) + clamp(fz, 0, D - 1) * W];
+    if (fb < SEA + 1 || fb > 42) continue;
+    if (buildFarm(fx, fz, fb, desert)) {
+      buildPath(Math.round(cx + Math.sin(a) * 5), Math.round(cz + Math.cos(a) * 5), 0, fx, fz);
+      break;
+    }
+  }
+
+  // 路灯
+  for (const [dx, dz] of [[4, 4], [4, -4], [-4, 4], [-4, -4]]) buildLamp(cx + dx, cz + dz);
+
+  GEN.villages.push(v);
+  return v;
+}
+
+function findSite(px, pz, rad, want, minSep) {
+  let best = null, bestScore = Infinity;
+  for (let cz = pz - rad; cz <= pz + rad; cz += 5) {
+    for (let cx = px - rad; cx <= px + rad; cx += 5) {
+      if (cx < 26 || cx >= W - 26 || cz < 26 || cz >= D - 26) continue;
+      const t = tempAt(cx, cz), hu = humAt(cx, cz);
+      const bio = classify(heightMap[cx + cz * W], t, hu);
+      if (want && !want.includes(bio)) continue;
+      let ok = true;
+      for (const s of GEN.villages) {
+        if (Math.hypot(s.cx - cx, s.cz - cz) < minSep) { ok = false; break; }
+      }
+      if (!ok) continue;
+      let mn = 999, mx = -999, sum = 0, cnt = 0;
+      for (let dz = -8; dz <= 8 && ok; dz += 2) {
+        for (let dx = -8; dx <= 8; dx += 2) {
+          const h = heightMap[(cx + dx) + (cz + dz) * W];
+          if (h < SEA + 1 || h > 42) { ok = false; break; }
+          if (h < mn) mn = h;
+          if (h > mx) mx = h;
+          sum += h; cnt++;
+        }
+      }
+      if (!ok) continue;
+      const score = (mx - mn) * 5 + Math.hypot(cx - px, cz - pz) * 0.32 + (bio === 'plains' ? -8 : 0);
+      if (score < bestScore) { bestScore = score; best = { cx, cz, bio }; }
+    }
+  }
+  return best;
+}
+
+// ============================================================
+//  主生成流程
+// ============================================================
+function generateWorld(seed) {
+  const S = seed || 20261219;
+  world.fill(0); heightMap.fill(0); villageMask.fill(0);
+  GEN.villages.length = 0; GEN.animalSpots.length = 0;
+
+  // ---- 1. 地形、水体、矿脉 ----
+  for (let z = 0; z < D; z++) {
+    for (let x = 0; x < W; x++) {
+      const h = heightAt(x, z);
+      heightMap[x + z * W] = h;
+      const t = tempAt(x, z), hu = humAt(x, z);
+      const bio = classify(h, t, hu);
+      const cold = t < 0.37;
+      const slope = Math.max(Math.abs(h - heightAt(x + 1, z)), Math.abs(h - heightAt(x, z + 1)));
+      let topB, subB, subDepth;
+      if (h < SEA) {
+        topB = cold ? B.STONE : B.SAND; subB = topB; subDepth = 3;
+      } else if (bio === 'desert') {
+        topB = B.SAND; subB = B.SANDSTONE; subDepth = 5;
+      } else if (bio === 'snow') {
+        topB = (h <= SEA + 1) ? B.ICE : B.SNOW; subB = B.DIRT; subDepth = 3;
+      } else if (bio === 'glacier' || bio === 'peak') {
+        topB = (bio === 'glacier' && hash2i(x, z, 881) < 0.32) ? B.ICE : B.SNOW;
+        subB = B.STONE; subDepth = 2;
+      } else if (bio === 'mountain') {
+        topB = (h >= 43 && cold) ? B.SNOW : B.STONE; subB = B.STONE; subDepth = 2;
+      } else {
+        if (h <= SEA + 1) { topB = B.SAND; subB = B.SAND; subDepth = 3; }
+        else if (slope >= 3) { topB = B.STONE; subB = B.STONE; subDepth = 2; }
+        else { topB = B.GRASS; subB = B.DIRT; subDepth = 3; }
+      }
+
+      world[idx(x, 0, z)] = B.BEDROCK;
+      for (let y = 1; y <= h; y++) {
+        let b;
+        if (y === h) b = topB;
+        else if (y > h - subDepth) b = subB;
+        else {
+          const r = hash3i(x, y, z, 777);
+          if (cold && y > h - 9 && r < 0.16) b = B.ICE;
+          else if (y < 14 && r < 0.0035) b = B.DIAMONDORE;
+          else if (y < 22 && r < 0.009) b = B.GOLDORE;
+          else if (y < 38 && r < 0.028) b = B.IRONORE;
+          else if (r < 0.058) b = B.COALORE;
+          else b = B.STONE;
+        }
+        world[idx(x, y, z)] = b;
+      }
+      if (h < SEA) {
+        for (let y = h + 1; y <= SEA; y++) world[idx(x, y, z)] = B.WATER;
+        if (cold) world[idx(x, SEA, z)] = B.ICE;
+      }
+    }
+  }
+
+  // ---- 2. 村庄选址 ----
+  const sites = [];
+  const addSite = (s) => { if (s) { sites.push(s); GEN.villages.push({ cx: s.cx, cz: s.cz, bio: s.bio }); } };
+  // 先占位，保证间距判断生效；buildVillage 时会清掉占位项
+  addSite(findSite(128, 128, 70, ['plains', 'forest'], 0));
+  addSite(findSite(128, 128, 118, ['plains', 'forest'], 72));
+  addSite(findSite(128, 128, 116, ['desert'], 60));
+  GEN.villages.length = 0;
+  for (const s of sites) buildVillage(s.cx, s.cz, s.bio);
+  if (GEN.villages.length === 0) {
+    // 兜底：随便找块陆地建村
+    for (let r = 10; r < 120 && GEN.villages.length === 0; r += 10) {
+      for (let a = 0; a < 8; a++) {
+        const cx = Math.round(128 + Math.cos(a) * r), cz = Math.round(128 + Math.sin(a) * r);
+        if (cx < 20 || cx >= W - 20 || cz < 20 || cz >= D - 20) continue;
+        const h = heightMap[cx + cz * W];
+        if (h >= SEA + 1 && h < 40) { buildVillage(cx, cz, classify(h, tempAt(cx, cz), humAt(cx, cz))); break; }
+      }
+    }
+  }
+
+  // ---- 3. 树木 / 仙人掌 ----
+  for (let gz = 2; gz < D - 2; gz += 3) {
+    for (let gx = 2; gx < W - 2; gx += 3) {
+      const r = hash2i(gx * 7 + 1, gz * 13 + 5, 909);
+      const x = gx + Math.floor(hash2i(gx + 3, gz + 7, 910) * 3) - 1;
+      const z = gz + Math.floor(hash2i(gx + 11, gz + 17, 911) * 3) - 1;
+      if (x < 2 || x >= W - 2 || z < 2 || z >= D - 2) continue;
+      if (villageMask[x + z * W]) continue;
+      const h = heightMap[x + z * W];
+      if (h <= SEA + 1) continue;
+      const bio = classify(h, tempAt(x, z), humAt(x, z));
+      let p = 0, kind = 0;
+      if (bio === 'forest') { p = 0.42; kind = 0; }
+      else if (bio === 'plains') { p = 0.055; kind = 0; }
+      else if (bio === 'snow') { p = 0.17; kind = 1; }
+      else if (bio === 'desert') { p = 0.075; kind = 2; }
+      else continue;
+      if (r > p) continue;
+      const top = world[idx(x, h, z)];
+      if (kind === 2) {
+        if (top === B.SAND) growCactus(x, z, h);
+      } else {
+        if ((top === B.GRASS || top === B.SNOW) && h <= 44) growTree(x, z, h, kind);
+      }
+    }
+  }
+
+  // ---- 4. 动物刷新点 ----
+  for (let i = 0; i < 6000 && GEN.animalSpots.length < 30; i++) {
+    const x = 4 + Math.floor(hash2i(i, 5, 1301) * (W - 8));
+    const z = 4 + Math.floor(hash2i(i, 9, 1302) * (D - 8));
+    if (villageMask[x + z * W]) continue;
+    const h = heightMap[x + z * W];
+    if (h <= SEA + 1 || h > 42) continue;
+    const top = world[idx(x, h, z)];
+    if (top !== B.GRASS && top !== B.SNOW) continue;
+    if (world[idx(x, h + 1, z)] !== 0) continue;
+    const bio = classify(h, tempAt(x, z), humAt(x, z));
+    if (bio !== 'plains' && bio !== 'forest' && bio !== 'snow') continue;
+    GEN.animalSpots.push({
+      x: x + 0.5, y: h + 1, z: z + 0.5,
+      kind: (bio === 'snow' || hash2i(i, 3, 1303) < 0.42) ? 'sheep' : 'pig',
+    });
+  }
+  return GEN;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { W, D, H, SEA, B, BLOCKS, GEN, world, heightMap, generateWorld, biomeAt, heightAt, tempAt, humAt, classify, idx, inB, getB };
+}
+
+</script>
+<script data-page-node-id="S11QBO33bIra0Jw29Z0x1b" data-pnid-children="sndTNU0yLd0giuuk3fegWQ">
+/* ===== js/textures.js ===== */
+'use strict';
+
+// ============================================================
+//  程序化像素贴图图集 + 物品图标
+// ============================================================
+const ATLAS_G = 8, TILE = 16;
+let atlasCanvas = null;
+
+function buildTextures() {
+  const size = ATLAS_G * TILE;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+
+  const P = (tile, x, y, r, g, b) => {
+    if (x < 0 || x >= TILE || y < 0 || y >= TILE) return;
+    const tx = (tile % ATLAS_G) * TILE + x;
+    const ty = Math.floor(tile / ATLAS_G) * TILE + y;
+    const i = (ty * size + tx) * 4;
+    data[i] = clamp(r | 0, 0, 255);
+    data[i + 1] = clamp(g | 0, 0, 255);
+    data[i + 2] = clamp(b | 0, 0, 255);
+    data[i + 3] = 255;
+  };
+  const H = (x, y, s) => hash2i(x, y, s);
+  const varc = (c, x, y, s, amt) => {
+    const k = 1 + (H(x, y, s) - 0.5) * amt;
+    return [c[0] * k, c[1] * k, c[2] * k];
+  };
+  const fillTile = (tile, fn) => {
+    for (let y = 0; y < TILE; y++) {
+      for (let x = 0; x < TILE; x++) {
+        const c = fn(x, y);
+        if (c) P(tile, x, y, c[0], c[1], c[2]);
+      }
+    }
+  };
+  const dirtPx = (x, y, s) => {
+    const r = H(x, y, s);
+    let c = [136, 98, 68];
+    if (r > 0.9) c = [160, 120, 86];
+    else if (r < 0.13) c = [108, 78, 54];
+    return varc(c, x, y, s + 50, 0.14);
+  };
+
+  // 0 白块（实体着色用）
+  fillTile(0, () => [255, 255, 255]);
+
+  // 1 草顶
+  fillTile(1, (x, y) => {
+    const r = H(x, y, 1);
+    let c = [98, 160, 60];
+    if (r > 0.88) c = [130, 188, 84];
+    else if (r < 0.17) c = [76, 132, 48];
+    return varc(c, x, y, 2, 0.2);
+  });
+
+  // 2 草侧面（顶部一圈草边）
+  fillTile(2, (x, y) => {
+    const d = 3 + (H(x, 0, 7) > 0.45 ? 1 : 0) + (H(x, 1, 9) > 0.8 ? 1 : 0);
+    if (y < d) return varc(y === d - 1 ? [80, 138, 52] : [100, 162, 62], x, y, 3, 0.2);
+    return dirtPx(x, y, 4);
+  });
+
+  // 3 泥土
+  fillTile(3, (x, y) => dirtPx(x, y, 5));
+
+  // 4 石头
+  fillTile(4, (x, y) => {
+    const r = H(x, y, 6);
+    let c = [130, 130, 134];
+    if (r < 0.12) c = [104, 104, 110];
+    else if (r > 0.9) c = [152, 152, 156];
+    if (((x * 3 + y) % 17) === 0) c = [100, 100, 106];
+    return varc(c, x, y, 7, 0.13);
+  });
+
+  // 5 圆石
+  fillTile(5, (x, y) => {
+    const row = Math.floor(y / 5);
+    const ox = (row & 1) ? 2 : 0;
+    const lx = (x + ox) % 5, ly = y % 5;
+    if (lx === 0 || ly === 0) return varc([82, 82, 88], x, y, 8, 0.15);
+    const cid = Math.floor((x + ox) / 5) + row * 7;
+    const base = 124 + Math.floor(H(cid, row, 9) * 38);
+    let c = [base, base, base + 5];
+    if (ly === 1 || lx === 1) c = [base + 16, base + 16, base + 18];
+    if (ly === 4 || lx === 4) c = [base - 24, base - 24, base - 20];
+    return varc(c, x, y, 10, 0.1);
+  });
+
+  // 6 沙子
+  fillTile(6, (x, y) => {
+    const r = H(x, y, 11);
+    let c = [224, 206, 150];
+    if (r < 0.1) c = [198, 178, 124];
+    else if (r > 0.9) c = [240, 226, 174];
+    return varc(c, x, y, 12, 0.09);
+  });
+
+  // 7 砂岩侧面
+  fillTile(7, (x, y) => {
+    let c = [214, 196, 140];
+    if (y % 8 === 0) c = [176, 154, 102];
+    else if (y % 8 === 1) c = [232, 216, 162];
+    else if (y % 8 === 5 && H(x, y, 13) > 0.6) c = [196, 174, 120];
+    if (x === 0 || x === 15) c = [186, 166, 112];
+    return varc(c, x, y, 14, 0.07);
+  });
+
+  // 8 砂岩顶
+  fillTile(8, (x, y) => {
+    let c = [228, 212, 158];
+    if (x === 0 || y === 0 || x === 15 || y === 15) c = [176, 154, 102];
+    else if (x === 1 || y === 1) c = [242, 228, 178];
+    return varc(c, x, y, 15, 0.07);
+  });
+
+  // 9 雪块
+  fillTile(9, (x, y) => {
+    const r = H(x, y, 16);
+    let c = [240, 246, 252];
+    if (r < 0.1) c = [214, 230, 246];
+    else if (r > 0.93) c = [255, 255, 255];
+    return varc(c, x, y, 17, 0.035);
+  });
+
+  // 10 冰块
+  fillTile(10, (x, y) => {
+    let c = [148, 198, 236];
+    if ((x + y) % 11 === 0 || (x * 2 + y) % 13 === 0) c = [210, 238, 252];
+    else if ((x - y + 32) % 9 === 0) c = [120, 174, 220];
+    if (x === 0 || y === 0 || x === 15 || y === 15) c = [122, 176, 222];
+    return varc(c, x, y, 18, 0.06);
+  });
+
+  // 11 水
+  fillTile(11, (x, y) => {
+    let c = [52, 108, 196];
+    const wv = Math.floor(Math.sin((x / 16) * 6.283 + y * 0.55) * 1.6);
+    if ((y + wv + 16) % 5 === 0) c = [80, 140, 224];
+    return varc(c, x, y, 19, 0.08);
+  });
+
+  // 12 原木侧面
+  fillTile(12, (x, y) => {
+    let c = [108, 78, 48];
+    if (x % 4 === 0) c = [78, 54, 32];
+    else if (x % 4 === 1) c = [128, 94, 58];
+    if (H(x, y, 20) > 0.82) c = [92, 64, 38];
+    return varc(c, x, y, 21, 0.13);
+  });
+
+  // 13 原木截面
+  fillTile(13, (x, y) => {
+    const dx = x - 7.5, dy = y - 7.5;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    if (d > 7.2) return varc([96, 68, 42], x, y, 22, 0.15);
+    const ring = Math.floor(d / 1.6) % 2;
+    return varc(ring ? [178, 140, 88] : [138, 104, 62], x, y, 23, 0.1);
+  });
+
+  // 14 木板
+  fillTile(14, (x, y) => {
+    const row = Math.floor(y / 4);
+    const ly = y % 4;
+    const joint = (row % 2 === 0) ? 11 : 4;
+    if (ly === 0 || x === joint) return [118, 88, 54];
+    let c = [178, 140, 88];
+    if (ly === 1) c = [196, 158, 104];
+    c = varc(c, x, y, 24 + row, 0.15);
+    if (H(x, y, 30 + row) > 0.86) c = [150, 114, 70];
+    return c;
+  });
+
+  // 15 树叶
+  fillTile(15, (x, y) => {
+    const r = H(x, y, 25);
+    if (r > 0.87) return [34, 78, 28];
+    if (r < 0.12) return [86, 152, 58];
+    return varc([54, 118, 42], x, y, 26, 0.32);
+  });
+
+  // 16 玻璃
+  fillTile(16, (x, y) => {
+    if (x === 0 || y === 0 || x === 15 || y === 15) return [108, 144, 164];
+    if (x === 1 || y === 1) return [208, 238, 250];
+    if ((x + y) % 9 === 0 || (x + y) % 9 === 1) return [230, 248, 255];
+    return varc([164, 210, 232], x, y, 27, 0.09);
+  });
+
+  // 17 红砖
+  fillTile(17, (x, y) => {
+    const row = Math.floor(y / 4);
+    const ox = (row & 1) ? 4 : 0;
+    const lx = (x + ox) % 8, ly = y % 4;
+    if (ly === 0 || lx === 0) return varc([198, 188, 176], x, y, 28, 0.07);
+    let c = [158, 74, 54];
+    if (ly === 1) c = [180, 94, 70];
+    if (ly === 3) c = [126, 54, 40];
+    return varc(c, x, y, 29, 0.18);
+  });
+
+  // 18 石砖
+  fillTile(18, (x, y) => {
+    const row = Math.floor(y / 8);
+    const ox = (row & 1) ? 4 : 0;
+    const lx = (x + ox) % 8, ly = y % 8;
+    if (lx === 0 || ly === 0) return [90, 90, 96];
+    let c = [142, 142, 148];
+    if (lx === 1 || ly === 1) c = [166, 166, 172];
+    if (lx === 7 || ly === 7) c = [112, 112, 118];
+    return varc(c, x, y, 30, 0.11);
+  });
+
+  // 19-22 矿石（石头底 + 矿点）
+  const oreTile = (tile, col, hi) => {
+    fillTile(tile, (x, y) => {
+      let c = [130, 130, 134];
+      const r = H(x, y, 31);
+      if (r < 0.1) c = [102, 102, 108];
+      return varc(c, x, y, 32, 0.13);
+    });
+    for (let k = 0; k < 5; k++) {
+      const cx = 1 + Math.floor(H(k, 1, 40 + tile) * 12);
+      const cy = 1 + Math.floor(H(k, 2, 41 + tile) * 12);
+      for (let dy = 0; dy < 2; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          const xx = cx + dx, yy = cy + dy;
+          if (xx > 14 || yy > 14) continue;
+          if (dx === 1 && dy === 1 && H(xx, yy, 42 + tile) < 0.4) continue;
+          const c = (dx === 0 && dy === 0) ? hi : col;
+          P(tile, xx, yy, c[0], c[1], c[2]);
+        }
+      }
+    }
+  };
+  oreTile(19, [44, 44, 50], [92, 92, 104]);
+  oreTile(20, [196, 156, 108], [232, 202, 162]);
+  oreTile(21, [240, 200, 64], [255, 238, 150]);
+  oreTile(22, [72, 218, 226], [190, 250, 252]);
+
+  // 23 仙人掌侧面
+  fillTile(23, (x, y) => {
+    if (x === 0 || x === 15) return [40, 92, 38];
+    let c = [62, 134, 54];
+    if (x % 4 === 1) c = [44, 104, 40];
+    else if (x % 4 === 3) c = [84, 160, 70];
+    if (y % 5 === 2 && (x % 4 === 1 || x % 4 === 3)) c = [224, 232, 192];
+    return varc(c, x, y, 50, 0.1);
+  });
+
+  // 24 仙人掌顶
+  fillTile(24, (x, y) => {
+    const d = Math.hypot(x - 7.5, y - 7.5);
+    if (d > 6.8) return [44, 104, 40];
+    const c = d < 2.5 ? [116, 178, 90] : (Math.floor(d) % 2 ? [74, 150, 62] : [56, 124, 50]);
+    return varc(c, x, y, 51, 0.1);
+  });
+
+  // 25 麦田侧面
+  fillTile(25, (x, y) => {
+    if (y === 3 || y === 4 || y === 11 || y === 12) return varc([150, 108, 44], x, y, 52, 0.14);
+    let c = [208, 174, 76];
+    if (x % 3 === 0) c = [178, 142, 54];
+    else if (x % 3 === 1) c = [228, 196, 100];
+    return varc(c, x, y, 53, 0.1);
+  });
+
+  // 26 麦田顶
+  fillTile(26, (x, y) => {
+    const m = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+    let c = Math.floor(m) % 2 ? [222, 188, 86] : [190, 154, 62];
+    if (m > 6.8) c = [150, 110, 44];
+    return varc(c, x, y, 54, 0.1);
+  });
+
+  // 27 灯
+  fillTile(27, (x, y) => {
+    const m = Math.min(x, y, 15 - x, 15 - y);
+    if (m === 0) return [92, 70, 40];
+    if (m === 1) return [166, 124, 62];
+    const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+    const c = d < 2.6 ? [255, 248, 206] : (d < 5.2 ? [255, 222, 128] : [240, 186, 84]);
+    return varc(c, x, y, 55, 0.04);
+  });
+
+  // 28 基岩
+  fillTile(28, (x, y) => {
+    const bx = Math.floor(x / 4), by = Math.floor(y / 4);
+    const base = 44 + Math.floor(H(bx, by, 56) * 56);
+    let c = [base, base, base + 6];
+    if (x % 4 === 0 || y % 4 === 0) c = [30, 30, 34];
+    return varc(c, x, y, 57, 0.16);
+  });
+
+  ctx.putImageData(img, 0, 0);
+  atlasCanvas = cv;
+  buildIcons();
+  return cv;
+}
+
+// ============================================================
+//  图标（热键栏 / 背包）
+// ============================================================
+const ICONS = {};
+
+function tileIconURL(tile) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 32;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const sx = (tile % ATLAS_G) * TILE, sy = Math.floor(tile / ATLAS_G) * TILE;
+  c.drawImage(atlasCanvas, sx, sy, TILE, TILE, 0, 0, 32, 32);
+  return cv.toDataURL();
+}
+
+function asciiIcon(rows, pal) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 16;
+  const c = cv.getContext('2d');
+  for (let y = 0; y < rows.length; y++) {
+    const row = rows[y];
+    for (let x = 0; x < row.length; x++) {
+      const col = pal[row[x]];
+      if (!col) continue;
+      c.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+      c.fillRect(x, y, 1, 1);
+    }
+  }
+  return cv.toDataURL();
+}
+
+function asciiIconHalf(rows, palA, palB) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 16;
+  const c = cv.getContext('2d');
+  for (let y = 0; y < rows.length; y++) {
+    const row = rows[y];
+    for (let x = 0; x < row.length; x++) {
+      const col = (x < 8 ? palA : palB)[row[x]];
+      if (!col) continue;
+      c.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+      c.fillRect(x, y, 1, 1);
+    }
+  }
+  return cv.toDataURL();
+}
+
+function buildIcons() {
+  ICONS.sword = asciiIcon([
+    '................',
+    '.............oo.',
+    '............owwo',
+    '...........owwgo',
+    '..........owwgo.',
+    '.........owwgo..',
+    '........owwgo...',
+    '.......owwgo....',
+    '......owwgo.....',
+    '.....owwgo......',
+    '....hwwgo.......',
+    '...hgggo........',
+    '..hgooo.........',
+    '.hhgo...........',
+    '.hd.............',
+    '................',
+  ], { o: [86, 92, 104], w: [236, 240, 246], g: [156, 164, 178], h: [150, 104, 58], d: [98, 66, 36] });
+
+  ICONS.bow = asciiIcon([
+    '................',
+    '....oooo........',
+    '...owwwoo.......',
+    '..ow....o.......',
+    '.ow.....s.......',
+    '.ow.....s.......',
+    'ow......s.......',
+    'ow......s.......',
+    'ow......s.......',
+    'ow......s.......',
+    '.ow.....s.......',
+    '.ow.....s.......',
+    '..ow....o.......',
+    '...owwwoo.......',
+    '....oooo........',
+    '................',
+  ], { o: [88, 60, 34], w: [172, 124, 68], s: [226, 230, 236] });
+
+  ICONS.arrow = asciiIcon([
+    '................',
+    '...........ooo..',
+    '..........ogggo.',
+    '.........oggwgo.',
+    '........oggggo..',
+    '.......ogggo....',
+    '......oggo......',
+    '.....ohgo.......',
+    '....ohho........',
+    '...ohho.........',
+    '..ohho..........',
+    '.ohho...........',
+    '.oho............',
+    '.oo.............',
+    '................',
+    '................',
+  ], { o: [66, 70, 80], g: [192, 198, 208], w: [244, 248, 252], h: [160, 118, 66] });
+
+  ICONS.apple = asciiIcon([
+    '................',
+    '........gg......',
+    '.......sg.......',
+    '.......s........',
+    '....rrrrrrr.....',
+    '...rrhhrrrrr....',
+    '..rrhhrrrrrrr...',
+    '..rrhhrrrrrrr...',
+    '..rrrrrrrrrrr...',
+    '..rrrrrrrrrrr...',
+    '..rrrrrrrrrdr...',
+    '...rrrrrrrdr....',
+    '....rrrrdrr.....',
+    '.....rrrrr......',
+    '.......rr.......',
+    '................',
+  ], { r: [214, 56, 52], h: [255, 164, 152], d: [150, 34, 34], s: [112, 82, 42], g: [86, 156, 54] });
+
+  ICONS.bread = asciiIcon([
+    '................',
+    '................',
+    '.....oooooo.....',
+    '...oobbbbbboo...',
+    '..obbbbbbbbbbo..',
+    '.obbhbbbbbbbbbo.',
+    '.obhhbbbbbbbbbo.',
+    'obbhbbbbbbbbbbo.',
+    'obbbbbbbbbbbbbo.',
+    'obbbbbbbbbbbddo.',
+    'obbbbbbbbbbddoo.',
+    '.obbbbbbbbdooo..',
+    '..oobbbbdoo.....',
+    '....oooooo......',
+    '................',
+    '................',
+  ], { b: [206, 152, 86], h: [238, 198, 132], d: [162, 110, 58], o: [122, 80, 42] });
+
+  const MEAT_ROWS = [
+    '................',
+    '..........oooo..',
+    '........oobbbbo.',
+    '.......obbbbbbo.',
+    '......obbbbbbo..',
+    '.....obbbbbbo...',
+    '....obbbbbbo....',
+    '...obbbbbbo.....',
+    '..obbbbbbo......',
+    '..obbbbo........',
+    '.oobboo.........',
+    '.owwo...........',
+    'owwo............',
+    'owo.............',
+    '.o..............',
+    '................',
+  ];
+  const MEAT_PAL = { b: [180, 92, 64], h: [212, 126, 92], o: [100, 50, 34], w: [236, 228, 210] };
+  const MEAT_GRAY = { b: [70, 68, 72], h: [84, 82, 86], o: [40, 38, 42], w: [96, 94, 98] };
+  ICONS.meat = asciiIcon(MEAT_ROWS, MEAT_PAL);
+  ICONS.meatEmpty = asciiIcon(MEAT_ROWS, MEAT_GRAY);
+  ICONS.meatHalf = asciiIconHalf(MEAT_ROWS, MEAT_PAL, MEAT_GRAY);
+
+  ICONS.coal = asciiIcon([
+    '................',
+    '................',
+    '.....dddd.......',
+    '...dkkkkdd......',
+    '..dkkhkkkkd.....',
+    '..dkkkkkkkd.....',
+    '.dkkkkkkkkdd....',
+    '.dkkkkkkkkkd....',
+    '.dkkkkkkkkkd....',
+    '..dkkkkkkkdd....',
+    '..dkkkkkkdd.....',
+    '...ddkkkkd......',
+    '.....dddd.......',
+    '................',
+    '................',
+    '................',
+  ], { k: [44, 44, 50], h: [112, 112, 128], d: [22, 22, 28] });
+
+  const ingot = (w, g, o) => asciiIcon([
+    '................',
+    '................',
+    '.....oooooo.....',
+    '...oowwwwwwoo...',
+    '..owwwwwwwwwwo..',
+    '.owwwwwwwwwwwwo.',
+    '.oggggggggggggo.',
+    '.ooggggggggggoo.',
+    '..ooggggggggoo..',
+    '...ooggggggoo...',
+    '....oooooooo....',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+  ], { w, g, o });
+  ICONS.iron = ingot([214, 218, 226], [160, 166, 178], [92, 98, 110]);
+  ICONS.gold = ingot([255, 236, 140], [234, 188, 68], [144, 104, 34]);
+
+  ICONS.diamond = asciiIcon([
+    '................',
+    '................',
+    '.....oooooo.....',
+    '....occcccco....',
+    '...ocwcccccco...',
+    '..occcccccccco..',
+    '.occcccwcccccco.',
+    '.odccccccccccdo.',
+    '..odccccccccdo..',
+    '...odccccccdo...',
+    '....odccccdo....',
+    '.....odccdo.....',
+    '......oddo......',
+    '.......oo.......',
+    '................',
+    '................',
+  ], { c: [86, 220, 232], w: [222, 252, 255], d: [40, 150, 172], o: [24, 86, 104] });
+}
+
+function blockIconURL(b) {
+  // 草方块用侧面更易辨认，其余用顶面
+  const def = BLOCKS[b];
+  const tile = (b === B.GRASS || b === B.LOG || b === B.CACTUS) ? def.side : def.top;
+  if (!ICONS['b' + b]) ICONS['b' + b] = tileIconURL(tile);
+  return ICONS['b' + b];
+}
+
+</script>
+<script data-page-node-id="znW8SmyFLBepYDJYNSZFSe" data-pnid-children="tsS3h7yeYlDEFAOKliJuYX">
+/* ===== js/render.js ===== */
+'use strict';
+
+// ============================================================
+//  WebGL2 渲染：贴图方块 / 天空 / 实体 / 选中框
+// ============================================================
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  document.body.innerHTML = '<div style="color:#fff;font:16px sans-serif;padding:40px;text-align:center">当前浏览器不支持 WebGL2，请使用最新版 Chrome 或 Edge 打开。</div>';
+  throw new Error('no webgl2');
+}
+
+// 不透明方块查找表（水不算）
+const OPAQUE = new Uint8Array(32);
+for (const k in BLOCKS) OPAQUE[k] = 1;
+OPAQUE[B.WATER] = 0; OPAQUE[0] = 0;
+
+// 面定义：n 法线，l 亮度，v = [x,y,z,u,v]（从外部看逆时针，v=0 在贴图顶部）
+const MFACES = [
+  { n: [ 1, 0, 0], l: 0.82, v: [[1,0,0,0,1],[1,1,0,0,0],[1,1,1,1,0],[1,0,1,1,1]], part: 'side' },
+  { n: [-1, 0, 0], l: 0.74, v: [[0,0,0,0,1],[0,0,1,1,1],[0,1,1,1,0],[0,1,0,0,0]], part: 'side' },
+  { n: [ 0, 1, 0], l: 1.00, v: [[0,1,0,0,0],[0,1,1,0,1],[1,1,1,1,1],[1,1,0,1,0]], part: 'top' },
+  { n: [ 0,-1, 0], l: 0.55, v: [[0,0,0,0,0],[1,0,0,1,0],[1,0,1,1,1],[0,0,1,0,1]], part: 'bottom' },
+  { n: [ 0, 0, 1], l: 0.88, v: [[0,0,1,0,1],[1,0,1,1,1],[1,1,1,1,0],[0,1,1,0,0]], part: 'side' },
+  { n: [ 0, 0,-1], l: 0.68, v: [[0,0,0,0,1],[0,1,0,0,0],[1,1,0,1,0],[1,0,0,1,1]], part: 'side' },
+];
+
+// 每个面每个顶点的 AO 邻居偏移（已含法线偏移）
+const AOOFF = [];
+for (let f = 0; f < 6; f++) {
+  const F = MFACES[f];
+  const tang = [];
+  for (let a = 0; a < 3; a++) if (F.n[a] === 0) tang.push(a);
+  AOOFF.push(F.v.map((v) => {
+    const s1 = v[tang[0]] * 2 - 1, s2 = v[tang[1]] * 2 - 1;
+    const o1 = [F.n[0], F.n[1], F.n[2]], o2 = [F.n[0], F.n[1], F.n[2]], oc = [F.n[0], F.n[1], F.n[2]];
+    o1[tang[0]] += s1; o2[tang[1]] += s2;
+    oc[tang[0]] += s1; oc[tang[1]] += s2;
+    return [o1[0], o1[1], o1[2], o2[0], o2[1], o2[2], oc[0], oc[1], oc[2]];
+  }));
+}
+
+function opaqueAt(x, y, z) {
+  if (x < 0 || x >= W || y < 0 || y >= H || z < 0 || z >= D) return 0;
+  return OPAQUE[world[(y * D + z) * W + x]];
+}
+
+// ============================================================
+//  矩阵
+// ============================================================
+function mat4Perspective(out, fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  out[0] = f / aspect; out[1] = 0; out[2] = 0; out[3] = 0;
+  out[4] = 0; out[5] = f; out[6] = 0; out[7] = 0;
+  out[8] = 0; out[9] = 0; out[10] = (far + near) * nf; out[11] = -1;
+  out[12] = 0; out[13] = 0; out[14] = 2 * far * near * nf; out[15] = 0;
+  return out;
+}
+function mat4Mul(out, a, b) {
+  const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3];
+  const a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7];
+  const a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11];
+  const a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
+  let b0, b1, b2, b3;
+  b0 = b[0]; b1 = b[1]; b2 = b[2]; b3 = b[3];
+  out[0] = b0 * a00 + b1 * a10 + b2 * a20 + b3 * a30;
+  out[1] = b0 * a01 + b1 * a11 + b2 * a21 + b3 * a31;
+  out[2] = b0 * a02 + b1 * a12 + b2 * a22 + b3 * a32;
+  out[3] = b0 * a03 + b1 * a13 + b2 * a23 + b3 * a33;
+  b0 = b[4]; b1 = b[5]; b2 = b[6]; b3 = b[7];
+  out[4] = b0 * a00 + b1 * a10 + b2 * a20 + b3 * a30;
+  out[5] = b0 * a01 + b1 * a11 + b2 * a21 + b3 * a31;
+  out[6] = b0 * a02 + b1 * a12 + b2 * a22 + b3 * a32;
+  out[7] = b0 * a03 + b1 * a13 + b2 * a23 + b3 * a33;
+  b0 = b[8]; b1 = b[9]; b2 = b[10]; b3 = b[11];
+  out[8] = b0 * a00 + b1 * a10 + b2 * a20 + b3 * a30;
+  out[9] = b0 * a01 + b1 * a11 + b2 * a21 + b3 * a31;
+  out[10] = b0 * a02 + b1 * a12 + b2 * a22 + b3 * a32;
+  out[11] = b0 * a03 + b1 * a13 + b2 * a23 + b3 * a33;
+  b0 = b[12]; b1 = b[13]; b2 = b[14]; b3 = b[15];
+  out[12] = b0 * a00 + b1 * a10 + b2 * a20 + b3 * a30;
+  out[13] = b0 * a01 + b1 * a11 + b2 * a21 + b3 * a31;
+  out[14] = b0 * a02 + b1 * a12 + b2 * a22 + b3 * a32;
+  out[15] = b0 * a03 + b1 * a13 + b2 * a23 + b3 * a33;
+  return out;
+}
+function mat4View(out, px, py, pz, yaw, pitch) {
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const fx = sy * cp, fy = sp, fz = -cy * cp;
+  const rx = cy, ry = 0, rz = sy;
+  const ux = -sy * sp, uy = cp, uz = cy * sp;
+  out[0] = rx; out[1] = ux; out[2] = -fx; out[3] = 0;
+  out[4] = ry; out[5] = uy; out[6] = -fy; out[7] = 0;
+  out[8] = rz; out[9] = uz; out[10] = -fz; out[11] = 0;
+  out[12] = -(rx * px + ry * py + rz * pz);
+  out[13] = -(ux * px + uy * py + uz * pz);
+  out[14] = (fx * px + fy * py + fz * pz);
+  out[15] = 1;
+  return out;
+}
+
+// ============================================================
+//  着色器
+// ============================================================
+function compileShader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader error');
+  return s;
+}
+function makeProgram(vsSrc, fsSrc) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link error');
+  return p;
+}
+
+const MAIN_VS = `#version 300 es
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec2 aUV;
+layout(location = 2) in vec3 aLight;
+uniform mat4 uVP;
+uniform vec3 uCam;
+out vec2 vUV;
+out vec3 vLight;
+out float vDist;
+void main() {
+  gl_Position = uVP * vec4(aPos, 1.0);
+  vUV = aUV;
+  vLight = aLight;
+  vDist = distance(aPos, uCam);
+}`;
+
+const MAIN_FS = `#version 300 es
+precision mediump float;
+in vec2 vUV;
+in vec3 vLight;
+in float vDist;
+uniform sampler2D uTex;
+uniform vec3 uFogColor;
+uniform vec3 uLight;
+uniform float uAlpha;
+uniform vec2 uFogRange;
+out vec4 outColor;
+void main() {
+  vec4 t = texture(uTex, vUV);
+  vec3 c = t.rgb * vLight * uLight;
+  float f = clamp((vDist - uFogRange.x) / (uFogRange.y - uFogRange.x), 0.0, 1.0);
+  c = mix(c, uFogColor, f);
+  outColor = vec4(c, uAlpha);
+}`;
+
+const SKY_VS = `#version 300 es
+out vec2 vNdc;
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0;
+  vNdc = p;
+  gl_Position = vec4(p, 0.9999, 1.0);
+}`;
+
+const SKY_FS = `#version 300 es
+precision mediump float;
+in vec2 vNdc;
+uniform vec3 uRight, uUp, uFwd;
+uniform float uTanHalf, uAspect;
+uniform vec3 uSunDir, uZenith, uHorizon, uGlow;
+uniform float uDay, uNight;
+out vec4 outColor;
+void main() {
+  vec3 dir = normalize(uFwd + uRight * (vNdc.x * uAspect * uTanHalf) + uUp * (vNdc.y * uTanHalf));
+  float h = dir.y;
+  float t = clamp(pow(max(h, 0.0), 0.55), 0.0, 1.0);
+  vec3 col = mix(uHorizon, uZenith, t);
+  col = mix(col, uHorizon * 0.78, smoothstep(0.0, -0.25, h));
+  vec3 sd = normalize(uSunDir);
+  float sdot = max(dot(dir, sd), 0.0);
+  // 太阳方位的地平线暖光
+  vec2 hd = normalize(vec2(dir.x, dir.z) + vec2(1e-5));
+  vec2 hs = normalize(vec2(sd.x, sd.z) + vec2(1e-5));
+  float az = max(dot(hd, hs), 0.0);
+  float horizGlow = pow(az, 3.0) * (1.0 - clamp(abs(sd.y) * 2.4, 0.0, 1.0)) * (1.0 - clamp(h * 2.0, 0.0, 1.0));
+  col = mix(col, uGlow, horizGlow * 0.8);
+  // 方形太阳
+  vec3 sr = normalize(cross(sd, vec3(0.0, 1.0, 0.0)));
+  vec3 su = cross(sr, sd);
+  vec2 sp = vec2(dot(dir, sr), dot(dir, su));
+  float box = max(abs(sp.x), abs(sp.y));
+  float sq = step(0.0, dot(dir, sd)) * smoothstep(0.062, 0.052, box);
+  col = mix(col, vec3(1.0, 0.97, 0.84), sq * (0.45 + 0.55 * uDay));
+  col += vec3(1.0, 0.82, 0.5) * pow(sdot, 160.0) * 1.3 * (0.35 + 0.65 * uDay);
+  col += vec3(1.0, 0.56, 0.28) * pow(sdot, 10.0) * 0.3 * uDay;
+  // 星星
+  if (uNight > 0.02 && h > 0.0) {
+    vec3 q = floor(dir * 230.0);
+    float st = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    col += vec3(0.86, 0.9, 1.0) * step(0.9973, st) * uNight * smoothstep(0.0, 0.18, h);
+  }
+  outColor = vec4(col, 1.0);
+}`;
+
+const LINE_VS = `#version 300 es
+layout(location = 0) in vec3 aPos;
+uniform mat4 uVP;
+void main() { gl_Position = uVP * vec4(aPos, 1.0); }`;
+const LINE_FS = `#version 300 es
+precision mediump float;
+uniform vec4 uColor;
+out vec4 outColor;
+void main() { outColor = uColor; }`;
+
+let mainProg, skyProg, lineProg;
+let uVP, uCam, uTex, uFogColor, uLight, uAlpha, uFogRange;
+const skyU = {};
+let lineVP, lineColor;
+let atlasTex;
+let skyVao, entVao, entVbo, lineVao, lineVbo;
+
+function initGL() {
+  mainProg = makeProgram(MAIN_VS, MAIN_FS);
+  uVP = gl.getUniformLocation(mainProg, 'uVP');
+  uCam = gl.getUniformLocation(mainProg, 'uCam');
+  uTex = gl.getUniformLocation(mainProg, 'uTex');
+  uFogColor = gl.getUniformLocation(mainProg, 'uFogColor');
+  uLight = gl.getUniformLocation(mainProg, 'uLight');
+  uAlpha = gl.getUniformLocation(mainProg, 'uAlpha');
+  uFogRange = gl.getUniformLocation(mainProg, 'uFogRange');
+
+  skyProg = makeProgram(SKY_VS, SKY_FS);
+  for (const n of ['uRight', 'uUp', 'uFwd', 'uTanHalf', 'uAspect', 'uSunDir', 'uZenith', 'uHorizon', 'uGlow', 'uDay', 'uNight']) {
+    skyU[n] = gl.getUniformLocation(skyProg, n);
+  }
+
+  lineProg = makeProgram(LINE_VS, LINE_FS);
+  lineVP = gl.getUniformLocation(lineProg, 'uVP');
+  lineColor = gl.getUniformLocation(lineProg, 'uColor');
+
+  // 贴图图集
+  const atlas = buildTextures();
+  atlasTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  skyVao = gl.createVertexArray();
+
+  // 动态顶点批（实体 / 线框）
+  entVao = gl.createVertexArray();
+  entVbo = gl.createBuffer();
+  gl.bindVertexArray(entVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, entVbo);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
+  gl.bindVertexArray(null);
+
+  lineVao = gl.createVertexArray();
+  lineVbo = gl.createBuffer();
+  gl.bindVertexArray(lineVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, lineVbo);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+  gl.bindVertexArray(null);
+}
+
+// ============================================================
+//  区块网格构建
+// ============================================================
+const chunks = new Array(CX * CZ).fill(null);
+
+function makeChunkBuffers() {
+  const make = () => {
+    const vao = gl.createVertexArray();
+    const vbo = gl.createBuffer();
+    const ibo = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 12);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 32, 20);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bindVertexArray(null);
+    return { vao, vbo, ibo, count: 0 };
+  };
+  return { s: make(), w: make() };
+}
+
+function buildChunkGeo(cx, cz) {
+  const verts = [], inds = [], wverts = [], winds = [];
+  let vc = 0, wvc = 0;
+  const x0 = cx * CS, z0 = cz * CS;
+  const inset = 0.5 / TILE;
+  const uSpan = 1 - 2 * inset;
+
+  for (let y = 0; y < H; y++) {
+    for (let z = z0; z < z0 + CS; z++) {
+      for (let x = x0; x < x0 + CS; x++) {
+        const b = world[(y * D + z) * W + x];
+        if (b === 0) continue;
+
+        if (b === B.WATER) {
+          for (let f = 0; f < 6; f++) {
+            const F = MFACES[f];
+            const nx = x + F.n[0], ny = y + F.n[1], nz = z + F.n[2];
+            if (ny < 0) continue;
+            const nb = (nx < 0 || nx >= W || ny >= H || nz < 0 || nz >= D) ? 0 : world[(ny * D + nz) * W + nx];
+            if (nb !== 0) continue;
+            const tx = 11 % ATLAS_G, ty = (11 / ATLAS_G) | 0;
+            const l = F.l * 0.95;
+            for (let k = 0; k < 4; k++) {
+              const v = F.v[k];
+              const u = (tx + inset + v[3] * uSpan) / ATLAS_G;
+              const vv = (ty + inset + v[4] * uSpan) / ATLAS_G;
+              wverts.push(x + v[0], y + (v[1] ? 0.88 : 0), z + v[2], u, vv, l, l, l);
+            }
+            winds.push(wvc, wvc + 1, wvc + 2, wvc, wvc + 2, wvc + 3);
+            wvc += 4;
+          }
+          continue;
+        }
+
+        const def = BLOCKS[b];
+        for (let f = 0; f < 6; f++) {
+          const F = MFACES[f];
+          const nx = x + F.n[0], ny = y + F.n[1], nz = z + F.n[2];
+          if (ny < 0) continue;
+          if (opaqueAt(nx, ny, nz)) continue;
+
+          const tile = F.part === 'top' ? def.top : (F.part === 'bottom' ? def.bottom : def.side);
+          const tx = tile % ATLAS_G, ty = (tile / ATLAS_G) | 0;
+          const ao = AOOFF[f];
+          for (let k = 0; k < 4; k++) {
+            const v = F.v[k];
+            const o = ao[k];
+            const s1 = opaqueAt(x + o[0], y + o[1], z + o[2]);
+            const s2 = opaqueAt(x + o[3], y + o[4], z + o[5]);
+            const sc = opaqueAt(x + o[6], y + o[7], z + o[8]);
+            const aof = (s1 && s2) ? 0.52 : (1.0 - 0.13 * (s1 + s2 + sc));
+            const l = F.l * aof;
+            const u = (tx + inset + v[3] * uSpan) / ATLAS_G;
+            const vv = (ty + inset + v[4] * uSpan) / ATLAS_G;
+            verts.push(x + v[0], y + v[1], z + v[2], u, vv, l, l, l);
+          }
+          inds.push(vc, vc + 1, vc + 2, vc, vc + 2, vc + 3);
+          vc += 4;
+        }
+      }
+    }
+  }
+  return {
+    verts: new Float32Array(verts), inds: new Uint32Array(inds),
+    wverts: new Float32Array(wverts), winds: new Uint32Array(winds),
+  };
+}
+
+function rebuildChunk(cx, cz) {
+  const key = cx + cz * CX;
+  const geo = buildChunkGeo(cx, cz);
+  let ch = chunks[key];
+  if (!ch) ch = chunks[key] = makeChunkBuffers();
+
+  gl.bindVertexArray(ch.s.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, ch.s.vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, geo.verts, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ch.s.ibo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.inds, gl.DYNAMIC_DRAW);
+  ch.s.count = geo.inds.length;
+
+  gl.bindVertexArray(ch.w.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, ch.w.vbo);
+  gl.bufferData(gl.ARRAY_BUFFER, geo.wverts, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ch.w.ibo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.winds, gl.DYNAMIC_DRAW);
+  ch.w.count = geo.winds.length;
+  gl.bindVertexArray(null);
+}
+
+function rebuildAround(x, z) {
+  const cx = Math.floor(x / CS), cz = Math.floor(z / CS);
+  const xs = [cx], zs = [cz];
+  if (x % CS === 0 && cx > 0) xs.push(cx - 1);
+  if (x % CS === CS - 1 && cx < CX - 1) xs.push(cx + 1);
+  if (z % CS === 0 && cz > 0) zs.push(cz - 1);
+  if (z % CS === CS - 1 && cz < CZ - 1) zs.push(cz + 1);
+  for (const a of xs) for (const b of zs) rebuildChunk(a, b);
+}
+
+async function buildAllChunksAsync(onProgress) {
+  const total = CX * CZ;
+  let n = 0;
+  for (let cz = 0; cz < CZ; cz++) {
+    for (let cx = 0; cx < CX; cx++) {
+      rebuildChunk(cx, cz);
+      n++;
+      if (n % 8 === 0 || n === total) {
+        if (onProgress) onProgress(n / total);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+  }
+}
+
+// ============================================================
+//  绘制
+// ============================================================
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+  const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+}
+
+function drawSky(s) {
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.disable(gl.CULL_FACE);
+  gl.useProgram(skyProg);
+  gl.uniform3fv(skyU.uRight, s.right);
+  gl.uniform3fv(skyU.uUp, s.up);
+  gl.uniform3fv(skyU.uFwd, s.fwd);
+  gl.uniform1f(skyU.uTanHalf, s.tanHalf);
+  gl.uniform1f(skyU.uAspect, s.aspect);
+  gl.uniform3fv(skyU.uSunDir, s.sunDir);
+  gl.uniform3fv(skyU.uZenith, s.zenith);
+  gl.uniform3fv(skyU.uHorizon, s.horizon);
+  gl.uniform3fv(skyU.uGlow, s.glow);
+  gl.uniform1f(skyU.uDay, s.day);
+  gl.uniform1f(skyU.uNight, s.night);
+  gl.bindVertexArray(skyVao);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindVertexArray(null);
+  gl.depthMask(true);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+}
+
+function drawChunks(view, maxDist) {
+  gl.useProgram(mainProg);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+  gl.uniform1i(uTex, 0);
+  gl.uniformMatrix4fv(uVP, false, view.vp);
+  gl.uniform3fv(uCam, view.cam);
+  gl.uniform3fv(uFogColor, view.fogColor);
+  gl.uniform3fv(uLight, view.light);
+  gl.uniform2f(uFogRange, view.fogNear, view.fogFar);
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+  gl.disable(gl.BLEND);
+  gl.depthMask(true);
+  gl.uniform1f(uAlpha, 1.0);
+
+  const md2 = maxDist * maxDist;
+  // 不透明
+  for (let i = 0; i < chunks.length; i++) {
+    const ch = chunks[i];
+    if (!ch || !ch.s.count) continue;
+    const dx = (i % CX) * CS + 8 - view.cam[0];
+    const dz = ((i / CX) | 0) * CS + 8 - view.cam[2];
+    if (dx * dx + dz * dz > md2) continue;
+    gl.bindVertexArray(ch.s.vao);
+    gl.drawElements(gl.TRIANGLES, ch.s.count, gl.UNSIGNED_INT, 0);
+  }
+  // 半透明水
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+  gl.uniform1f(uAlpha, view.waterAlpha);
+  for (let i = 0; i < chunks.length; i++) {
+    const ch = chunks[i];
+    if (!ch || !ch.w.count) continue;
+    const dx = (i % CX) * CS + 8 - view.cam[0];
+    const dz = ((i / CX) | 0) * CS + 8 - view.cam[2];
+    if (dx * dx + dz * dz > md2) continue;
+    gl.bindVertexArray(ch.w.vao);
+    gl.drawElements(gl.TRIANGLES, ch.w.count, gl.UNSIGNED_INT, 0);
+  }
+  gl.depthMask(true);
+  gl.disable(gl.BLEND);
+  gl.uniform1f(uAlpha, 1.0);
+  gl.bindVertexArray(null);
+}
+
+// 绘制实体/箭矢批（pos3 + uv2 + light3 = 每顶点 8 个 float）
+function drawVerts(arr) {
+  if (!arr.length) return;
+  gl.useProgram(mainProg);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+  gl.disable(gl.BLEND);
+  gl.depthMask(true);
+  gl.uniform1f(uAlpha, 1.0);
+  gl.bindVertexArray(entVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, entVbo);
+  gl.bufferData(gl.ARRAY_BUFFER, arr instanceof Float32Array ? arr : new Float32Array(arr), gl.DYNAMIC_DRAW);
+  gl.drawArrays(gl.TRIANGLES, 0, arr.length / 8);
+  gl.bindVertexArray(null);
+}
+
+function drawLines(arr, color, vp) {
+  if (!arr.length) return;
+  gl.useProgram(lineProg);
+  gl.uniformMatrix4fv(lineVP, false, vp);
+  gl.uniform4f(lineColor, color[0], color[1], color[2], color[3]);
+  gl.bindVertexArray(lineVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, lineVbo);
+  gl.bufferData(gl.ARRAY_BUFFER, arr instanceof Float32Array ? arr : new Float32Array(arr), gl.DYNAMIC_DRAW);
+  gl.drawArrays(gl.LINES, 0, arr.length / 3);
+  gl.bindVertexArray(null);
+}
+
+// 通用盒子（世界坐标）。会先绕 X 轴（以 pvy/pvz 为轴心）旋转 rx，再绕 Y 轴旋转 yaw，最后平移 (ox,oy,oz)
+const WUV = 0.0625; // tile 0（白块）中心
+const QUAD_ORDER = [0, 1, 2, 0, 2, 3]; // 四边形 → 两个三角形（保持逆时针绕序）
+function addBox(verts, ox, oy, oz, yaw, x0, y0, z0, x1, y1, z1, col, lmul, rx, pvy, pvz) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const hasRx = rx !== undefined && rx !== 0;
+  const cr = hasRx ? Math.cos(rx) : 1, sr = hasRx ? Math.sin(rx) : 0;
+  const pz = pvz === undefined ? 0 : pvz;
+  const lm = lmul === undefined ? 1 : lmul;
+  for (let f = 0; f < 6; f++) {
+    const F = MFACES[f];
+    const l = F.l * lm;
+    const r = col[0] * l, g = col[1] * l, b = col[2] * l;
+    for (let q = 0; q < 6; q++) {
+      const v = F.v[QUAD_ORDER[q]];
+      let x = v[0] ? x1 : x0, y = v[1] ? y1 : y0, z = v[2] ? z1 : z0;
+      if (hasRx) {
+        const ly = y - pvy, lz = z - pz;
+        y = pvy + ly * cr - lz * sr;
+        z = pz + ly * sr + lz * cr;
+      }
+      const X = ox + (x * cy - z * sy);
+      const Z = oz + (x * sy + z * cy);
+      verts.push(X, oy + y, Z, WUV, WUV, r, g, b);
+    }
+  }
+}
+
+</script>
+<script data-page-node-id="9wsaYpoKnF4VwwmAY3nUf9" data-pnid-children="cv8clnaz4FF6oDUAG0WNPh">
+/* ===== js/game.js ===== */
+'use strict';
+
+// ============================================================
+//  物品定义
+// ============================================================
+const BLOCK_ITEM = {
+  [B.GRASS]: 'grass', [B.DIRT]: 'dirt', [B.STONE]: 'stone', [B.COBBLE]: 'cobble', [B.SAND]: 'sand',
+  [B.SANDSTONE]: 'sandstone', [B.SNOW]: 'snow', [B.ICE]: 'ice', [B.LOG]: 'log', [B.PLANKS]: 'planks',
+  [B.LEAVES]: 'leaves', [B.GLASS]: 'glass', [B.BRICK]: 'brick', [B.STONEBRICK]: 'stonebrick',
+  [B.CACTUS]: 'cactus', [B.HAY]: 'hay', [B.LAMP]: 'lamp',
+};
+const ITEMS = {
+  sword: { name: '石剑', icon: 'sword', kind: 'weapon' },
+  bow: { name: '弓', icon: 'bow', kind: 'bow' },
+  arrow: { name: '箭矢', icon: 'arrow', kind: 'mat' },
+  apple: { name: '苹果', icon: 'apple', kind: 'food', food: 4 },
+  bread: { name: '面包', icon: 'bread', kind: 'food', food: 6 },
+  meat: { name: '熟肉', icon: 'meat', kind: 'food', food: 8 },
+  coal: { name: '煤炭', icon: 'coal', kind: 'mat' },
+  iron: { name: '铁锭', icon: 'iron', kind: 'mat' },
+  gold: { name: '金锭', icon: 'gold', kind: 'mat' },
+  diamond: { name: '钻石', icon: 'diamond', kind: 'mat' },
+};
+for (const bId in BLOCK_ITEM) {
+  const id = BLOCK_ITEM[bId];
+  ITEMS[id] = { name: BLOCKS[bId].name, block: +bId };
+}
+const ITEM_ORDER = ['sword', 'bow', 'arrow', 'apple', 'bread', 'meat', 'planks', 'cobble', 'log', 'sand',
+  'sandstone', 'stonebrick', 'brick', 'glass', 'stone', 'dirt', 'grass', 'coal', 'iron', 'gold', 'diamond',
+  'leaves', 'cactus', 'hay', 'lamp', 'snow', 'ice'];
+
+const bag = { sword: 1, bow: 1, arrow: 32, planks: 48, cobble: 48, log: 24, apple: 3, bread: 2, sand: 20, stonebrick: 16 };
+const hotbar = ['sword', 'bow', 'planks', 'cobble', 'log', 'apple', 'bread', null, null];
+let selected = 0, bagOpen = false, kills = 0;
+
+const iconCache = {};
+function itemIconURL(id) {
+  if (iconCache[id] !== undefined) return iconCache[id];
+  const def = ITEMS[id];
+  let url = '';
+  if (def) url = def.block ? blockIconURL(def.block) : (ICONS[def.icon] || '');
+  iconCache[id] = url;
+  return url;
+}
+const countOf = (id) => bag[id] || 0;
+
+// ============================================================
+//  DOM 引用
+// ============================================================
+const $ = (id) => document.getElementById(id);
+const overlay = $('overlay'), ovTitle = $('ovTitle'), ovSub = $('ovSub'), startBtn = $('startBtn'), tip = $('tip'), fbBtn = $('fbBtn');
+const deathOverlay = $('deathOverlay'), deathSub = $('deathSub');
+const bagPanel = $('bagPanel'), bagGrid = $('bagGrid'), bagHint = $('bagHint');
+const barEl = $('bar'), heartsEl = $('hearts'), hungerEl = $('hunger');
+const posEl = $('pos'), biomeEl = $('biome'), clockEl = $('clock'), modeTxtEl = $('modeTxt'), fpsEl = $('fps'), ammoEl = $('ammo'), killsEl = $('kills');
+const helpEl = $('help'), toastsEl = $('toasts'), itemNameEl = $('itemName');
+const handEl = $('hand'), handImg = $('handImg');
+const waterTintEl = $('waterTint'), hurtFlashEl = $('hurtFlash');
+const loadingEl = $('loading'), loadBarEl = $('loadBar'), loadTxt = $('loadTxt');
+
+let HEART_FULL, HEART_HALF, HEART_EMPTY;
+function buildHeartIcons() {
+  const rows = ['..HH.HH..', '.HHHHHHH.', 'HHWHHHHHH', 'HHHHHHHHH', '.HHHHHHH.', '..HHHHH..', '...HHH...', '....H....'];
+  const mk = (mode) => {
+    const cv = document.createElement('canvas'); cv.width = 27; cv.height = 24;
+    const c = cv.getContext('2d');
+    for (let y = 0; y < rows.length; y++) {
+      for (let x = 0; x < rows[y].length; x++) {
+        const ch = rows[y][x];
+        if (ch === '.') continue;
+        const red = mode === 'full' || (mode === 'half' && x < 5);
+        let col;
+        if (ch === 'W') col = red ? [255, 176, 176] : [110, 108, 112];
+        else col = red ? [224, 52, 60] : [62, 58, 64];
+        c.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+        c.fillRect(x * 3, y * 3, 3, 3);
+      }
+    }
+    return cv.toDataURL();
+  };
+  HEART_FULL = mk('full'); HEART_HALF = mk('half'); HEART_EMPTY = mk('empty');
+}
+
+// ============================================================
+//  游戏状态
+// ============================================================
+const MOB_DEF = {
+  villager: { hw: 0.28, h: 1.95, hp: 20, speed: 1.5 },
+  zombie:   { hw: 0.28, h: 1.95, hp: 16, speed: 2.35 },
+  pig:      { hw: 0.34, h: 0.95, hp: 8,  speed: 1.7 },
+  sheep:    { hw: 0.36, h: 1.05, hp: 8,  speed: 1.6 },
+};
+
+const player = {
+  x: 128.5, y: 40, z: 128.5, vx: 0, vy: 0, vz: 0, kvx: 0, kvz: 0,
+  yaw: 0.5, pitch: -0.06, eyes: 0,
+  onGround: false, flying: false, inWater: false, eyeInWater: false,
+  hp: 20, maxHp: 20, hunger: 20, maxHunger: 20,
+  hurtT: 0, attackCd: 0, breakCd: 0, useCd: 0,
+  hungerT: 0, regenT: 0, starveT: 0, stepPhase: 0, bob: 0, dead: false,
+};
+
+const mobs = [];
+const arrows = [];
+let spawnPos = { x: 128.5, y: 40, z: 128.5, yaw: 0.5, pitch: -0.06 };
+let hit = null;
+let curSky = null;
+let dayTime = 0.62;
+const DAY_LENGTH = 480;
+let nightWarned = false;
+let spawnT = 0;
+
+let mode = 'none';         // 'none' | 'locked' | 'fallback'
+let running = false, paused = false;
+let preferFallback = false;
+let dragging = false, dragBtn = -1, downX = 0, downY = 0;
+const keys = {};
+
+let lastHp = -1, lastHunger = -1;
+
+// ============================================================
+//  UI 辅助
+// ============================================================
+function toast(text, type) {
+  const d = document.createElement('div');
+  d.className = 'toast' + (type ? ' ' + type : '');
+  d.textContent = text;
+  toastsEl.appendChild(d);
+  while (toastsEl.children.length > 5) toastsEl.removeChild(toastsEl.firstChild);
+  setTimeout(() => {
+    d.classList.add('out');
+    setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 380);
+  }, 2300);
+}
+
+let nameTimer = 0;
+function showItemName() {
+  const id = hotbar[selected];
+  itemNameEl.textContent = id ? ITEMS[id].name : '';
+  itemNameEl.classList.add('show');
+  clearTimeout(nameTimer);
+  nameTimer = setTimeout(() => itemNameEl.classList.remove('show'), 1300);
+}
+
+function updateHand() {
+  const id = hotbar[selected];
+  handImg.src = id ? itemIconURL(id) : '';
+  handEl.classList.toggle('empty', !id || countOf(id) <= 0);
+}
+function swing() {
+  handEl.classList.remove('swing');
+  void handEl.offsetWidth;
+  handEl.classList.add('swing');
+}
+
+function refreshAmmo() {
+  ammoEl.textContent = countOf('arrow');
+  const def = ITEMS[hotbar[selected]];
+  if (def && def.kind === 'bow') handEl.classList.toggle('empty', countOf('arrow') <= 0);
+}
+
+function refreshHotbar() {
+  [...barEl.children].forEach((elm, i) => {
+    const id = hotbar[i];
+    const img = elm.querySelector('.slotIcon');
+    const cnt = elm.querySelector('.cnt');
+    elm.classList.toggle('on', i === selected);
+    if (id) {
+      img.src = itemIconURL(id);
+      img.style.visibility = 'visible';
+      const c = countOf(id);
+      cnt.textContent = c > 0 ? c : '';
+      elm.classList.toggle('empty', c <= 0);
+    } else {
+      img.style.visibility = 'hidden';
+      cnt.textContent = '';
+      elm.classList.add('empty');
+    }
+  });
+}
+
+function buildHotbarDOM() {
+  barEl.innerHTML = hotbar.map((id, i) =>
+    '<div class="slot" data-i="' + i + '"><img class="slotIcon" alt=""><em>' + (i + 1) + '</em><span class="cnt"></span></div>'
+  ).join('');
+  [...barEl.children].forEach((elm, i) => {
+    elm.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      selectSlot(i);
+    });
+  });
+}
+
+function selectSlot(i) {
+  selected = ((i % 9) + 9) % 9;
+  refreshHotbar();
+  showItemName();
+  updateHand();
+  refreshAmmo();
+  if (bagOpen) refreshBag();
+}
+
+function refreshBag() {
+  if (!bagOpen) return;
+  bagGrid.innerHTML = ITEM_ORDER.filter((id) => countOf(id) > 0).map((id) => {
+    const def = ITEMS[id];
+    const on = hotbar[selected] === id ? ' on' : '';
+    return '<div class="bagItem' + on + '" data-id="' + id + '"><img src="' + itemIconURL(id) + '" alt=""><b>' +
+      countOf(id) + '</b><span>' + def.name + '</span></div>';
+  }).join('');
+}
+
+function toggleBag() {
+  bagOpen = !bagOpen;
+  bagPanel.classList.toggle('hidden', !bagOpen);
+  if (bagOpen) {
+    bagHint.textContent = mode === 'fallback'
+      ? '点击物品放入当前栏位 · 1-9 选择栏位 · E 关闭'
+      : '按 Q / Tab 切换当前栏位物品 · 1-9 选择栏位 · E 关闭';
+    refreshBag();
+  }
+}
+
+function cycleHotbarItem(dir) {
+  const owned = ITEM_ORDER.filter((id) => countOf(id) > 0);
+  if (!owned.length) return;
+  const cur = hotbar[selected];
+  let idx = owned.indexOf(cur);
+  if (idx < 0) idx = dir > 0 ? 0 : owned.length - 1;
+  else idx = (idx + dir + owned.length) % owned.length;
+  hotbar[selected] = owned[idx];
+  refreshHotbar();
+  refreshBag();
+  showItemName();
+  updateHand();
+  refreshAmmo();
+}
+
+function addItem(id, n) {
+  if (!ITEMS[id]) return;
+  const before = countOf(id);
+  bag[id] = before + n;
+  if (before === 0) {
+    // 首次获得：自动放进空的快捷栏位
+    for (let i = 0; i < 9; i++) {
+      if (!hotbar[i]) { hotbar[i] = id; toast('已放入快捷栏 ' + (i + 1) + '：' + ITEMS[id].name); break; }
+    }
+  }
+  refreshHotbar();
+  refreshAmmo();
+  refreshBag();
+  updateHand();
+}
+
+function consumeItem(id, n) {
+  bag[id] = Math.max(0, countOf(id) - n);
+  refreshHotbar();
+  refreshAmmo();
+  refreshBag();
+  updateHand();
+}
+
+function refreshStats(force) {
+  if (force || lastHp !== player.hp) {
+    lastHp = player.hp;
+    let html = '';
+    for (let i = 0; i < 10; i++) {
+      const v = player.hp - i * 2;
+      const src = v >= 2 ? HEART_FULL : (v === 1 ? HEART_HALF : HEART_EMPTY);
+      html += '<img class="ic" src="' + src + '" alt="">';
+    }
+    heartsEl.innerHTML = html;
+  }
+  if (force || lastHunger !== player.hunger) {
+    lastHunger = player.hunger;
+    let html = '';
+    for (let i = 0; i < 10; i++) {
+      const v = player.hunger - i * 2;
+      const src = v >= 2 ? ICONS.meat : (v === 1 ? ICONS.meatHalf : ICONS.meatEmpty);
+      html += '<img class="ic" src="' + src + '" alt="">';
+    }
+    hungerEl.innerHTML = html;
+  }
+}
+
+// ============================================================
+//  物理与射线
+// ============================================================
+const PW = 0.3, PH = 1.8, EYE = 1.62, REACH = 5.0;
+
+function solidAt(x, y, z) {
+  const b = getB(x, y, z);
+  return b !== 0 && b !== B.WATER;
+}
+function collides(px, py, pz) {
+  const e = 0.001;
+  const x0 = Math.floor(px - PW + e), x1 = Math.floor(px + PW - e);
+  const y0 = Math.floor(py + e), y1 = Math.floor(py + PH - e);
+  const z0 = Math.floor(pz - PW + e), z1 = Math.floor(pz + PW - e);
+  for (let y = y0; y <= y1; y++) {
+    for (let z = z0; z <= z1; z++) {
+      for (let x = x0; x <= x1; x++) {
+        if (solidAt(x, y, z)) return true;
+      }
+    }
+  }
+  return false;
+}
+function moveAxis(axis, amt) {
+  if (amt === 0) return;
+  const p = player;
+  if (axis === 1) {
+    // 竖直方向分步移动：下落时贴近地面/平台，上升时撞头即停
+    let remaining = Math.abs(amt);
+    const sign = amt < 0 ? -1 : 1;
+    const step = 0.05;
+    while (remaining > 1e-6) {
+      const d = Math.min(step, remaining);
+      if (collides(p.x, p.y + sign * d, p.z)) {
+        if (sign < 0) {
+          // 二分细化，精确贴到方块表面
+          let lo = 0, hi = d;
+          for (let i = 0; i < 9; i++) {
+            const mid = (lo + hi) / 2;
+            if (collides(p.x, p.y - mid, p.z)) hi = mid; else lo = mid;
+          }
+          p.y -= lo;
+        }
+        p.vy = 0;
+        return;
+      }
+      p.y += sign * d;
+      remaining -= d;
+    }
+    return;
+  }
+  const nx = p.x + (axis === 0 ? amt : 0), nz = p.z + (axis === 2 ? amt : 0);
+  if (!collides(nx, p.y, nz)) { p.x = nx; p.z = nz; }
+  else {
+    if (axis === 0) p.vx = 0;
+    else p.vz = 0;
+  }
+}
+
+// 从 fromY 向下找最高实心方块，返回其顶部高度（脚底可站立的位置）
+function groundHeight(x, z, fromY) {
+  const xi = clamp(Math.floor(x), 0, W - 1), zi = clamp(Math.floor(z), 0, D - 1);
+  let y = Math.min(H - 1, fromY === undefined ? H - 1 : fromY);
+  for (; y >= 0; y--) {
+    const b = world[(y * D + zi) * W + xi];
+    if (b !== 0 && b !== B.WATER) return y + 1;
+  }
+  return 0;
+}
+function groundHeightAtCell(x, z) {
+  return groundHeight(x + 0.5, z + 0.5, H - 1);
+}
+function angDiff(a, b) {
+  let d = (a - b) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
+function raycast(ox, oy, oz, dx, dy, dz, maxD) {
+  let x = Math.floor(ox), y = Math.floor(oy), z = Math.floor(oz);
+  const sx = Math.sign(dx), sy = Math.sign(dy), sz = Math.sign(dz);
+  const dtx = dx === 0 ? Infinity : Math.abs(1 / dx);
+  const dty = dy === 0 ? Infinity : Math.abs(1 / dy);
+  const dtz = dz === 0 ? Infinity : Math.abs(1 / dz);
+  let tmx = dx === 0 ? Infinity : (sx > 0 ? x + 1 - ox : ox - x) * dtx;
+  let tmy = dy === 0 ? Infinity : (sy > 0 ? y + 1 - oy : oy - y) * dty;
+  let tmz = dz === 0 ? Infinity : (sz > 0 ? z + 1 - oz : oz - z) * dtz;
+  let nx = 0, ny = 0, nz = 0, t = 0;
+  for (let i = 0; i < 200; i++) {
+    const b = getB(x, y, z);
+    if (b !== 0 && b !== B.WATER) return { x, y, z, b, nx, ny, nz };
+    if (tmx < tmy && tmx < tmz) { x += sx; t = tmx; tmx += dtx; nx = -sx; ny = 0; nz = 0; }
+    else if (tmy < tmz) { y += sy; t = tmy; tmy += dty; nx = 0; ny = -sy; nz = 0; }
+    else { z += sz; t = tmz; tmz += dtz; nx = 0; ny = 0; nz = -sz; }
+    if (t > maxD) return null;
+  }
+  return null;
+}
+
+function viewDir() {
+  const cp = Math.cos(player.pitch), sp = Math.sin(player.pitch);
+  const cy = Math.cos(player.yaw), sy = Math.sin(player.yaw);
+  return [sy * cp, sp, -cy * cp, cy, 0, sy, -sy * sp, cp, cy * sp];
+}
+
+function updateHit() {
+  const v = viewDir();
+  hit = raycast(player.x, player.y + EYE, player.z, v[0], v[1], v[2], REACH);
+}
+
+function pickMobRay(maxD) {
+  const v = viewDir();
+  const ox = player.x, oy = player.y + EYE, oz = player.z;
+  const dx = v[0], dy = v[1], dz = v[2];
+  let best = null, bestT = maxD;
+  for (const m of mobs) {
+    if (m.dead || m.kind === 'villager') continue;
+    const def = MOB_DEF[m.kind];
+    const ext = 0.12;
+    const b0 = [m.x - def.hw - ext, m.y - 0.05, m.z - def.hw - ext];
+    const b1 = [m.x + def.hw + ext, m.y + def.h + ext, m.z + def.hw + ext];
+    let tmin = 0, tmax = bestT, ok = true;
+    for (let a = 0; a < 3 && ok; a++) {
+      const o = a === 0 ? ox : a === 1 ? oy : oz;
+      const d = a === 0 ? dx : a === 1 ? dy : dz;
+      const lo = b0[a], hi = b1[a];
+      if (Math.abs(d) < 1e-8) { if (o < lo || o > hi) ok = false; }
+      else {
+        let t1 = (lo - o) / d, t2 = (hi - o) / d;
+        if (t1 > t2) { const tt = t1; t1 = t2; t2 = tt; }
+        if (t1 > tmin) tmin = t1;
+        if (t2 < tmax) tmax = t2;
+        if (tmin > tmax) ok = false;
+      }
+    }
+    if (ok && tmin >= 0 && tmin < bestT) { bestT = tmin; best = m; }
+  }
+  return best;
+}
+
+// ============================================================
+//  玩家逻辑
+// ============================================================
+function refreshPlayerBlocks() {
+  const p = player;
+  p.inWater = getB(Math.floor(p.x), Math.floor(p.y + 0.45), Math.floor(p.z)) === B.WATER;
+  p.eyeInWater = getB(Math.floor(p.x), Math.floor(p.y + EYE + (p.bob || 0)), Math.floor(p.z)) === B.WATER;
+}
+
+function updatePlayer(dt) {
+  const p = player;
+  refreshPlayerBlocks();
+  const inWater = p.inWater;
+  const sy = Math.sin(p.yaw), cy = Math.cos(p.yaw);
+  let ix = 0, iz = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) iz += 1;
+  if (keys['KeyS'] || keys['ArrowDown']) iz -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+  if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+  const len = Math.hypot(ix, iz);
+  let wx = 0, wz = 0;
+  if (len > 0) {
+    ix /= len; iz /= len;
+    wx = sy * iz + cy * ix;
+    wz = -cy * iz + sy * ix;
+  }
+  const sprint = (keys['ShiftLeft'] || keys['ShiftRight']) && p.hunger > 4;
+  const speed = p.flying ? 13 : (inWater ? (sprint ? 5.2 : 4.0) : (sprint ? 8.2 : 5.0));
+  p.vx = wx * speed;
+  p.vz = wz * speed;
+
+  if (p.flying) {
+    let vy = 0;
+    if (keys['Space']) vy += 1;
+    if (keys['ShiftLeft'] || keys['ShiftRight']) vy -= 1;
+    p.vy = vy * 10;
+  } else if (inWater) {
+    p.vy = keys['Space'] ? 5.4 : Math.max(-2.6, p.vy - 7 * dt);
+  } else {
+    if (keys['Space'] && p.onGround) { p.vy = 9.2; p.onGround = false; }
+    p.vy -= 28 * dt;
+    if (p.vy < -45) p.vy = -45;
+  }
+
+  const vyBefore = p.vy;
+  const wasGround = p.onGround;
+  const tgtX = clamp(p.x + (p.vx + p.kvx) * dt, 1.0, W - 1.0);
+  const tgtZ = clamp(p.z + (p.vz + p.kvz) * dt, 1.0, D - 1.0);
+  moveAxis(0, tgtX - p.x);
+  moveAxis(2, tgtZ - p.z);
+  moveAxis(1, p.vy * dt);
+  const kd = Math.exp(-6 * dt);
+  p.kvx *= kd; p.kvz *= kd;
+
+  p.onGround = !p.flying && collides(p.x, p.y - 0.06, p.z);
+  if (p.onGround && !wasGround && !p.flying && !inWater && vyBefore < -14.5) {
+    const dmg = Math.round((-vyBefore - 12) * 0.55);
+    if (dmg > 0) damagePlayer(dmg, 0, 0, true);
+  }
+
+  // 行走动画 & 镜头轻微起伏
+  const moving = len > 0;
+  if (moving && (p.onGround || inWater || p.flying)) p.stepPhase += dt * (sprint ? 11.5 : 8.2);
+  p.bob = (moving && p.onGround) ? Math.sin(p.stepPhase * 2) * 0.03 : p.bob * 0.88;
+
+  // 饥饿度
+  const rate = moving ? (sprint ? 2.7 : 1.7) : 0.75;
+  p.hungerT += dt * rate;
+  if (p.hungerT > 9) {
+    p.hungerT = 0;
+    if (p.hunger > 0) p.hunger--;
+  }
+  // 恢复生命 / 饿到掉血
+  if (p.hunger >= 18 && p.hp < p.maxHp) {
+    p.regenT += dt;
+    if (p.regenT >= 3.2) { p.regenT = 0; p.hp = Math.min(p.maxHp, p.hp + 1); p.hungerT += 3.5; }
+  } else p.regenT = 0;
+  if (p.hunger <= 0) {
+    p.starveT += dt;
+    if (p.starveT > 3.5) {
+      p.starveT = 0;
+      p.hp -= 1; p.hurtT = Math.max(p.hurtT, 0.3);
+      if (p.hp <= 0) die('你饿倒了…吃些东西吧');
+    }
+  } else p.starveT = 0;
+  if (p.hurtT > 0) p.hurtT -= dt;
+}
+
+function damagePlayer(amount, srcX, srcZ, silent) {
+  const p = player;
+  if (p.dead) return;
+  p.hp -= amount;
+  p.hurtT = 0.55;
+  if (!silent && srcX !== undefined) {
+    const dx = p.x - srcX, dz = p.z - srcZ;
+    const d = Math.hypot(dx, dz) || 1;
+    p.kvx += dx / d * 5.2; p.kvz += dz / d * 5.2;
+    p.vy = Math.max(p.vy, 2.4);
+  }
+  if (p.hp <= 0) {
+    p.hp = 0;
+    die(silent ? '你从高处摔了下来…' : '你被僵尸击倒了…');
+  }
+  refreshStats();
+}
+
+function die(reason) {
+  const p = player;
+  if (p.dead) return;
+  p.dead = true;
+  p.flying = false;
+  deathSub.textContent = reason || '冒险暂时结束了…';
+  deathOverlay.classList.remove('hidden');
+  if (bagOpen) toggleBag();
+  hurtFlashEl.style.opacity = '0.85';
+}
+
+function respawnPlayer() {
+  const p = player;
+  p.x = spawnPos.x; p.y = spawnPos.y; p.z = spawnPos.z;
+  p.vx = p.vy = p.vz = 0; p.kvx = 0; p.kvz = 0;
+  p.hp = p.maxHp; p.hunger = p.maxHunger;
+  p.dead = false; p.flying = false; p.hurtT = 0; p.onGround = false;
+  p.hungerT = 0; p.regenT = 0; p.starveT = 0;
+  p.yaw = spawnPos.yaw; p.pitch = spawnPos.pitch;
+  deathOverlay.classList.add('hidden');
+  refreshStats(true);
+  toast('已回到村庄，状态恢复', 'good');
+}
+
+// ============================================================
+//  交互动作
+// ============================================================
+function breakBlockAt(x, y, z, b) {
+  world[idx(x, y, z)] = 0;
+  rebuildAround(x, z);
+  let drop = null;
+  if (b === B.LEAVES) { if (Math.random() < 0.22) drop = 'apple'; }
+  else if (b === B.COALORE) drop = 'coal';
+  else if (b === B.IRONORE) drop = 'iron';
+  else if (b === B.GOLDORE) drop = 'gold';
+  else if (b === B.DIAMONDORE) drop = 'diamond';
+  else if (b !== B.BEDROCK) drop = BLOCK_ITEM[b] || null;
+  if (drop) {
+    addItem(drop, 1);
+    if (drop === 'coal' || drop === 'iron' || drop === 'gold' || drop === 'diamond' || drop === 'apple') {
+      toast('获得 ' + ITEMS[drop].name + ' ×1', 'good');
+    }
+  }
+}
+
+function attackMob(m, dmg, kb) {
+  if (m.dead) return;
+  m.hp -= dmg;
+  m.hurtT = 0.36;
+  const dx = m.x - player.x, dz = m.z - player.z;
+  const d = Math.hypot(dx, dz) || 1;
+  m.kx += dx / d * kb; m.kz += dz / d * kb;
+  if (m.kind === 'pig' || m.kind === 'sheep') m.fleeT = 4.5;
+  if (m.hp <= 0) killMob(m);
+}
+
+function killMob(m) {
+  if (m.dead) return;
+  m.dead = true;
+  if (m.kind === 'zombie') {
+    kills++;
+    killsEl.textContent = kills;
+    if (Math.random() < 0.22) { addItem('iron', 1); toast('僵尸掉落了 铁锭 ×1', 'good'); }
+  } else if (m.kind === 'pig' || m.kind === 'sheep') {
+    addItem('meat', 1);
+    toast('获得 熟肉 ×1', 'good');
+  }
+}
+
+function primaryAction() {
+  if (player.dead || player.attackCd > 0 || player.breakCd > 0) return;
+  const id = hotbar[selected];
+  const def = ITEMS[id] || {};
+  const isSword = id === 'sword';
+  const reach = isSword ? 3.9 : 3.2;
+  const mob = pickMobRay(reach);
+  if (mob) {
+    attackMob(mob, isSword ? 6 : 2, isSword ? 6.2 : 3.8);
+    player.attackCd = isSword ? 0.42 : 0.5;
+    swing();
+    return;
+  }
+  if (hit) {
+    if (BLOCKS[hit.b] && BLOCKS[hit.b].unbreakable) { toast('基岩无法破坏'); player.breakCd = 0.25; return; }
+    breakBlockAt(hit.x, hit.y, hit.z, hit.b);
+    player.breakCd = 0.2;
+    swing();
+  } else {
+    swing();
+    player.breakCd = 0.15;
+  }
+  void def;
+}
+
+function secondaryAction() {
+  const p = player;
+  if (p.dead || p.useCd > 0) return;
+  const id = hotbar[selected];
+  const def = ITEMS[id];
+  if (!def) return;
+  if (def.kind === 'food') {
+    if (p.hunger >= p.maxHunger) { toast('现在不饿'); p.useCd = 0.3; return; }
+    if (countOf(id) <= 0) { toast('没有' + def.name + '了'); p.useCd = 0.3; return; }
+    consumeItem(id, 1);
+    p.hunger = Math.min(p.maxHunger, p.hunger + def.food);
+    p.useCd = 0.75;
+    toast('吃了' + def.name + '，饱食度 +' + def.food, 'good');
+    swing();
+    return;
+  }
+  if (def.kind === 'bow') {
+    if (countOf('arrow') <= 0) { toast('没有箭了'); p.useCd = 0.4; return; }
+    consumeItem('arrow', 1);
+    shootArrow();
+    p.useCd = 0.55;
+    swing();
+    return;
+  }
+  if (def.block) {
+    if (countOf(id) <= 0) { toast('没有' + def.name + '了'); p.useCd = 0.25; return; }
+    if (!hit) return;
+    const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
+    if (x < 0 || x >= W || y < 0 || y >= H || z < 0 || z >= D) return;
+    const cur = getB(x, y, z);
+    if (cur !== 0 && cur !== B.WATER) return;
+    if (x + 1 > p.x - PW && x < p.x + PW && y + 1 > p.y + 0.01 && y < p.y + PH && z + 1 > p.z - PW && z < p.z + PW) return;
+    setB(x, y, z, def.block);
+    rebuildAround(x, z);
+    consumeItem(id, 1);
+    p.useCd = 0.2;
+    swing();
+  }
+}
+
+function pickBlock() {
+  if (!hit) return;
+  const id = BLOCK_ITEM[hit.b];
+  if (!id) { toast('这个方块捡不起来'); return; }
+  if (countOf(id) <= 0) { toast('背包里没有 ' + ITEMS[id].name); return; }
+  hotbar[selected] = id;
+  refreshHotbar();
+  showItemName();
+  updateHand();
+  refreshAmmo();
+  refreshBag();
+}
+
+function shootArrow() {
+  const v = viewDir();
+  arrows.push({
+    x: player.x + v[0] * 0.6, y: player.y + EYE - 0.08 + v[1] * 0.6, z: player.z + v[2] * 0.6,
+    vx: v[0] * 36, vy: v[1] * 36 + 1.6, vz: v[2] * 36, life: 4,
+  });
+}
+
+function updateArrows(dt) {
+  for (let i = arrows.length - 1; i >= 0; i--) {
+    const a = arrows[i];
+    a.life -= dt;
+    if (a.life <= 0) { arrows.splice(i, 1); continue; }
+    let remove = false;
+    const steps = 2, sdt = dt / steps;
+    for (let s = 0; s < steps && !remove; s++) {
+      a.vy -= 15 * sdt;
+      a.x += a.vx * sdt; a.y += a.vy * sdt; a.z += a.vz * sdt;
+      if (a.x < 0 || a.x >= W || a.y < 0 || a.y >= H || a.z < 0 || a.z >= D) { remove = true; break; }
+      const b = getB(Math.floor(a.x), Math.floor(a.y), Math.floor(a.z));
+      if (b !== 0 && b !== B.WATER) { remove = true; break; }
+      for (const m of mobs) {
+        if (m.dead || m.kind === 'villager') continue;
+        const def = MOB_DEF[m.kind];
+        if (a.x > m.x - def.hw - 0.18 && a.x < m.x + def.hw + 0.18 &&
+            a.z > m.z - def.hw - 0.18 && a.z < m.z + def.hw + 0.18 &&
+            a.y > m.y - 0.12 && a.y < m.y + def.h + 0.18) {
+          attackMob(m, 7, 4.2);
+          remove = true;
+          break;
+        }
+      }
+    }
+    if (remove) arrows.splice(i, 1);
+  }
+}
+
+// ============================================================
+//  怪物 / 动物 / 村民
+// ============================================================
+function makeMob(kind, x, y, z) {
+  const def = MOB_DEF[kind];
+  return {
+    kind, x, y, z, yaw: Math.random() * Math.PI * 2, targetYaw: 0,
+    hp: def.hp, maxHp: def.hp, hurtT: 0, dead: false, moving: false, walk: 0,
+    state: 'idle', idleT: 0.5 + Math.random() * 2.5, tx: x, tz: z, walkT: 0,
+    kx: 0, kz: 0, vy: 0, atkCd: 0, burnT: 0, fleeT: 0,
+    homeX: x, homeZ: z, wanderR: 8,
+  };
+}
+
+function pickWander(m, cx, cz, r) {
+  const a = Math.random() * Math.PI * 2, d = 1.5 + Math.random() * r;
+  m.tx = clamp(cx + Math.sin(a) * d, 3, W - 3);
+  m.tz = clamp(cz + Math.cos(a) * d, 3, D - 3);
+  m.state = 'walk';
+  m.walkT = 0;
+}
+
+function spawnInitialEntities() {
+  mobs.length = 0;
+  arrows.length = 0;
+  // 村民
+  for (let vi = 0; vi < GEN.villages.length; vi++) {
+    const v = GEN.villages[vi];
+    const count = 5 + Math.floor(hash2i(v.cx, v.cz, 701) * 3);
+    let placed = 0;
+    for (let k = 0; k < 90 && placed < count; k++) {
+      const ang = hash2i(k, v.cx + vi * 7, 702) * Math.PI * 2;
+      const rad = 3.5 + hash2i(k, v.cz + vi * 13, 703) * 10;
+      const x = Math.floor(v.cx + Math.sin(ang) * rad), z = Math.floor(v.cz + Math.cos(ang) * rad);
+      if (!inB(x, z) || x < 2 || x >= W - 2 || z < 2 || z >= D - 2) continue;
+      const gy = groundHeightAtCell(x, z);
+      const under = getB(x, gy - 1, z);
+      if (under === B.WATER || under === B.ICE || under === B.LEAVES) continue;
+      if (gy !== heightMap[x + z * W] + 1) continue;
+      if (getB(x, gy, z) !== 0 || getB(x, gy + 1, z) !== 0) continue;
+      const m = makeMob('villager', x + 0.5, gy, z + 0.5);
+      m.homeX = v.cx; m.homeZ = v.cz; m.wanderR = 13;
+      mobs.push(m);
+      placed++;
+    }
+  }
+  // 动物
+  for (const s of GEN.animalSpots) {
+    const xi = Math.floor(s.x), zi = Math.floor(s.z);
+    const gy = groundHeightAtCell(xi, zi);
+    if (gy !== heightMap[xi + zi * W] + 1) continue;
+    if (getB(xi, gy, zi) !== 0 || getB(xi, gy + 1, zi) !== 0) continue;
+    const m = makeMob(s.kind, s.x, gy, s.z);
+    m.homeX = s.x; m.homeZ = s.z; m.wanderR = 7;
+    mobs.push(m);
+  }
+}
+
+function updateMobs(dt, daylight) {
+  const px = player.x, pz = player.z;
+  for (let i = mobs.length - 1; i >= 0; i--) {
+    const m = mobs[i];
+    if (m.dead) { mobs.splice(i, 1); continue; }
+    const def = MOB_DEF[m.kind];
+    if (m.hurtT > 0) m.hurtT -= dt;
+    const dxp = px - m.x, dzp = pz - m.z;
+    const distP = Math.hypot(dxp, dzp);
+    let wx = 0, wz = 0, spd = 0;
+
+    if (m.kind === 'villager') {
+      if (!player.dead && distP < 3.2) {
+        m.targetYaw = Math.atan2(dxp, -dzp);
+        m.idleT = Math.max(m.idleT, 0.8);
+      } else if (m.state === 'walk') {
+        const dx = m.tx - m.x, dz = m.tz - m.z, d = Math.hypot(dx, dz);
+        m.walkT += dt;
+        if (d < 0.35 || m.walkT > 9) { m.state = 'idle'; m.idleT = 1 + Math.random() * 3.5; }
+        else { wx = dx / d; wz = dz / d; spd = def.speed; m.targetYaw = Math.atan2(wx, -wz); }
+      } else {
+        m.idleT -= dt;
+        if (m.idleT <= 0) pickWander(m, m.homeX, m.homeZ, m.wanderR);
+      }
+    } else if (m.kind === 'zombie') {
+      m.atkCd -= dt;
+      if (daylight > 0.55) {
+        m.burnT += dt;
+        if (m.burnT > 0.8) {
+          m.burnT = 0; m.hp -= 2; m.hurtT = Math.max(m.hurtT, 0.2);
+          if (m.hp <= 0) { killMob(m); continue; }
+        }
+      }
+      if (!player.dead && distP < 30) {
+        if (distP > 1.5) { wx = dxp / distP; wz = dzp / distP; spd = def.speed; m.targetYaw = Math.atan2(wx, -wz); m.state = 'idle'; }
+        else {
+          m.targetYaw = Math.atan2(dxp, -dzp);
+          if (m.atkCd <= 0) { m.atkCd = 1.05; damagePlayer(3, m.x, m.z); }
+        }
+      } else if (distP > 56) {
+        mobs.splice(i, 1); continue;
+      } else if (m.state === 'walk') {
+        const dx = m.tx - m.x, dz = m.tz - m.z, d = Math.hypot(dx, dz);
+        m.walkT += dt;
+        if (d < 0.4 || m.walkT > 6) { m.state = 'idle'; m.idleT = 1 + Math.random() * 2; }
+        else { wx = dx / d; wz = dz / d; spd = def.speed * 0.6; m.targetYaw = Math.atan2(wx, -wz); }
+      } else {
+        m.idleT -= dt;
+        if (m.idleT <= 0) pickWander(m, m.x, m.z, 6);
+      }
+    } else {
+      if (m.fleeT > 0) {
+        m.fleeT -= dt;
+        if (distP < 16) {
+          wx = -dxp / (distP || 1); wz = -dzp / (distP || 1); spd = def.speed * 1.75;
+          m.targetYaw = Math.atan2(wx, -wz); m.state = 'idle'; m.idleT = 0.6;
+        }
+      } else if (m.state === 'walk') {
+        const dx = m.tx - m.x, dz = m.tz - m.z, d = Math.hypot(dx, dz);
+        m.walkT += dt;
+        if (d < 0.35 || m.walkT > 10) { m.state = 'idle'; m.idleT = 1.5 + Math.random() * 4; }
+        else { wx = dx / d; wz = dz / d; spd = def.speed; m.targetYaw = Math.atan2(wx, -wz); }
+      } else {
+        m.idleT -= dt;
+        if (m.idleT <= 0) pickWander(m, m.homeX, m.homeZ, m.wanderR);
+      }
+    }
+
+    // 水平移动（自动上 1 格台阶，遇墙停下）
+    const mvx = wx * spd + m.kx, mvz = wz * spd + m.kz;
+    const dec = Math.exp(-6 * dt);
+    m.kx *= dec; m.kz *= dec;
+    const nx = clamp(m.x + mvx * dt, 1.5, W - 1.5), nz = clamp(m.z + mvz * dt, 1.5, D - 1.5);
+    const gNew = groundHeight(nx, nz, Math.floor(m.y) + 3);
+    const feetB = getB(Math.floor(nx), Math.floor(m.y + 0.25), Math.floor(nz));
+    if (gNew - m.y <= 1.2 && feetB !== B.WATER) {
+      m.x = nx; m.z = nz;
+      if (gNew > m.y) m.y = gNew;
+      m.moving = (wx !== 0 || wz !== 0);
+    } else {
+      m.moving = false;
+      if (m.state === 'walk') m.walkT = 99;
+    }
+    // 垂直
+    const gCur = groundHeight(m.x, m.z, Math.floor(m.y) + 3);
+    if (m.y > gCur) {
+      m.vy -= 24 * dt; m.y += m.vy * dt;
+      if (m.y <= gCur) { m.y = gCur; m.vy = 0; }
+    } else if (m.y < gCur) { m.y = gCur; m.vy = 0; }
+    else m.vy = 0;
+
+    if (m.moving) m.walk += dt * (spd > 2.4 ? 10 : 7.5);
+    else m.walk *= 0.82;
+    m.yaw += angDiff(m.targetYaw, m.yaw) * Math.min(1, 9 * dt);
+  }
+}
+
+function updateZombieSpawn(dt, daylight) {
+  if (daylight > 0.3) { spawnT = 0; return; }
+  spawnT += dt;
+  if (spawnT < 2.2) return;
+  spawnT = 0;
+  let zc = 0;
+  for (const m of mobs) if (!m.dead && m.kind === 'zombie') zc++;
+  if (zc >= 10) return;
+  const p = player;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 16 + Math.random() * 15;
+    const x = Math.floor(p.x + Math.sin(ang) * dist), z = Math.floor(p.z + Math.cos(ang) * dist);
+    if (x < 3 || x >= W - 3 || z < 3 || z >= D - 3) continue;
+    const gy = groundHeightAtCell(x, z);
+    if (gy < SEA + 1) continue;
+    if (gy !== heightMap[x + z * W] + 1) continue;   // 避免刷在屋顶/树上
+    const under = getB(x, gy - 1, z);
+    if (under === B.WATER || under === B.ICE || under === B.LEAVES) continue;
+    if (getB(x, gy, z) !== 0 || getB(x, gy + 1, z) !== 0) continue;
+    mobs.push(makeMob('zombie', x + 0.5, gy, z + 0.5));
+    break;
+  }
+}
+
+// ============================================================
+//  天空 / 昼夜
+// ============================================================
+function mix3(a, b, k) {
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+}
+function computeSky(t) {
+  const ang = (t - 0.25) * Math.PI * 2;
+  const elev = Math.sin(ang);
+  let sx = Math.cos(ang) * 0.78, sy = elev, sz = 0.42;
+  const l = Math.hypot(sx, sy, sz);
+  sx /= l; sy /= l; sz /= l;
+  const daylight = clamp((elev + 0.12) / 0.34, 0, 1);
+  const night = 1 - daylight;
+  const dusk = clamp(1 - Math.abs(elev) / 0.33, 0, 1);
+  const zenith = mix3(mix3([0.27, 0.52, 0.90], [0.015, 0.025, 0.075], night), [0.20, 0.26, 0.58], dusk * 0.65 * (1 - night * 0.4));
+  const horizon = mix3(mix3([0.68, 0.83, 0.97], [0.045, 0.07, 0.16], night), [0.97, 0.58, 0.36], dusk * 0.9);
+  const glow = mix3([1.0, 0.86, 0.6], [1.0, 0.48, 0.22], dusk);
+  let light = mix3([1.0, 0.99, 0.97], [0.30, 0.36, 0.55], night);
+  light = mix3(light, [1.0, 0.84, 0.68], dusk * 0.55);
+  const fog = mix3(horizon, zenith, 0.22);
+  return { sunDir: [sx, sy, sz], zenith, horizon, glow, light, fog, daylight, night, dusk };
+}
+
+// ============================================================
+//  实体建模（每帧重建顶点批）
+// ============================================================
+const entVerts = [];
+
+function tintColor(c, hurt) {
+  if (hurt <= 0) return c;
+  const k = hurt * 0.65;
+  return [c[0] + (1 - c[0]) * k, c[1] + (0.22 - c[1]) * k, c[2] + (0.16 - c[2]) * k];
+}
+
+function pushMob(verts, m, d2) {
+  const hurt = m.hurtT > 0 ? Math.min(1, m.hurtT * 3.2) : 0;
+  const T = (c) => tintColor(c, hurt);
+  const ox = m.x, oy = m.y, oz = m.z, yaw = m.yaw;
+  const sw = m.moving ? Math.sin(m.walk) * 0.55 : 0;
+  const detail = d2 < 24 * 24;
+
+  if (m.kind === 'villager') {
+    const pants = T([0.30, 0.20, 0.14]), robe = T([0.54, 0.35, 0.21]), apron = T([0.66, 0.46, 0.29]);
+    const skin = T([0.82, 0.64, 0.48]), hair = T([0.34, 0.23, 0.15]);
+    addBox(verts, ox, oy, oz, yaw, -0.16, 0, -0.11, -0.03, 0.72, 0.11, pants, 1, sw, 0.72, 0);
+    addBox(verts, ox, oy, oz, yaw, 0.03, 0, -0.11, 0.16, 0.72, 0.11, pants, 1, -sw, 0.72, 0);
+    addBox(verts, ox, oy, oz, yaw, -0.28, 0.70, -0.19, 0.28, 1.42, 0.19, robe, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.20, 0.70, -0.215, 0.20, 1.26, -0.19, apron, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.31, 0.99, -0.31, 0.31, 1.22, -0.19, robe, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.12, 1.03, -0.335, 0.12, 1.17, -0.30, skin, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.24, 1.42, -0.24, 0.24, 1.92, 0.24, skin, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.26, 1.85, -0.26, 0.26, 1.97, 0.26, hair, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.05, 1.50, -0.33, 0.05, 1.68, -0.24, T([0.76, 0.56, 0.40]), 1);
+    if (detail) {
+      addBox(verts, ox, oy, oz, yaw, -0.15, 1.67, -0.25, -0.07, 1.74, -0.235, T([0.20, 0.14, 0.10]), 1);
+      addBox(verts, ox, oy, oz, yaw, 0.07, 1.67, -0.25, 0.15, 1.74, -0.235, T([0.20, 0.14, 0.10]), 1);
+    }
+  } else if (m.kind === 'zombie') {
+    const pants = T([0.20, 0.24, 0.38]), shirt = T([0.28, 0.50, 0.48]), skin = T([0.44, 0.62, 0.34]), dark = T([0.14, 0.17, 0.12]);
+    addBox(verts, ox, oy, oz, yaw, -0.16, 0, -0.11, -0.03, 0.74, 0.11, pants, 1, sw, 0.74, 0);
+    addBox(verts, ox, oy, oz, yaw, 0.03, 0, -0.11, 0.16, 0.74, 0.11, pants, 1, -sw, 0.74, 0);
+    addBox(verts, ox, oy, oz, yaw, -0.28, 0.72, -0.18, 0.28, 1.42, 0.18, shirt, 1);
+    const armSw = Math.sin(m.walk * 0.5) * 0.08;
+    addBox(verts, ox, oy, oz, yaw, -0.36, 1.18, -0.62, -0.20, 1.36, 0.06, skin, 1, armSw - 0.06, 1.27, 0.06);
+    addBox(verts, ox, oy, oz, yaw, 0.20, 1.18, -0.62, 0.36, 1.36, 0.06, skin, 1, -armSw - 0.06, 1.27, 0.06);
+    addBox(verts, ox, oy, oz, yaw, -0.23, 1.42, -0.23, 0.23, 1.88, 0.23, skin, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.24, 1.82, -0.24, 0.24, 1.92, 0.24, dark, 1);
+    if (detail) {
+      addBox(verts, ox, oy, oz, yaw, -0.15, 1.64, -0.24, -0.06, 1.71, -0.225, T([0.10, 0.14, 0.08]), 1);
+      addBox(verts, ox, oy, oz, yaw, 0.06, 1.64, -0.24, 0.15, 1.71, -0.225, T([0.10, 0.14, 0.08]), 1);
+      addBox(verts, ox, oy, oz, yaw, -0.08, 1.48, -0.245, 0.08, 1.53, -0.23, T([0.16, 0.24, 0.14]), 1);
+    }
+  } else if (m.kind === 'pig') {
+    const pink = T([0.95, 0.67, 0.67]), pinkD = T([0.86, 0.56, 0.58]), dark = T([0.16, 0.1, 0.1]);
+    const A = sw, B = -sw;
+    addBox(verts, ox, oy, oz, yaw, -0.30, 0.38, -0.44, 0.30, 0.88, 0.44, pink, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.22, 0.46, -0.82, 0.22, 0.92, -0.42, pink, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.09, 0.56, -0.90, 0.09, 0.71, -0.82, pinkD, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.27, 0, -0.38, -0.13, 0.40, -0.24, pinkD, 1, A, 0.40, -0.31);
+    addBox(verts, ox, oy, oz, yaw, 0.13, 0, -0.38, 0.27, 0.40, -0.24, pinkD, 1, B, 0.40, -0.31);
+    addBox(verts, ox, oy, oz, yaw, -0.27, 0, 0.24, -0.13, 0.40, 0.38, pinkD, 1, B, 0.40, 0.31);
+    addBox(verts, ox, oy, oz, yaw, 0.13, 0, 0.24, 0.27, 0.40, 0.38, pinkD, 1, A, 0.40, 0.31);
+    if (detail) {
+      addBox(verts, ox, oy, oz, yaw, -0.16, 0.76, -0.83, -0.09, 0.82, -0.815, dark, 1);
+      addBox(verts, ox, oy, oz, yaw, 0.09, 0.76, -0.83, 0.16, 0.82, -0.815, dark, 1);
+    }
+  } else if (m.kind === 'sheep') {
+    const wool = T([0.93, 0.93, 0.90]), face = T([0.80, 0.72, 0.62]), legc = T([0.36, 0.32, 0.30]), dark = T([0.12, 0.1, 0.1]);
+    const A = sw, B = -sw;
+    addBox(verts, ox, oy, oz, yaw, -0.36, 0.42, -0.46, 0.36, 1.0, 0.46, wool, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.20, 0.62, -0.82, 0.20, 1.0, -0.42, wool, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.15, 0.58, -0.88, 0.15, 0.88, -0.80, face, 1);
+    addBox(verts, ox, oy, oz, yaw, -0.26, 0, -0.34, -0.16, 0.44, -0.22, legc, 1, A, 0.44, -0.28);
+    addBox(verts, ox, oy, oz, yaw, 0.16, 0, -0.34, 0.26, 0.44, -0.22, legc, 1, B, 0.44, -0.28);
+    addBox(verts, ox, oy, oz, yaw, -0.26, 0, 0.20, -0.16, 0.44, 0.32, legc, 1, B, 0.44, 0.26);
+    addBox(verts, ox, oy, oz, yaw, 0.16, 0, 0.20, 0.26, 0.44, 0.32, legc, 1, A, 0.44, 0.26);
+    if (detail) {
+      addBox(verts, ox, oy, oz, yaw, -0.12, 0.74, -0.89, -0.05, 0.80, -0.875, dark, 1);
+      addBox(verts, ox, oy, oz, yaw, 0.05, 0.74, -0.89, 0.12, 0.80, -0.875, dark, 1);
+    }
+  }
+}
+
+function pushArrows(verts) {
+  for (const a of arrows) {
+    const ay = Math.atan2(a.vx, -a.vz);
+    addBox(verts, a.x, a.y - 0.03, a.z, ay, -0.025, 0, -0.34, 0.025, 0.06, 0.30, [0.72, 0.6, 0.38], 1.15);
+    addBox(verts, a.x, a.y - 0.045, a.z, ay, -0.04, 0, -0.42, 0.04, 0.09, -0.32, [0.78, 0.80, 0.86], 1.15);
+  }
+}
+
+// ============================================================
+//  渲染主流程
+// ============================================================
+const projM = new Float32Array(16), viewM = new Float32Array(16), vpM = new Float32Array(16);
+const highlightLines = [];
+
+function boxLines(x, y, z, g) {
+  const x0 = x - g, y0 = y - g, z0 = z - g, x1 = x + 1 + g, y1 = y + 1 + g, z1 = z + 1 + g;
+  const E = [
+    [x0, y0, z0, x1, y0, z0], [x0, y0, z0, x0, y0, z1], [x0, y0, z0, x0, y1, z0],
+    [x1, y1, z1, x0, y1, z1], [x1, y1, z1, x1, y0, z1], [x1, y1, z1, x1, y1, z0],
+    [x1, y0, z0, x1, y0, z1], [x1, y0, z0, x1, y1, z0],
+    [x0, y1, z0, x1, y1, z0], [x0, y1, z0, x0, y1, z1],
+    [x0, y0, z1, x1, y0, z1], [x0, y0, z1, x0, y1, z1],
+  ];
+  highlightLines.length = 0;
+  for (const e of E) highlightLines.push(e[0], e[1], e[2], e[3], e[4], e[5]);
+}
+let shownHitKey = '';
+
+function renderGame() {
+  resizeCanvas();
+  const aspect = canvas.width / canvas.height;
+  const fov = 75 * Math.PI / 180;
+  const sky = curSky;
+  const p = player;
+  const eyeY = p.y + EYE + (p.bob || 0);
+  mat4Perspective(projM, fov, aspect, 0.08, 520);
+  mat4View(viewM, p.x, eyeY, p.z, p.yaw, p.pitch);
+  mat4Mul(vpM, projM, viewM);
+
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.depthMask(true);
+  gl.clearColor(sky.fog[0] * 0.6, sky.fog[1] * 0.65, sky.fog[2] * 0.72, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  const cp = Math.cos(p.pitch), sp = Math.sin(p.pitch);
+  const cy = Math.cos(p.yaw), sy = Math.sin(p.yaw);
+  const right = [cy, 0, sy], up = [-sy * sp, cp, cy * sp], fwd = [sy * cp, sp, -cy * cp];
+  if (!p.eyeInWater) {
+    drawSky({
+      right, up, fwd, tanHalf: Math.tan(fov / 2), aspect,
+      sunDir: sky.sunDir, zenith: sky.zenith, horizon: sky.horizon, glow: sky.glow,
+      day: sky.daylight, night: sky.night,
+    });
+  }
+
+  let fogColor = sky.fog, fogNear = 86, fogFar = 156, light = sky.light;
+  if (p.eyeInWater) {
+    fogColor = [0.05 + 0.1 * sky.daylight, 0.18 + 0.2 * sky.daylight, 0.36 + 0.24 * sky.daylight];
+    fogNear = 0.5; fogFar = 18;
+    light = [light[0] * 0.7, light[1] * 0.85, light[2] * 0.95];
+  }
+  drawChunks({ vp: vpM, cam: [p.x, eyeY, p.z], fogColor, light, fogNear, fogFar, waterAlpha: 0.7 }, 170);
+
+  entVerts.length = 0;
+  for (const m of mobs) {
+    if (m.dead) continue;
+    const dx = m.x - p.x, dz = m.z - p.z;
+    const d2 = dx * dx + dz * dz;
+    if (d2 > 74 * 74) continue;
+    pushMob(entVerts, m, d2);
+  }
+  pushArrows(entVerts);
+  drawVerts(entVerts);
+
+  if (hit && running && !p.dead) {
+    const hk = hit.x + ',' + hit.y + ',' + hit.z;
+    if (hk !== shownHitKey) { boxLines(hit.x, hit.y, hit.z, 0.004); shownHitKey = hk; }
+    drawLines(highlightLines, [0.04, 0.04, 0.055, 0.9], vpM);
+  }
+}
+
+// ============================================================
+//  主循环
+// ============================================================
+let last = performance.now();
+let fps = 0, frameCount = 0, fpAcc = 0, hudAcc = 0, lastFlash = -1;
+
+function updateGame(dt) {
+  dayTime = (dayTime + dt / DAY_LENGTH) % 1;
+  curSky = computeSky(dayTime);
+  if (!nightWarned && curSky.daylight < 0.32) {
+    nightWarned = true;
+    toast('夜幕降临，僵尸开始出没…', 'bad');
+  }
+  if (curSky.daylight > 0.5) nightWarned = false;
+
+  if (!player.dead) updatePlayer(dt);
+  updateArrows(dt);
+  updateMobs(dt, curSky.daylight);
+  updateZombieSpawn(dt, curSky.daylight);
+  updateHit();
+
+  const p = player;
+  p.attackCd = Math.max(0, p.attackCd - dt);
+  p.breakCd = Math.max(0, p.breakCd - dt);
+  p.useCd = Math.max(0, p.useCd - dt);
+}
+
+function updateHudTick(dt) {
+  frameCount++; fpAcc += dt;
+  if (fpAcc >= 0.5) { fps = Math.round(frameCount / fpAcc); frameCount = 0; fpAcc = 0; }
+
+  // 受伤红屏
+  const flash = running && !player.dead ? clamp(player.hurtT * 1.5, 0, 1) : 0;
+  if (Math.abs(flash - lastFlash) > 0.01) {
+    lastFlash = flash;
+    hurtFlashEl.style.opacity = flash.toFixed(2);
+  }
+
+  hudAcc += dt;
+  if (hudAcc < 0.12) return;
+  hudAcc = 0;
+  const p = player;
+  posEl.textContent = p.x.toFixed(1) + ', ' + p.y.toFixed(1) + ', ' + p.z.toFixed(1);
+  biomeEl.textContent = BIOME_NAMES[biomeAt(p.x, p.z)] || '-';
+  const hour = (dayTime * 24) % 24;
+  const hh = Math.floor(hour), mm = Math.floor((hour - hh) * 60);
+  const period = hour < 5 ? '深夜' : hour < 7 ? '清晨' : hour < 17 ? '白天' : hour < 19.5 ? '黄昏' : '夜晚';
+  clockEl.textContent = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm + ' ' + period;
+  modeTxtEl.textContent = p.dead ? '已倒下' : p.flying ? '飞行' : p.eyeInWater ? '游泳' : p.inWater ? '涉水' : (p.onGround ? '行走' : '腾空');
+  fpsEl.textContent = fps || '-';
+  refreshStats(false);
+  waterTintEl.classList.toggle('show', !!p.eyeInWater && running && !p.dead);
+}
+
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  if (running) updateGame(dt);
+  renderGame();
+  updateHudTick(dt);
+  requestAnimationFrame(frame);
+}
+
+// ============================================================
+//  输入与指针锁定
+// ============================================================
+function setupHelpDefault() {
+  helpEl.innerHTML = '左键 攻击 / 挖掘 · 右键 放置 / 使用 · 中键 拾取方块<br>1-9 / 滚轮 切换栏位 · Q 换物 · E 背包 · F 飞行 · R 回村';
+  helpEl.classList.remove('short');
+}
+
+function showFallback(msg) {
+  if (running) return;
+  tip.textContent = msg + '。可稍等再点一次重试，或';
+  fbBtn.hidden = false;
+}
+
+function lockPointer() {
+  if (!canvas.requestPointerLock) { showFallback('当前环境不支持指针锁定'); return; }
+  try {
+    const r = canvas.requestPointerLock();
+    if (r && typeof r.then === 'function') r.catch(() => showFallback('当前环境无法锁定鼠标'));
+  } catch (e) {
+    showFallback('当前环境无法锁定鼠标');
+  }
+}
+
+function enterFallback() {
+  mode = 'fallback';
+  running = true; paused = false;
+  overlay.classList.add('hidden');
+  fbBtn.hidden = true;
+  for (const k in keys) keys[k] = false;
+  dragging = false;
+  last = performance.now();
+  helpEl.innerHTML = '拖动鼠标 转视角 · 单击 左键动作 · 右键 放置 / 使用<br>1-9 / 滚轮 切换栏位 · Q 换物 · E 背包 · F 飞行 · P 暂停 · R 回村';
+  toast('已进入游戏：按住鼠标拖动来转动视角', 'good');
+}
+
+function togglePauseFallback() {
+  if (mode !== 'fallback') return;
+  paused = !paused;
+  running = !paused;
+  if (paused) {
+    ovTitle.textContent = '已暂停';
+    ovSub.textContent = '点击继续游戏，回到方块世界';
+    startBtn.textContent = '继续游戏';
+    overlay.classList.remove('hidden');
+    for (const k in keys) keys[k] = false;
+  } else {
+    overlay.classList.add('hidden');
+  }
+}
+
+function setupInput() {
+  overlay.addEventListener('click', () => {
+    if (preferFallback || mode === 'fallback') { enterFallback(); return; }
+    lockPointer();
+  });
+  fbBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    preferFallback = true;
+    enterFallback();
+  });
+
+  document.addEventListener('pointerlockchange', () => {
+    if (document.pointerLockElement === canvas) {
+      mode = 'locked';
+      running = true; paused = false;
+      overlay.classList.add('hidden');
+      fbBtn.hidden = true;
+      startBtn.textContent = '继续游戏';
+      setupHelpDefault();
+      last = performance.now();
+    } else if (mode === 'locked') {
+      mode = 'none';
+      if (running) {
+        running = false; paused = true;
+        for (const k in keys) keys[k] = false;
+        ovTitle.textContent = '已暂停';
+        ovSub.textContent = '点击继续游戏，回到方块世界';
+        startBtn.textContent = '继续游戏';
+        tip.textContent = '再次点击即可重新锁定鼠标';
+        fbBtn.hidden = true;
+        overlay.classList.remove('hidden');
+      }
+    }
+  });
+  document.addEventListener('pointerlockerror', () => showFallback('当前环境无法锁定鼠标'));
+
+  document.addEventListener('mousemove', (e) => {
+    if (!running) return;
+    let dx = e.movementX || 0, dy = e.movementY || 0;
+    if (mode === 'fallback') {
+      if (!dragging) return;
+      dx *= 1.7; dy *= 1.7;
+    }
+    player.yaw += dx * 0.0022;
+    player.pitch -= dy * 0.0022;
+    player.pitch = clamp(player.pitch, -1.55, 1.55);
+  });
+
+  document.addEventListener('mousedown', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#bagPanel, #bar, #overlay, #loading')) return;
+    if (!running) return;
+    if (player.dead) { respawnPlayer(); return; }
+    if (mode === 'locked') {
+      if (e.button === 0) primaryAction();
+      else if (e.button === 2) secondaryAction();
+      else if (e.button === 1) { e.preventDefault(); pickBlock(); }
+    } else if (mode === 'fallback') {
+      e.preventDefault();
+      dragging = true; dragBtn = e.button;
+      downX = e.clientX; downY = e.clientY;
+    }
+  });
+
+  document.addEventListener('mouseup', (e) => {
+    if (!running || mode !== 'fallback' || !dragging) return;
+    dragging = false;
+    if (player.dead) { respawnPlayer(); return; }
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+      if (dragBtn === 0) primaryAction();
+      else if (dragBtn === 2) secondaryAction();
+      else if (dragBtn === 1) pickBlock();
+    }
+  });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  window.addEventListener('wheel', (e) => {
+    if (!running || paused || player.dead) return;
+    const d = e.deltaY > 0 ? 1 : -1;
+    selectSlot(selected + d);
+  }, { passive: true });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') return;
+    keys[e.code] = true;
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+    if (!running) return;
+    if (player.dead) {
+      if (e.code === 'KeyR') respawnPlayer();
+      return;
+    }
+    if (e.code.startsWith('Digit')) {
+      const n = +e.code.slice(5);
+      if (n >= 1 && n <= 9) { selectSlot(n - 1); e.preventDefault(); }
+    } else if (e.code === 'KeyF') {
+      player.flying = !player.flying;
+      player.vy = 0;
+      toast(player.flying ? '飞行模式：开（空格上升 / Shift 下降）' : '飞行模式：关');
+    } else if (e.code === 'KeyR') {
+      respawnPlayer();
+    } else if (e.code === 'KeyE' || e.code === 'Tab') {
+      e.preventDefault();
+      toggleBag();
+    } else if (e.code === 'KeyQ') {
+      cycleHotbarItem(e.shiftKey ? -1 : 1);
+    } else if (e.code === 'KeyP' && mode === 'fallback') {
+      togglePauseFallback();
+    }
+  });
+  document.addEventListener('keyup', (e) => { keys[e.code] = false; });
+  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+  bagGrid.addEventListener('mousedown', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const cell = e.target.closest ? e.target.closest('.bagItem') : null;
+    if (!cell) return;
+    const id = cell.getAttribute('data-id');
+    if (!ITEMS[id] || countOf(id) <= 0) return;
+    hotbar[selected] = id;
+    refreshHotbar(); refreshBag(); showItemName(); updateHand(); refreshAmmo();
+    toast('已装备 ' + ITEMS[id].name);
+  });
+  bagPanel.addEventListener('mousedown', (e) => {
+    if (e.target === bagPanel) { e.stopPropagation(); toggleBag(); }
+  });
+}
+
+// ============================================================
+//  出生点
+// ============================================================
+function findSpawn() {
+  // 优先在村庄外的开阔处出生，并且保证视线能越过村口看到水井和房屋
+  const v = GEN.villages[0];
+  if (v) {
+    const okUnder = [B.GRASS, B.DIRT, B.COBBLE, B.SAND, B.STONE];
+    const cell = (x, y, z) => (x < 0 || x >= W || z < 0 || z >= D || y < 0 || y >= H) ? 0 : getB(x, y, z);
+    const free = (x, y, z) => x >= 0 && x < W && z >= 0 && z < D && y >= 0 && y < H && cell(x, y, z) === 0;
+    const targetY = heightMap[v.cx + v.cz * W] + 2.2;
+    const sightClear = (x, z, gy) => {
+      const ex = x + 0.5, ey = gy + 1.6, ez = z + 0.5;
+      const tx = v.cx + 0.5, tz = v.cz + 0.5;
+      const dist = Math.hypot(tx - ex, tz - ez);
+      for (let i = 1; i <= 26; i++) {
+        const t = (i / 26) * 0.74;
+        const px = Math.floor(ex + (tx - ex) * t), py = Math.floor(ey + (targetY - ey) * t), pz = Math.floor(ez + (tz - ez) * t);
+        if (cell(px, py, pz) !== 0 && cell(px, py, pz) !== B.WATER) return false;
+        if (cell(px, py + 1, pz) !== 0 && cell(px, py + 1, pz) !== B.WATER) return false;
+      }
+      // 脚下到村口之间不能有挡路的方块
+      for (let d2 = 2; d2 <= Math.min(9, dist - 4); d2++) {
+        const t = d2 / dist;
+        const px = Math.floor(ex + (tx - ex) * t), pz = Math.floor(ez + (tz - ez) * t);
+        for (let k = 0; k < 3; k++) if (cell(px, gy + 1 + k, pz) !== 0) return false;
+      }
+      return true;
+    };
+    for (let pass = 0; pass < 2; pass++) {
+      for (let r = 18; r >= 12; r--) {
+        for (let a = 0; a < 40; a++) {
+          const ang = (a / 40) * Math.PI * 2;
+          const x = Math.floor(v.cx + Math.sin(ang) * r), z = Math.floor(v.cz + Math.cos(ang) * r);
+          if (x < 3 || x >= W - 3 || z < 3 || z >= D - 3) continue;
+          const gy = heightMap[x + z * W] + 1;
+          if (!okUnder.includes(cell(x, gy - 1, z))) continue;
+          if (!free(x, gy, z) || !free(x, gy + 1, z) || !free(x, gy + 2, z)) continue;
+          if (cell(x, gy - 2, z) === 0 || cell(x, gy - 2, z) === B.WATER) continue;
+          if (pass === 0) {
+            let flat = true;
+            for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const nx = x + dx, nz = z + dz;
+              if (nx < 1 || nx >= W - 1 || nz < 1 || nz >= D - 1) { flat = false; break; }
+              if (heightMap[nx + nz * W] + 1 !== gy || !free(nx, gy, nz) || !free(nx, gy + 1, nz)) { flat = false; break; }
+            }
+            if (!flat) continue;
+          }
+          if (!sightClear(x, z, gy)) continue;
+          const dist = Math.hypot(v.cx + 0.5 - (x + 0.5), v.cz + 0.5 - (z + 0.5));
+          return {
+            x: x + 0.5, y: gy, z: z + 0.5,
+            yaw: Math.atan2(v.cx - x, -(v.cz - z)),
+            pitch: Math.atan2((targetY - 1.1) - (gy + EYE), dist),
+          };
+        }
+      }
+    }
+  }
+  const x = 128, z = 128;
+  return { x: x + 0.5, y: groundHeightAtCell(x, z), z: z + 0.5, yaw: 0.5, pitch: -0.06 };
+}
+
+// ============================================================
+//  启动
+// ============================================================
+function nextFrame() {
+  return new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+}
+
+async function boot() {
+  const setProg = (p, txt) => {
+    loadBarEl.style.width = Math.round(p * 100) + '%';
+    if (txt) loadTxt.textContent = txt;
+  };
+  await nextFrame();
+  setProg(0.06, '塑造地形、群系与矿脉…');
+  await nextFrame();
+  try {
+    generateWorld(20261219);
+  } catch (err) {
+    console.error(err);
+    loadTxt.textContent = '世界生成失败：' + err.message;
+    return;
+  }
+  setProg(0.2, '绘制像素贴图…');
+  await nextFrame();
+  try {
+    initGL();
+  } catch (err) {
+    console.error(err);
+    loadTxt.textContent = '渲染初始化失败：' + err.message;
+    return;
+  }
+  await buildAllChunksAsync((p) => setProg(0.24 + p * 0.68, '构建方块世界… ' + Math.round(p * 100) + '%'));
+  setProg(0.95, '召唤村民与动物…');
+  await nextFrame();
+
+  buildHeartIcons();
+  spawnInitialEntities();
+
+  spawnPos = findSpawn();
+  player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z;
+  player.yaw = spawnPos.yaw; player.pitch = spawnPos.pitch;
+
+  buildHotbarDOM();
+  refreshHotbar();
+  refreshStats(true);
+  refreshAmmo();
+  updateHand();
+  showItemName();
+  curSky = computeSky(dayTime);
+  updateHit();
+
+  window.__game = {
+    player, mobs, arrows, bag, hotbar, GEN, ITEMS,
+    teleport(x, z, y) {
+      player.x = x + 0.5; player.z = z + 0.5;
+      player.y = y === undefined ? groundHeightAtCell(Math.floor(x), Math.floor(z)) : y;
+      player.vy = 0; player.kvx = 0; player.kvz = 0;
+      updateHit();
+    },
+    setTime(t) { dayTime = t; },
+    getTime() { return dayTime; },
+    give(id, n) { addItem(id, n); },
+    spawn(kind, x, y, z) { const m = makeMob(kind, x, y === undefined ? groundHeightAtCell(Math.floor(x), Math.floor(z)) : y, z); mobs.push(m); return m; },
+    get hit() { return hit; },
+    get selected() { return selected; },
+    get running() { return running; },
+    get mode() { return mode; },
+    respawnPlayer,
+    key(code, down) { keys[code] = down; },
+  };
+
+  setProg(1, '准备就绪');
+  await new Promise((r) => setTimeout(r, 180));
+  loadingEl.classList.add('hidden');
+
+  if (location.hash === '#demo' || location.hash === '#fallback') {
+    preferFallback = true;
+    enterFallback();
+  }
+  last = performance.now();
+  requestAnimationFrame(frame);
+}
+
+setupInput();
+boot().catch((err) => {
+  console.error(err);
+  const t = document.getElementById('loadTxt');
+  if (t) t.textContent = '启动失败：' + (err && err.message ? err.message : err);
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html data-page-node-id="mdQIlHfqeDHaM8VbOjJgV7" lang="zh-CN">
+<head data-page-node-id="qnlfYCqg1Whlvx5TeanNij">
+<meta data-page-node-id="RVqAAMg9bCPiU69EmZ8agM" charset="UTF-8">
+<meta data-page-node-id="JDJZjCShu8kKIH1DmJmmHx" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="7dSeCOcYVlI3Of9JS8wrjC" data-pnid-children="cnXxZgRFvT094HK8naLz5y">方块世界 · 简易版我的世界</title>
+<style data-page-node-id="H4CqGWMCQFJVVdVoqVKENC" data-pnid-children="TuD7NvL7RJi3yFUXnjwt49">
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #87ceeb; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+  canvas { display: block; }
+  #ui { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+
+  /* 准星 */
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); }
+  #crosshair::before, #crosshair::after { content: ""; position: absolute; background: #fff; box-shadow: 0 0 2px #000, 1px 1px 0 #000; }
+  #crosshair::before { left: 10px; top: 2px; width: 2px; height: 18px; }
+  #crosshair::after { left: 2px; top: 10px; width: 18px; height: 2px; }
+
+  /* 顶部状态 */
+  #status { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); text-align: center; }
+  #hearts { font-size: 26px; line-height: 1; letter-spacing: 2px; filter: drop-shadow(1px 1px 0 #000); }
+  #hearts span { color: #ff2b2b; }
+  #hearts span.empty { color: #555; }
+  #bar-name { margin-top: 6px; color: #fff; font-size: 12px; text-shadow: 1px 1px 0 #000; }
+
+  /* 热键栏 */
+  #hotbar { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; }
+  .slot { width: 52px; height: 52px; border: 3px solid #8a8a8a; background: rgba(20,20,20,.45); position: relative; image-rendering: pixelated; }
+  .slot canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .slot .num { position: absolute; right: 3px; bottom: 1px; font-size: 11px; color: #fff; text-shadow: 1px 1px 0 #000; }
+  .slot.active { border-color: #fff; box-shadow: 0 0 0 2px #000; }
+
+  /* 左下信息 */
+  #info { position: absolute; left: 12px; bottom: 12px; color: #fff; font-size: 12px; line-height: 1.6; text-shadow: 1px 1px 0 #000; }
+  #fps { position: absolute; right: 12px; top: 12px; color: #fff; font-size: 12px; text-shadow: 1px 1px 0 #000; }
+
+  /* 菜单遮罩 */
+  #overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); pointer-events: auto; }
+  #overlay.hidden { display: none; }
+  .panel { background: #2b2b2b; color: #eee; border: 4px solid #555; padding: 30px 38px; text-align: center; min-width: 420px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+  .panel h1 { font-size: 30px; letter-spacing: 2px; margin-bottom: 4px; color: #fff; text-shadow: 3px 3px 0 #111; }
+  .panel h2 { font-size: 18px; margin-bottom: 18px; color: #9fd356; font-weight: 500; }
+  .keys { text-align: left; display: inline-block; font-size: 13px; line-height: 1.9; color: #ccc; margin-bottom: 20px; }
+  .keys b { display: inline-block; min-width: 92px; color: #fff; }
+  button { pointer-events: auto; background: #5d9c3f; color: #fff; border: 2px solid #2f5a1e; padding: 10px 24px; font-size: 15px; cursor: pointer; margin: 4px; }
+  button:hover { background: #6fb14c; }
+  button.sec { background: #555; border-color: #333; }
+  button.sec:hover { background: #666; }
+  #tip { margin-top: 12px; font-size: 11px; color: #999; }
+</style>
+</head>
+<body data-page-node-id="7JNv6TxXlQszuEJcaKlsCF">
+<div data-page-node-id="YrHEGBAsOKq13KyISj2HvD" id="ui">
+  <div data-page-node-id="VP4Sd1tEJ2qv6gvzMdde7X" id="crosshair"></div>
+  <div data-page-node-id="SFw74A83VTrBW562PlZwwC" id="status">
+    <div data-page-node-id="jzSUjX7WsxZlBCSKSwkHCn" id="hearts"></div>
+    <div data-page-node-id="7UK6xDiTnuQhgiP0aFp4Oz" id="bar-name"><!--pnid:XUpqMOEAw0eZrgr7RA020d-->草方块</div>
+  </div>
+  <div data-page-node-id="RrSZ3KYj6nyP3jfyJ5LHSt" id="hotbar"></div>
+  <div data-page-node-id="Kk2fIe5Gj4DosC9aemLjdV" id="info"></div>
+  <div data-page-node-id="0WRwqag1cAwVP9f1sA0vz3" id="fps"></div>
+  <div data-page-node-id="4zAbtVaIFimVWz4KFxznAi" id="overlay">
+    <div data-page-node-id="Huo0gbyHqPe3vVlwUcMUpi" class="panel">
+      <h1 data-page-node-id="vYTnKjKypf6Qms4b5ITLWc"><!--pnid:Ctvs5iM8d6sPEBVARLss0K-->方块世界</h1>
+      <h2 data-page-node-id="BJDSluhhcRiyNvGK1GI8vy"><!--pnid:hbvj1JfjWwnOVWC5OCk7Qj-->简易版我的世界 · 创造模式</h2>
+      <div data-page-node-id="Nmisob2I18rYJvWjN4w5If" class="keys">
+        <div data-page-node-id="ipnRAU6X6RVvqSLJIvO2hV"><b data-page-node-id="9co3gHjNltIuES9cZpDbgG"><!--pnid:YImnlvU64XdI2xuwpIqR7H-->W A S D</b><!--pnid:wXe1ZG0GXl3yxD0iHkT3lK--> 移动</div>
+        <div data-page-node-id="dpZXgzpCxfJFsGCXdOGrkc"><b data-page-node-id="WIM4Vw11gRlIz9FbeAJCyL"><!--pnid:Bb6pcIWqYOmNaCsFtGi7Vo-->鼠标</b><!--pnid:wo5lQq4iNKOstjFC6TcBS6--> 转动视角</div>
+        <div data-page-node-id="vGRTv7bA0g9uVbMdWX0k6F"><b data-page-node-id="ckcGvLNC2NTrmEaZRgr70n"><!--pnid:WdprPKJcHwspjaZ9XDZmoU-->空格</b><!--pnid:sfMrgl6Qoy8mofadtA5u34--> 跳跃</div>
+        <div data-page-node-id="mvzhISu5Z4ChnReba1zkcH"><b data-page-node-id="GUNx8NNyLKhFOngX6GoLp1"><!--pnid:Wqbz6AVReAGc9jMPYyLAvc-->Shift</b><!--pnid:Z5w6PByCQZgDH8Wnq3Y2HP--> 疾跑</div>
+        <div data-page-node-id="ExasmfNepPn3zGvZaJJp2J"><b data-page-node-id="ZNbkK3NX2Fvfzxz404xUP9"><!--pnid:Xq9B8C9u5dp19S9qWEf5o9-->左键</b><!--pnid:dlcoMePLp4iAfCC24QJqMg--> 破坏方块</div>
+        <div data-page-node-id="Vt7aeDAtZV5Hgfnaoo6VmT"><b data-page-node-id="MIA3E0W2iDFDekSzhgZWEw"><!--pnid:sYeJUTE5NWnEc6bc3A98x1-->右键</b><!--pnid:CXAwJzJS1CczaMYVSVuabj--> 放置方块</div>
+        <div data-page-node-id="IyxVNgE3miCfo5z4fC5Sml"><b data-page-node-id="i32UNNnBh9vS9usvLgmV1Z"><!--pnid:U5zDNc4Z5ZBYP60mG80eIh-->1-9 / 滚轮</b><!--pnid:crjLrXiZJhpbO1g2uScDSM--> 选择方块</div>
+        <div data-page-node-id="lvDAORaaT6SlyImYdIbBhj"><b data-page-node-id="O3z39J4pQMualIIm9O04qc"><!--pnid:H5Gq526ZCWl5td7FkuZs4E-->ESC</b><!--pnid:MJx3anFxd5Dmq9hPqK0g9d--> 暂停</div>
+      </div>
+      <div data-page-node-id="ABD4OwLiHIjiBQ0B2vFwop"><button data-page-node-id="Mcx3B4tgQ0uuOmQfHYJOPM" id="startBtn"><!--pnid:q6aD4Rng9682hGF3cEFkdi-->进入世界</button><button data-page-node-id="neoQSkCmTK1reScqHYBlJH" class="sec" id="resetBtn"><!--pnid:zMiRkLwaVi40WK6PxHlKcK-->重置世界</button></div>
+      <div data-page-node-id="Qgmp6VE1aYE8IQia3168tg" id="tip"><!--pnid:XTRkPw2RXjXUJ8uPaXjoxm-->修改会自动保存在本机，下次打开继续</div>
+    </div>
+  </div>
+</div>
+
+<script data-page-node-id="8TF8wQg4uPwsSa45Tm35vK" src="./three.min.js"></script>
+<script data-page-node-id="CsMGNMosKQmtu0uoZLx4zt" data-pnid-children="RfpTrJzXx7XWvLW9Z2mYZg">
+"use strict";
+
+/* ========================= 常量与数据 ========================= */
+const W = 48, D = 48, H = 26, SEA = 7;      // 世界尺寸
+const EYE = 1.62, PW = 0.3, PH = 1.8;       // 玩家视高、半宽、身高
+const REACH = 6;                             // 交互距离
+const GRAVITY = 22, JUMP = 8.4, SPEED = 5.2, RUN = 8.4;
+
+const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, SAND = 4,
+      WOOD = 5, LEAVES = 6, WATER = 7, PLANK = 8, GLASS = 9, BEDROCK = 10;
+
+// 每种方块: 名称, 是否固体, 顶面/侧面/底面 纹理索引
+const DEF = {
+  [AIR]:     { name: "空气",   solid: false, tex: [0,0,0] },
+  [GRASS]:   { name: "草方块", solid: true,  tex: [0,1,2] },
+  [DIRT]:    { name: "泥土",   solid: true,  tex: [2,2,2] },
+  [STONE]:   { name: "石头",   solid: true,  tex: [3,3,3] },
+  [SAND]:    { name: "沙子",   solid: true,  tex: [4,4,4] },
+  [WOOD]:    { name: "原木",   solid: true,  tex: [6,5,6] },
+  [LEAVES]:  { name: "树叶",   solid: true,  tex: [7,7,7] },
+  [WATER]:   { name: "水",     solid: false, tex: [8,8,8] },
+  [PLANK]:   { name: "木板",   solid: true,  tex: [9,9,9] },
+  [GLASS]:   { name: "玻璃",   solid: true,  tex: [10,10,10] },
+  [BEDROCK]: { name: "基岩",   solid: true,  tex: [11,11,11] }
+};
+const HOTBAR_ITEMS = [GRASS, DIRT, STONE, SAND, WOOD, LEAVES, PLANK, GLASS, WATER];
+
+const world = new Uint8Array(W * H * D);
+const SAVE_KEY = "blockworld_save_v1";
+let selected = 0;
+let running = false;
+
+const idx = (x, y, z) => (y * D + z) * W + x;
+const inBounds = (x, y, z) => x >= 0 && x < W && y >= 0 && y < H && z >= 0 && z < D;
+function getBlock(x, y, z) { return inBounds(x,y,z) ? world[idx(x,y,z)] : AIR; }
+function setBlock(x, y, z, b) { if (inBounds(x,y,z)) world[idx(x,y,z)] = b; }
+function isSolid(x, y, z) { return DEF[getBlock(x,y,z)].solid; }
+
+/* ========================= 地形生成 ========================= */
+function hash2(x, z) {
+  let n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+function noise2(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z);
+  const xf = x - xi, zf = z - zi;
+  const u = xf*xf*(3-2*xf), v = zf*zf*(3-2*zf);
+  const a = hash2(xi, zi), b = hash2(xi+1, zi), c = hash2(xi, zi+1), d = hash2(xi+1, zi+1);
+  return (a*(1-u)+b*u)*(1-v) + (c*(1-u)+d*u)*v;
+}
+function fbm(x, z) {
+  let sum = 0, amp = 1, freq = 1, norm = 0;
+  for (let i = 0; i < 4; i++) {
+    sum += noise2(x*freq, z*freq) * amp;
+    norm += amp; amp *= 0.5; freq *= 2;
+  }
+  return sum / norm;
+}
+function terrainHeight(x, z) {
+  return Math.floor(SEA + 5 + (fbm(x*0.055, z*0.055) - 0.5) * 34 + (fbm(x*0.017, z*0.017) - 0.5) * 14);
+}
+
+function generateTerrain() {
+  world.fill(AIR);
+  const heights = new Int16Array(W * D);
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
+    const h = Math.max(2, Math.min(H - 8, terrainHeight(x, z)));
+    heights[z*W+x] = h;
+    for (let y = 0; y <= h; y++) {
+      let b;
+      if (y === 0) b = BEDROCK;
+      else if (y === h) b = (h <= SEA + 1 ? SAND : GRASS);
+      else if (y > h - 4) b = (h <= SEA + 1 ? SAND : DIRT);
+      else b = STONE;
+      setBlock(x, y, z, b);
+    }
+    // 海水
+    for (let y = h + 1; y <= SEA; y++) setBlock(x, y, z, WATER);
+  }
+  // 树木
+  for (let z = 2; z < D - 2; z++) for (let x = 2; x < W - 2; x++) {
+    const h = heights[z*W+x];
+    if (h <= SEA + 1 || getBlock(x, h, z) !== GRASS) continue;
+    if (hash2(x*3.7, z*8.3) > 0.026) continue;
+    const trunk = 3 + Math.floor(hash2(x*1.3, z*2.1) * 3);
+    for (let y = h + 1; y <= h + trunk; y++) setBlock(x, y, z, WOOD);
+    const cy = h + trunk;
+    for (let dy = -2; dy <= 2; dy++) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+      if (dx*dx + dy*dy + dz*dz > 5) continue;
+      if (dx === 0 && dz === 0 && dy <= 0) continue;
+      const bx = x+dx, by = cy+dy, bz = z+dz;
+      if (inBounds(bx,by,bz) && getBlock(bx,by,bz) === AIR) setBlock(bx,by,bz,LEAVES);
+    }
+  }
+  return heights;
+}
+
+/* ========================= 像素纹理图集 ========================= */
+const TEX_N = 4; // 4x4 格
+const atlasCanvas = document.createElement("canvas");
+atlasCanvas.width = atlasCanvas.height = 128;
+const actx = atlasCanvas.getContext("2d");
+actx.imageSmoothingEnabled = false;
+
+function cellOrigin(i) { return [(i % TEX_N) * 32, Math.floor(i / TEX_N) * 32]; }
+function pixel(ox, oy, px, py, w, color) {
+  actx.fillStyle = color;
+  actx.fillRect(ox + px*4, oy + py*4, w*4, w*4);
+}
+function randTex(a, b, seed) {
+  const n = Math.sin(a * 12.9898 + b * 78.233 + seed * 43.1) * 43758.5453;
+  return n - Math.floor(n);
+}
+function buildAtlas() {
+  // 0 草顶
+  let [ox, oy] = cellOrigin(0);
+  pixel(ox,oy,0,0,8,"#5d9c3f");
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const r = randTex(x,y,1);
+    pixel(ox,oy,x,y,1, r>0.86?"#82c65a":r<0.16?"#437a2b":"#5d9c3f");
+  }
+  // 1 草侧
+  [ox,oy]=cellOrigin(1);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    let c;
+    if (y<2) { const r=randTex(x,y,2); c = r>0.8?"#82c65a":r<0.2?"#437a2b":"#5d9c3f"; }
+    else { const r=randTex(x,y,3); c = r>0.82?"#a06f3c":r<0.18?"#6d4523":"#8b5a2b"; }
+    pixel(ox,oy,x,y,1,c);
+  }
+  // 2 泥土
+  [ox,oy]=cellOrigin(2);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const r=randTex(x,y,4);
+    pixel(ox,oy,x,y,1, r>0.86?"#a06f3c":r<0.16?"#6d4523":"#8b5a2b");
+  }
+  // 3 石头
+  [ox,oy]=cellOrigin(3);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const r=randTex(x,y,5);
+    pixel(ox,oy,x,y,1, r>0.88?"#a0a0a0":r<0.14?"#626262":"#7d7d7d");
+  }
+  // 4 沙子
+  [ox,oy]=cellOrigin(4);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const r=randTex(x,y,6);
+    pixel(ox,oy,x,y,1, r>0.88?"#f0e6bb":r<0.14?"#c2b482":"#dcd0a0");
+  }
+  // 5 原木侧
+  [ox,oy]=cellOrigin(5);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const r=randTex(x,y,7);
+    pixel(ox,oy,x,y,1, x===0||x===7?"#4d331c":r>0.85?"#8a6138":r<0.15?"#52351d":"#6b4a2b");
+  }
+  // 6 原木顶（年轮）
+  [ox,oy]=cellOrigin(6);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const d = Math.max(Math.abs(x-3.5), Math.abs(y-3.5));
+    const r = randTex(x,y,8);
+    let c = "#a9793f";
+    if (d>3.2) c="#4d331c"; else if (d>2.2) c="#6b4a2b"; else if (d>1.2) c="#8a6138";
+    if (r>0.9) c="#c09356";
+    pixel(ox,oy,x,y,1,c);
+  }
+  // 7 树叶
+  [ox,oy]=cellOrigin(7);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const r=randTex(x,y,9);
+    pixel(ox,oy,x,y,1, r>0.82?"#69a844":r<0.18?"#2f5f22":"#3f7a2e");
+  }
+  // 8 水
+  [ox,oy]=cellOrigin(8);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const r=randTex(x,y,10);
+    pixel(ox,oy,x,y,1, r>0.85?"#5b93e0":r<0.15?"#2c60b8":"#3a6ed0");
+  }
+  // 9 木板
+  [ox,oy]=cellOrigin(9);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const r=randTex(x,y,11);
+    let c = r>0.88?"#c09356":r<0.14?"#8a6138":"#a9793f";
+    if (y===0||y===4) c="#6b4a2b";
+    pixel(ox,oy,x,y,1,c);
+  }
+  // 10 玻璃
+  [ox,oy]=cellOrigin(10);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const edge = x===0||x===7||y===0||y===7;
+    pixel(ox,oy,x,y,1, edge?"#c8d8dd":"#bfe6ef");
+  }
+  // 11 基岩
+  [ox,oy]=cellOrigin(11);
+  for (let y=0;y<8;y++) for (let x=0;x<8;x++) {
+    const r=randTex(x,y,12);
+    pixel(ox,oy,x,y,1, r>0.78?"#8c8c8c":r<0.25?"#2f2f2f":"#4d4d4d");
+  }
+}
+buildAtlas();
+
+const atlasTex = new THREE.CanvasTexture(atlasCanvas);
+atlasTex.magFilter = THREE.NearestFilter;
+atlasTex.minFilter = THREE.NearestFilter;
+atlasTex.generateMipmaps = false;
+
+/* ========================= 场景与网格 ========================= */
+const scene = new THREE.Scene();
+const SKY = new THREE.Color(0x87ceeb);
+scene.background = SKY;
+scene.fog = new THREE.Fog(SKY, 26, 72);
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.05, 400);
+camera.rotation.order = "YXZ";
+
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(1);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+const sun = new THREE.DirectionalLight(0xffffff, 0.78);
+sun.position.set(40, 70, 20);
+scene.add(sun);
+
+// 面定义: 方向偏移, 顶点(单位立方体), 顶点法线, 明暗
+const FACES = [
+  { d:[ 1,0,0], v:[[1,0,1],[1,0,0],[1,1,0],[1,1,1]], shade:0.86 },
+  { d:[-1,0,0], v:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]], shade:0.86 },
+  { d:[0, 1,0], v:[[0,1,1],[1,1,1],[1,1,0],[0,1,0]], shade:1.0 },
+  { d:[0,-1,0], v:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]], shade:0.58 },
+  { d:[0,0, 1], v:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]], shade:0.75 },
+  { d:[0,0,-1], v:[[1,0,0],[0,0,0],[0,1,0],[1,1,0]], shade:0.75 }
+];
+const CORNER = [[0,0],[1,0],[1,1],[0,1]];
+
+function faceUV(texIndex, c) {
+  const col = texIndex % TEX_N, row = Math.floor(texIndex / TEX_N);
+  const e = 0.0015; // 防止采样到相邻格
+  const u0 = col/TEX_N + e, u1 = (col+1)/TEX_N - e;
+  const v0 = 1 - (row+1)/TEX_N + e, v1 = 1 - row/TEX_N - e;
+  return [ u0 + (u1-u0)*CORNER[c][0], v0 + (v1-v0)*CORNER[c][1] ];
+}
+
+const blockMaterial = new THREE.MeshLambertMaterial({ map: atlasTex, vertexColors: true });
+let worldMesh = null;
+
+function rebuildMesh() {
+  const pos = [], nor = [], uv = [], col = [];
+  for (let y = 0; y < H; y++) for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
+    const b = world[idx(x,y,z)];
+    if (b === AIR) continue;
+    for (const f of FACES) {
+      const nb = getBlock(x+f.d[0], y+f.d[1], z+f.d[2]);
+      if (nb === b && b !== WATER) continue;          // 同类方块之间不可见
+      if (b === WATER && nb !== AIR) continue;         // 水只显示露向空气的面
+      if (nb === WATER && b !== WATER) continue;       // 水中的方块不显示被水覆盖的面
+      const tex = DEF[b].tex[f.d[1] === 1 ? 0 : f.d[1] === -1 ? 2 : 1];
+      // 两个三角形，共 6 个顶点（无索引 BufferGeometry）
+      for (const k of [0,1,2,0,2,3]) {
+        const v = f.v[k];
+        pos.push(x+v[0], y+v[1], z+v[2]);
+        nor.push(f.d[0], f.d[1], f.d[2]);
+        const t = faceUV(tex, k);
+        uv.push(t[0], t[1]);
+        col.push(f.shade, f.shade, f.shade);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  if (worldMesh) { scene.remove(worldMesh); worldMesh.geometry.dispose(); }
+  worldMesh = new THREE.Mesh(geo, blockMaterial);
+  scene.add(worldMesh);
+}
+
+// 选中方块线框
+const highlight = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004, 1.004, 1.004)),
+  new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.75 })
+);
+highlight.visible = false;
+scene.add(highlight);
+
+/* ========================= 存档 ========================= */
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    for (const k in data) {
+      const [x,y,z] = k.split(",").map(Number);
+      setBlock(x,y,z,data[k]);
+    }
+    return true;
+  } catch (e) { return false; }
+}
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const data = {};
+    // 仅记录与初始地形预期不同的方块：简单做法是全量记录非空气非原生方块成本高，
+    // 这里直接存整张地图的稀疏差异（相对生成后的快照）
+    for (let i = 0; i < world.length; i++) {
+      if (world[i] !== baseWorld[i]) {
+        const y = Math.floor(i / (W*D)), rem = i - y*W*D;
+        const z = Math.floor(rem / W), x = rem - z*W;
+        data[x+","+y+","+z] = world[i];
+      }
+    }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) {}
+  }, 300);
+}
+
+/* ========================= 玩家控制 ========================= */
+const player = { x: W/2, y: 12, z: D/2, vx: 0, vy: 0, vz: 0, onGround: false, yaw: 0, pitch: 0 };
+const keys = {};
+
+function spawnPlayer() {
+  const cx = Math.floor(W/2), cz = Math.floor(D/2);
+  let best = null, bestScore = -Infinity;
+  // 从中心向外找一块有空气空间的陆地作为出生点
+  for (let r = 0; r < 22 && !best; r++) {
+    for (let dz = -r; dz <= r && !best; dz++) for (let dx = -r; dx <= r; dx++) {
+      const x = cx+dx, z = cz+dz;
+      if (!inBounds(x,0,z)) continue;
+      let top = -1;
+      for (let y = H-2; y >= 1; y--) {
+        const b = getBlock(x,y,z);
+        if (b !== AIR && b !== WATER) { top = y; break; }
+      }
+      if (top <= SEA || top >= H-3) continue;             // 不要出生在水里或贴顶
+      if (getBlock(x,top+1,z) !== AIR || getBlock(x,top+2,z) !== AIR) continue;
+      const score = -(Math.abs(dx)+Math.abs(dz)) + (getBlock(x,top,z) === GRASS ? 2 : 0) + top*0.1;
+      if (score > bestScore) { bestScore = score; best = { x, y: top+1, z }; }
+    }
+  }
+  if (!best) best = { x: cx, y: SEA+4, z: cz };
+  player.x = best.x + 0.5; player.y = best.y; player.z = best.z + 0.5;
+  player.vx = player.vy = player.vz = 0;
+}
+
+function collides(x, y, z) {
+  const x0 = Math.floor(x-PW), x1 = Math.floor(x+PW);
+  const y0 = Math.floor(y), y1 = Math.floor(y+PH-0.001);
+  const z0 = Math.floor(z-PW), z1 = Math.floor(z+PW);
+  for (let by = y0; by <= y1; by++) for (let bz = z0; bz <= z1; bz++) for (let bx = x0; bx <= x1; bx++) {
+    if (isSolid(bx,by,bz)) return true;
+  }
+  return false;
+}
+
+function updatePlayer(dt) {
+  let fx = 0, fz = 0;
+  const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
+  if (keys["KeyW"]) { fx -= sinY; fz -= cosY; }
+  if (keys["KeyS"]) { fx += sinY; fz += cosY; }
+  if (keys["KeyA"]) { fx -= cosY; fz += sinY; }
+  if (keys["KeyD"]) { fx += cosY; fz -= sinY; }
+  const len = Math.hypot(fx, fz);
+  const speed = (keys["ShiftLeft"] || keys["ShiftRight"]) ? RUN : SPEED;
+  const tx = len ? fx/len * speed : 0, tz = len ? fz/len * speed : 0;
+  const accel = player.onGround ? 14 : 5;
+  player.vx += (tx - player.vx) * Math.min(1, accel*dt);
+  player.vz += (tz - player.vz) * Math.min(1, accel*dt);
+
+  if (keys["Space"] && player.onGround) { player.vy = JUMP; player.onGround = false; }
+  const inWater = getBlock(Math.floor(player.x), Math.floor(player.y+0.9), Math.floor(player.z)) === WATER;
+  player.vy -= (inWater ? GRAVITY*0.28 : GRAVITY) * dt;
+  player.vy = Math.max(player.vy, inWater ? -3 : -40);
+
+  const step = 1/90;
+  let remain = dt;
+  while (remain > 0) {
+    const s = Math.min(step, remain);
+    remain -= s;
+    const nx = player.x + player.vx*s;
+    if (!collides(nx, player.y, player.z)) player.x = nx; else player.vx = 0;
+    const ny = player.y + player.vy*s;
+    if (!collides(player.x, ny, player.z)) player.y = ny;
+    else {
+      if (player.vy < 0) player.onGround = true;
+      else if (player.vy > 0) player.vy = 0; // 撞头
+      player.vy = 0;
+    }
+    const nz = player.z + player.vz*s;
+    if (!collides(player.x, player.y, nz)) player.z = nz; else player.vz = 0;
+  }
+  if (player.y < -4) spawnPlayer();
+}
+
+/* ========================= 射线拾取 ========================= */
+function raycast(maxDist) {
+  const o = camera.position;
+  const d = new THREE.Vector3();
+  camera.getWorldDirection(d);
+  let ix = Math.floor(o.x), iy = Math.floor(o.y), iz = Math.floor(o.z);
+  const sx = d.x > 0 ? 1 : d.x < 0 ? -1 : 0;
+  const sy = d.y > 0 ? 1 : d.y < 0 ? -1 : 0;
+  const sz = d.z > 0 ? 1 : d.z < 0 ? -1 : 0;
+  const dx = sx ? Math.abs(1/d.x) : Infinity;
+  const dy = sy ? Math.abs(1/d.y) : Infinity;
+  const dz = sz ? Math.abs(1/d.z) : Infinity;
+  let tx = sx ? (sx>0 ? ix+1-o.x : o.x-ix) * dx : Infinity;
+  let ty = sy ? (sy>0 ? iy+1-o.y : o.y-iy) * dy : Infinity;
+  let tz = sz ? (sz>0 ? iz+1-o.z : o.z-iz) * dz : Infinity;
+  let t = 0, px = ix, py = iy, pz = iz, nx = 0, ny = 0, nz = 0;
+
+  for (let i = 0; i < 160 && t <= maxDist; i++) {
+    if (inBounds(ix,iy,iz)) {
+      const b = getBlock(ix,iy,iz);
+      if (b !== AIR && b !== WATER) return { x:ix, y:iy, z:iz, px, py, pz, nx, ny, nz };
+    }
+    if (tx < ty && tx < tz) { px=ix;py=iy;pz=iz; ix+=sx; t=tx; tx+=dx; nx=-sx;ny=0;nz=0; }
+    else if (ty < tz)        { px=ix;py=iy;pz=iz; iy+=sy; t=ty; ty+=dy; nx=0;ny=-sy;nz=0; }
+    else                     { px=ix;py=iy;pz=iz; iz+=sz; t=tz; tz+=dz; nx=0;ny=0;nz=-sz; }
+  }
+  return null;
+}
+
+/* ========================= 交互 ========================= */
+function breakBlock() {
+  const hit = raycast(REACH);
+  if (!hit || hit.y === 0) return;
+  setBlock(hit.x, hit.y, hit.z, AIR);
+  rebuildMesh(); scheduleSave();
+}
+function placeBlock() {
+  const hit = raycast(REACH);
+  if (!hit) return;
+  const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
+  const existing = getBlock(x,y,z);
+  if (!inBounds(x,y,z) || (existing !== AIR && existing !== WATER)) return;
+  // 不能放进玩家身体
+  const px0 = Math.floor(player.x-PW), px1 = Math.floor(player.x+PW);
+  const py0 = Math.floor(player.y), py1 = Math.floor(player.y+PH-0.001);
+  const pz0 = Math.floor(player.z-PW), pz1 = Math.floor(player.z+PW);
+  if (x>=px0 && x<=px1 && y>=py0 && y<=py1 && z>=pz0 && z<=pz1) return;
+  setBlock(x,y,z, HOTBAR_ITEMS[selected]);
+  rebuildMesh(); scheduleSave();
+}
+
+/* ========================= UI ========================= */
+const hotbarEl = document.getElementById("hotbar");
+const slotEls = [];
+HOTBAR_ITEMS.forEach((b, i) => {
+  const el = document.createElement("div");
+  el.className = "slot" + (i === 0 ? " active" : "");
+  const c = document.createElement("canvas");
+  c.width = c.height = 32;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const [sx, sy] = cellOrigin(DEF[b].tex[1]);
+  ctx.drawImage(atlasCanvas, sx, sy, 32, 32, 0, 0, 32, 32);
+  el.appendChild(c);
+  const n = document.createElement("span");
+  n.className = "num"; n.textContent = i+1;
+  el.appendChild(n);
+  hotbarEl.appendChild(el);
+  slotEls.push(el);
+});
+const heartsEl = document.getElementById("hearts");
+function renderHearts() {
+  let s = "";
+  for (let i = 0; i < 10; i++) s += i < 10 ? "<span>❤</span>" : "<span class='empty'>♡</span>";
+  heartsEl.innerHTML = s;
+}
+renderHearts();
+
+function selectSlot(i) {
+  selected = (i + 9) % 9;
+  slotEls.forEach((el, k) => el.classList.toggle("active", k === selected));
+  document.getElementById("bar-name").textContent = DEF[HOTBAR_ITEMS[selected]].name;
+}
+selectSlot(0);
+
+const overlay = document.getElementById("overlay");
+const infoEl = document.getElementById("info");
+const fpsEl = document.getElementById("fps");
+
+function enterGame() {
+  overlay.classList.add("hidden");
+  running = true;
+  const lock = renderer.domElement.requestPointerLock();
+  if (lock && lock.catch) lock.catch(() => {}); // 自动进入时可能无用户手势
+}
+document.getElementById("startBtn").addEventListener("click", enterGame);
+document.getElementById("resetBtn").addEventListener("click", () => {
+  localStorage.removeItem(SAVE_KEY);
+  location.reload();
+});
+
+document.addEventListener("pointerlockchange", () => {
+  if (document.pointerLockElement !== renderer.domElement) {
+    running = false;
+    keys.clear?.();
+    for (const k in keys) delete keys[k];
+    overlay.classList.remove("hidden");
+    document.getElementById("startBtn").textContent = "继续游戏";
+  } else {
+    running = true;
+    overlay.classList.add("hidden");
+  }
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (!running || document.pointerLockElement !== renderer.domElement) return;
+  player.yaw -= e.movementX * 0.0022;
+  player.pitch -= e.movementY * 0.0022;
+  player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch));
+});
+renderer.domElement.addEventListener("mousedown", (e) => {
+  if (!running) return;
+  if (e.button === 0) breakBlock();
+  else if (e.button === 2) placeBlock();
+});
+document.addEventListener("contextmenu", (e) => e.preventDefault());
+window.addEventListener("wheel", (e) => {
+  if (!running) return;
+  selectSlot(selected + (e.deltaY > 0 ? 1 : -1));
+}, { passive: true });
+window.addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (!running) return;
+  if (e.code.startsWith("Digit")) {
+    const n = parseInt(e.code.slice(5), 10);
+    if (n >= 1 && n <= 9) selectSlot(n-1);
+  }
+  if (["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)) e.preventDefault();
+});
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+window.addEventListener("blur", () => { for (const k in keys) delete keys[k]; });
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* ========================= 主循环 ========================= */
+const clock = new THREE.Clock();
+let fpsAcc = 0, fpsFrames = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  if (running) {
+    updatePlayer(dt);
+    camera.position.set(player.x, player.y + EYE, player.z);
+    camera.rotation.set(player.pitch, player.yaw, 0);
+    const hit = raycast(REACH);
+    if (hit) {
+      highlight.visible = true;
+      highlight.position.set(hit.x+0.5, hit.y+0.5, hit.z+0.5);
+    } else highlight.visible = false;
+    infoEl.textContent = "坐标 " + player.x.toFixed(1) + " / " + player.y.toFixed(1) + " / " + player.z.toFixed(1)
+      + "   ·   方块 " + world.length + " 格";
+  }
+
+  // 缓慢昼夜明暗变化，保证夜间仍可玩
+  const t = clock.elapsedTime * 0.02;
+  sun.intensity = 0.55 + 0.25 * Math.sin(t);
+  fpsAcc += dt; fpsFrames++;
+  if (fpsAcc > 0.5) {
+    fpsEl.textContent = Math.round(fpsFrames / fpsAcc) + " FPS";
+    fpsAcc = 0; fpsFrames = 0;
+  }
+  renderer.render(scene, camera);
+}
+
+/* ========================= 启动 ========================= */
+generateTerrain();
+const baseWorld = world.slice();
+loadSave();
+rebuildMesh();
+spawnPlayer();
+camera.position.set(player.x, player.y + EYE, player.z);
+animate();
+
+// 支持 ?play=1 直接进世界，便于分享或自动化预览
+if (typeof location !== "undefined" && new URLSearchParams(location.search).has("play")) {
+  setTimeout(enterGame, 60);
+}
+</script>
+</body>
+</html>

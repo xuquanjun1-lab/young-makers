@@ -3,7 +3,7 @@
   "title": "12 月 19 日 · 线下 AI 半日营",
   "date": "2026年12月19日",
   "cover": "./assets/events/camp-2026-12-19/photo-01.jpg",
-  "summary": "从个人主页、写作工具到音乐和赛车游戏，来看看半日营的课堂照片，点开体验孩子们的五件作品。",
+  "summary": "来看看半日营的课堂照片、视频回顾和孩子们的 11 件作品。点击预览卡片即可在线体验。",
   "channelsUrl": "https://weixin.qq.com/sph/AZVBIFQ66z",
   "articleUrl": "",
   "photos": [
@@ -65,7 +65,7 @@
   ],
   "galleryHeading": "这半天，他们是这样度过的",
   "worksHeading": "半天做出来的，点开就能体验",
-  "worksIntro": "从个人主页和作文练习，到节奏游戏和卡丁车。点击作品预览，打开孩子们的网页。",
+  "worksIntro": "从个人主页、写作练习，到音乐、赛车、方块世界和足球游戏。点击作品预览即可在线体验。",
   "works": [
     {
       "title": "韩贝塔主页",
@@ -91,6 +91,36 @@
       "title": "纸艺卡丁车",
       "cover": "./works/camp-2026-12-19/w05/cover.jpg",
       "url": "https://fanyiedu0624.github.io/paper-kart/"
+    },
+    {
+      "title": "海滩导弹守卫战",
+      "url": "./works/camp-2026-12-19/w06/index.html",
+      "cover": "./works/camp-2026-12-19/w06/cover.jpg"
+    },
+    {
+      "title": "方块世界 · 简易版",
+      "url": "./works/camp-2026-12-19/w07/index.html",
+      "cover": "./works/camp-2026-12-19/w07/cover.jpg"
+    },
+    {
+      "title": "人类 · 我的个人网页",
+      "url": "./works/camp-2026-12-19/w08/index.html",
+      "cover": "./works/camp-2026-12-19/w08/cover.jpg"
+    },
+    {
+      "title": "方块世界 MiniCraft 2.0",
+      "url": "./works/camp-2026-12-19/w09/index.html#fallback",
+      "cover": "./works/camp-2026-12-19/w09/cover.jpg"
+    },
+    {
+      "title": "最后一舞 · 2030 世界杯决赛",
+      "url": "./works/camp-2026-12-19/w10/index.html",
+      "cover": "./works/camp-2026-12-19/w10/cover.jpg"
+    },
+    {
+      "title": "球王梅西 · 个人名片",
+      "url": "./works/camp-2026-12-19/w11/index.html",
+      "cover": "./works/camp-2026-12-19/w11/cover.jpg"
     }
   ]
 }
