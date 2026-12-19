@@ -14,7 +14,7 @@
 
 ## 发布与域名
 
-既有 GitHub Pages 由远端 `main` 根目录发布，默认地址是 [GitHub Pages 项目页](https://swording-k.github.io/shaonian-makers-site/)。自定义域名通过仓库 Pages 配置关联，发布时保留 `CNAME`。本地源码与远端发布分支曾使用不同历史，先核对目标分支和站点产物再更新。最新验证记录见 [交接](docs/HANDOFF.md)。
+源码与发布文件均位于 [young-makers](https://github.com/xuquanjun1-lab/young-makers)。`source` 是开发分支，`main` 根目录存放静态发布文件。正式域名的 GitHub Pages 绑定仍待切换。自定义域名通过仓库 Pages 配置关联，发布时保留 `CNAME`。本地源码与远端发布分支曾使用不同历史，先核对目标分支和站点产物再更新。最新验证记录见 [交接](docs/HANDOFF.md)。
 
 切换国内托管前，先用新服务的预览地址检查首屏、企微二维码和活动返回，再根据新托管方要求变更 DNS 和 HTTPS。
 
