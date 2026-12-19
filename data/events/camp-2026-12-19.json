@@ -1,0 +1,96 @@
+{
+  "id": "camp-2026-12-19",
+  "title": "12 月 19 日 · 线下 AI 半日营",
+  "date": "2026年12月19日",
+  "cover": "./assets/events/camp-2026-12-19/photo-01.jpg",
+  "summary": "从个人主页、写作工具到音乐和赛车游戏，来看看半日营的课堂照片，点开体验孩子们的五件作品。",
+  "channelsUrl": "https://weixin.qq.com/sph/AZVBIFQ66z",
+  "articleUrl": "",
+  "photos": [
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-01.jpg",
+      "alt": "半日营现场合影",
+      "w": 1080,
+      "h": 810
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-02.jpg",
+      "alt": "老师在课堂上介绍 AI 工具",
+      "w": 1200,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-03.jpg",
+      "alt": "老师和学员在课堂上交流",
+      "w": 1200,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-04.jpg",
+      "alt": "老师在电脑前指导学员",
+      "w": 1200,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-05.jpg",
+      "alt": "老师和学员一起查看电脑",
+      "w": 1200,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-06.jpg",
+      "alt": "学员在电脑前听讲",
+      "w": 1200,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-07.jpg",
+      "alt": "学员专注使用电脑",
+      "w": 1200,
+      "h": 1600
+    },
+    {
+      "src": "./assets/events/camp-2026-12-19/photo-08.jpg",
+      "alt": "学员在课桌前听讲",
+      "w": 1200,
+      "h": 1600
+    }
+  ],
+  "videoPoster": "./assets/events/camp-2026-12-19/video-poster.jpg",
+  "resourcesUrl": "https://tcnc5bt9avms.feishu.cn/wiki/CNXRw52imiqKTEkKTWxcNVjXntf",
+  "sections": [
+    "photos",
+    "video",
+    "works"
+  ],
+  "galleryHeading": "这半天，他们是这样度过的",
+  "worksHeading": "半天做出来的，点开就能体验",
+  "worksIntro": "从个人主页和作文练习，到节奏游戏和卡丁车。点击作品预览，打开孩子们的网页。",
+  "works": [
+    {
+      "title": "韩贝塔主页",
+      "cover": "./works/camp-2026-12-19/w01/cover.jpg",
+      "url": "https://fanyiedu0624.github.io/han-beita/"
+    },
+    {
+      "title": "小狐作文",
+      "cover": "./works/camp-2026-12-19/w02/cover.jpg",
+      "url": "https://fanyiedu0624.github.io/xiaohu-zuowen/"
+    },
+    {
+      "title": "星轨钢琴",
+      "cover": "./works/camp-2026-12-19/w03/cover.jpg",
+      "url": "https://fanyiedu0624.github.io/star-piano/"
+    },
+    {
+      "title": "喵喵甜筒",
+      "cover": "./works/camp-2026-12-19/w04/cover.jpg",
+      "url": "https://fanyiedu0624.github.io/meow-duet/"
+    },
+    {
+      "title": "纸艺卡丁车",
+      "cover": "./works/camp-2026-12-19/w05/cover.jpg",
+      "url": "https://fanyiedu0624.github.io/paper-kart/"
+    }
+  ]
+}

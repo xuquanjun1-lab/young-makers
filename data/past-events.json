@@ -2,6 +2,65 @@
   "updatedAt": "2026-11-30T12:24:55.521Z",
   "events": [
     {
+      "id": "camp-2026-12-19",
+      "title": "12 月 19 日 · 线下 AI 半日营",
+      "date": "2026年12月19日",
+      "cover": "./assets/events/camp-2026-12-19/photo-01.jpg",
+      "summary": "从个人主页、写作工具到音乐和赛车游戏，来看看半日营的课堂照片，点开体验孩子们的五件作品。",
+      "channelsUrl": "https://weixin.qq.com/sph/AZVBIFQ66z",
+      "articleUrl": "",
+      "photos": [
+        {
+          "src": "./assets/events/camp-2026-12-19/photo-01.jpg",
+          "alt": "半日营现场合影",
+          "w": 1080,
+          "h": 810
+        },
+        {
+          "src": "./assets/events/camp-2026-12-19/photo-02.jpg",
+          "alt": "老师在课堂上介绍 AI 工具",
+          "w": 1200,
+          "h": 1600
+        },
+        {
+          "src": "./assets/events/camp-2026-12-19/photo-03.jpg",
+          "alt": "老师和学员在课堂上交流",
+          "w": 1200,
+          "h": 1600
+        },
+        {
+          "src": "./assets/events/camp-2026-12-19/photo-04.jpg",
+          "alt": "老师在电脑前指导学员",
+          "w": 1200,
+          "h": 1600
+        },
+        {
+          "src": "./assets/events/camp-2026-12-19/photo-05.jpg",
+          "alt": "老师和学员一起查看电脑",
+          "w": 1200,
+          "h": 1600
+        },
+        {
+          "src": "./assets/events/camp-2026-12-19/photo-06.jpg",
+          "alt": "学员在电脑前听讲",
+          "w": 1200,
+          "h": 1600
+        },
+        {
+          "src": "./assets/events/camp-2026-12-19/photo-07.jpg",
+          "alt": "学员专注使用电脑",
+          "w": 1200,
+          "h": 1600
+        },
+        {
+          "src": "./assets/events/camp-2026-12-19/photo-08.jpg",
+          "alt": "学员在课桌前听讲",
+          "w": 1200,
+          "h": 1600
+        }
+      ]
+    },
+    {
       "id": "camp-2026-11-29",
       "title": "11 月 29 日 · 青少年 AI 一日营",
       "date": "2026年11月29日",

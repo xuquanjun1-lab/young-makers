@@ -246,6 +246,8 @@
     head.innerHTML = '<span class="event-section-kicker">孩子的作品</span>'
       + '<h2>一天做出来的，点开就能玩</h2>'
       + '<p>下面每一个都是当天孩子自己从零写出来的网页，我们把它原样放在官网上。点开就是孩子交付时的样子。</p>';
+    if (event.worksHeading) head.querySelector('h2').textContent = event.worksHeading;
+    if (event.worksIntro) head.querySelector('p').textContent = event.worksIntro;
     const grid = document.createElement('div');
     grid.className = 'event-works-grid';
     for (const work of works) {
@@ -303,6 +305,7 @@
         const head = document.createElement('div');
         head.className = 'event-section-head';
         head.innerHTML = '<span class="event-section-kicker">现场</span><h2>这一天，他们是这样度过的</h2>';
+        if (event.galleryHeading) head.querySelector('h2').textContent = event.galleryHeading;
         host.append(head);
       }
       host.append(node);
@@ -336,9 +339,13 @@
     const signup = !event.cancelled && !event.postponed && Date.now() < event.start ? httpsUrl(event.signupUrl) : '';
     const articleLink = el('event-article');
     const signupLink = el('event-signup');
-    articleLink.hidden = !article;
+    const resources = httpsUrl(event.resourcesUrl);
+    articleLink.hidden = !article && !resources;
     signupLink.hidden = !signup;
-    if (article) articleLink.href = article;
+    if (article || resources) {
+      articleLink.href = article || resources;
+      if (!article) articleLink.textContent = '查看活动资料';
+    }
     if (signup) signupLink.href = signup;
 
     const audio = httpsUrl(event.audioUrl);
