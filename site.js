@@ -65,7 +65,7 @@
   }
 
   /* 首屏中央的品牌标：粒子（默认）或玻璃，?hero=glass 切换。桌面和手机都挂，
-     页面 load 之后再取 three.js 包，不抢首屏。 */
+     空闲时启动粒子，不等待其他资源。 */
   function initHeroObject() {
     const host = el('hero-object');
     if (!host) return;
@@ -100,8 +100,7 @@
     };
     /* 跨断点重挂：手机版粒子数按面积缩过，直接改成桌面尺寸会偏稀。 */
     compact.addEventListener('change', () => { if (loaded) mount(); });
-    if (document.readyState === 'complete') schedule();
-    else addEventListener('load', schedule, { once: true });
+    schedule();
   }
 
   function initCapabilityScenes() {
@@ -289,7 +288,7 @@
       if (!host?.dataset.src) return;
       const script = document.createElement('script');
       script.src = host.dataset.src;
-      script.fetchPriority = 'low';
+      script.fetchPriority = 'auto';
       script.onload = mount;
       document.head.append(script);
     };
@@ -304,7 +303,7 @@
       observer.disconnect();
       enhanceHero();
     });
-    window.addEventListener('load', () => observer.observe(el('top')), { once: true });
+    observer.observe(el('top'));
   } else {
     enhanceHero();
   }

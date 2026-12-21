@@ -5,3 +5,5 @@
 GitHub Pages 发布 `main` 分支根目录。通过 Codex 或 Git 修改时，将验证过的改动推送或合并到 `main`，GitHub Pages 会自动部署。活动列表在 `data/past-events.json`，单场详情在 `data/events/<slug>.json`，现场照片位于 `assets/events/`，站内作品位于 `works/`。
 
 页面源码、技术文档和静态构建命令见 [source 分支](https://github.com/xuquanjun1-lab/young-makers/tree/source)。重新构建发布文件时，保留已有的活动数据、素材、作品以及 Pages 生成的 `CNAME`。
+
+首页把样式、开场、鱼群和往期活动摘要嵌入 HTML，方便慢网直接显示。修改 `site.css`、`site.js`、玻璃或鱼群组件、`data/past-events.json` 后，在仓库根目录运行 `node refresh-home.mjs`，将生成的 HTML 一并提交。用 `node refresh-home.mjs --check` 核对生成内容。首页仍会在后台读取活动数据，保持与线上列表同步。

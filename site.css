@@ -1793,13 +1793,18 @@ button.program-row:hover, button.program-row.is-active { background:var(--surfac
    check fails for about half of all window widths (e.g. 1280px → 332.8px), the y offset is then treated as
    plain pixels and the fromTo's `y: 0` drops the mark by half its height once you scroll back to the top. */
 .hero-object { --hero-object-size:clamp(150px,44vw,210px); display:none; }
-/* 粒子包 729 KB，要等 load 之后才取；先显示静态品牌图，粒子就绪后淡出，
+/* 粒子包 729 KB，先显示静态品牌图，粒子就绪后淡出，
    避免首屏那块空一片、等几秒才出现。 */
 .hero-object-poster { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; opacity:.92; transition:opacity 500ms var(--ease-out); }
 .hero-object[data-state="ready"] .hero-object-poster { opacity:0; }
 .hero-object-canvas { display:block; width:100%; height:100%; touch-action:pan-y; opacity:0; transition:opacity 900ms var(--ease-out); }
 .hero-object[data-state="ready"] .hero-object-canvas { opacity:1; }
-.hero-object[data-state="error"], .hero-object[data-state="unsupported"] { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .hero-object:not([data-state="ready"]) .hero-object-poster { animation:mark-float 3.2s ease-in-out infinite alternate; }
+  @keyframes mark-float { from { transform:translateY(4px); } to { transform:translateY(-6px); } }
+  .bfg-unavailable { background:linear-gradient(120deg,#123da6,#388fcb,#081952); background-size:220% 100%; animation:glass-shift 1.4s ease-out forwards; }
+  @keyframes glass-shift { to { background-position:100% 0; } }
+}
 @media (min-width:961px) {
   .hero-object {
     --hero-object-size:clamp(260px, 26vw, 380px);
