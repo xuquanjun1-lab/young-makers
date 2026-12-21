@@ -13,6 +13,14 @@ function embed(id, text) {
   html = html.replace(pattern, (_, open, end) => open+'\n'+text.replace(/[ \t]+$/gm,'').trim()+'\n'+end);
 }
 
+// Keep the first frame visible even if the full artwork is slow.
+for (const name of ['hero-mark', 'hero-preview']) {
+  const data = readFileSync(new URL('assets/'+name+'.webp', import.meta.url)).toString('base64');
+  const pattern = new RegExp('data-preview="'+name+'" src="[^"]+"');
+  if (!pattern.test(html)) throw Error(name);
+  html = html.replace(pattern, 'data-preview="'+name+'" src="data:image/webp;base64,'+data+'"');
+}
+
 const css = read('site.css');
 embed('critical-style', css);
 embed('glass-code', read('components/blue-glass/bundle.js'));

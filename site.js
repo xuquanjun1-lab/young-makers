@@ -7,11 +7,18 @@
     const host = el('hero-card-swap');
     if (!host || !window.CardSwap?.mount) return;
     const poster = host.querySelector('.hero-photo');
+    const artwork = new Image();
+    artwork.src = './assets/work-racer.jpg';
+    const showCards = () => mountCards(host, poster, artwork.naturalWidth ? artwork.src : poster.querySelector('img').src);
+    artwork.decode().then(showCards, showCards);
+  }
+
+  function mountCards(host, poster, firstImage) {
     window.CardSwap.mount(host, {
       auto: false,
       height: 350,
       cards: [
-        { title: '卡丁车小游戏 · 第一期学员作品', src: './assets/work-racer.jpg' },
+        { title: '卡丁车小游戏 · 第一期学员作品', src: firstImage },
         { title: '太阳系探索任务 · 第一期学员作品', src: './assets/work-solar-system.jpg' },
         { title: '拍照背单词卡 · 第一期学员作品', src: './assets/work-word-cards.jpg' },
         { title: '下一件作品 · 敬请期待', src: './assets/work-soon.svg' },
@@ -75,7 +82,7 @@
     let mounted = null;
     const mount = () => {
       mounted?.destroy();
-      mounted = window.HeroObject?.mount(host, { variant, src: './assets/brand-wave-512.png' }) || null;
+      mounted = window.HeroObject?.mount(host, { variant, src: host.querySelector('.hero-object-poster')?.src || './assets/brand-wave-512.png' }) || null;
     };
     const load = () => {
       if (loaded) return;
