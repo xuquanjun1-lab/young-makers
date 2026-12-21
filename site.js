@@ -7,13 +7,7 @@
     const host = el('hero-card-swap');
     if (!host || !window.CardSwap?.mount) return;
     const poster = host.querySelector('.hero-photo');
-    const artwork = new Image();
-    artwork.src = './assets/work-racer.jpg';
-    const showCards = () => mountCards(host, poster, artwork.naturalWidth ? artwork.src : poster.querySelector('img').src);
-    artwork.decode().then(showCards, showCards);
-  }
-
-  function mountCards(host, poster, firstImage) {
+    const firstImage = poster?.querySelector('img')?.src || './assets/work-racer.jpg';
     window.CardSwap.mount(host, {
       auto: false,
       height: 350,

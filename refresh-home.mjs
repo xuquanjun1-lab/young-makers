@@ -27,6 +27,9 @@ embed('glass-code', read('components/blue-glass/bundle.js'));
 // The canvas already supports system monospace. Skip the two embedded webfonts.
 const ocean = read('components/ascii-sharks/bundle.js').replace(/@font-face\{font-family:AsciiOcean[^}]+\}/g,'');
 embed('ocean-code', ocean);
+// The default demo cards are unused: the school supplies all four images.
+const cardsJS = read('components/card-swap/card-swap.min.js').replace(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g, '');
+embed('card-code', cardsJS);
 embed('home-code', read('site.js'));
 const events = JSON.parse(read('data/past-events.json')).events;
 const cards = events.map(({photos,works, ...event}) => ({...event,photos:photos?.slice(0,1)}));

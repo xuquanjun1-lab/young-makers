@@ -5409,6 +5409,87 @@ function mountAsciiSharks(target, options = {}) {
 
 return {mount:mountAsciiSharks};})();
 </script>
+  <script id="card-code">
+var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescriptor;var ee=Object.getOwnPropertyNames;var te=Object.prototype.hasOwnProperty;var ne=(l,s)=>{for(var J in s)M(l,J,{get:s[J],enumerable:!0})},re=(l,s,J,H)=>{if(s&&typeof s=="object"||typeof s=="function")for(let c of ee(s))!te.call(l,c)&&c!==J&&M(l,c,{get:()=>s[c],enumerable:!(H=_(s,c))||H.enumerable});return l};var oe=l=>re(M({},"__esModule",{value:!0}),l);var ae={};ne(ae,{mount:()=>ie});var G=new Map;function y(l,s,J={}){let H={...J},c=!1,u=1,i=l.ownerDocument,d=i.defaultView,w=i.createElement("div");w.dataset.motionSurface="",w.style.cssText="display:block;position:relative;width:100%;min-width:0;overflow:hidden;isolation:isolate;",l.appendChild(w);let z=w.attachShadow({mode:"open"}),O=i.createElement("style");O.textContent=":host{display:block}[hidden]{display:none!important}*{box-sizing:border-box}.motion-frame{position:relative;transform-origin:top left;overflow:hidden}.motion-body{position:relative;width:100%;min-height:100%;margin:0}.motion-body>.leibox-otp.otp-stage{height:var(--motion-height)}.motion-body>.leibox-share.share-stage{min-height:var(--motion-height)}:host([data-reduced-motion=true]) *{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important}"+s.css.replace(/(^|[,\s}>+~])(?:html|body)(?=[\s,{.#:[>])/g,"$1.motion-body").replace(/:root\b/g,".motion-body").replace(/100(?:s|d|l)?vh/g,"var(--motion-height)").replace(/position\s*:\s*fixed/g,"position:absolute");let m=i.createElement("div");m.className="motion-frame";let A=i.createElement("div");A.className="motion-body",A.innerHTML=s.markup,m.appendChild(A),z.append(O,m);let k=new Set,T=new Set,C=!1,v=new Set,V=new Set,a=new Set,q=[];for(let e of s.css.matchAll(/@font-face\s*\{([^}]+)\}/g)){let t=e[1].match(/font-family:\s*["']?([^;"']+)/)?.[1]?.trim(),r=e[1].match(/src:\s*(url\([^)]*\))/)?.[1];if(!t||!r)continue;let p=`${t}:${r}`,b=G.get(p);if(!b){let x=new FontFace(t,r,{weight:"100 900"});i.fonts.add(x),x.load().catch(()=>{}),b={face:x,users:0},G.set(p,b)}b.users++,q.push(()=>{let x=G.get(p);x&&--x.users===0&&(i.fonts.delete(x.face),G.delete(p))})}let D=[],R=[],S=(e,t,r,p)=>{e.addEventListener(t,r,p),R.push({target:e,type:t,listener:r,options:p})},P=e=>{if(c)return 0;if(i.hidden||C&&h())return T.add(e),0;let t=d.requestAnimationFrame(r=>{k.delete(t),C=!0,c||e(r)});return k.add(t),t},U=e=>{d.cancelAnimationFrame(e),k.delete(e)},f=(e,t)=>{let r=d.setTimeout(()=>{v.delete(r),c||e()},t);return v.add(r),r},Z=(e,t)=>{let r=d.setInterval(()=>{c||e()},t);return V.add(r),r},Q=e=>{d.clearTimeout(e),v.delete(e)},n=e=>{d.clearInterval(e),V.delete(e)},o=e=>e==="body"||e==="html"?A:z.querySelector(e),g=new Proxy(i,{get(e,t){if(t==="body"||t==="documentElement")return A;if(t==="activeElement")return z.activeElement;if(t==="getElementById")return p=>z.getElementById(p);if(t==="querySelector")return o;if(t==="querySelectorAll")return p=>z.querySelectorAll(p);if(t==="addEventListener")return(p,b,x)=>{p==="DOMContentLoaded"?D.push(b):S(i,p,b,x)};if(t==="removeEventListener")return i.removeEventListener.bind(i);let r=Reflect.get(e,t,e);return typeof r=="function"?r.bind(e):r}}),h=()=>H.reducedMotion??d.matchMedia("(prefers-reduced-motion: reduce)").matches,I=()=>{if(!i.hidden&&!h()){let e=[...T];T.clear(),e.forEach(P)}};S(i,"visibilitychange",I);let X=e=>{let t=d.matchMedia(e);return new Proxy(t,{get(r,p){if(p==="matches"&&e.includes("prefers-reduced-motion"))return h();if(p==="addEventListener")return(x,$)=>S(t,x,$);let b=Reflect.get(r,p,r);return typeof b=="function"?b.bind(r):b}})},j=new Proxy(d,{get(e,t){if(t==="document")return g;if(t==="innerWidth")return m.offsetWidth;if(t==="innerHeight")return s.height;if(t==="requestAnimationFrame")return P;if(t==="cancelAnimationFrame")return U;if(t==="setTimeout")return f;if(t==="clearTimeout")return Q;if(t==="setInterval")return Z;if(t==="clearInterval")return n;if(t==="matchMedia")return X;if(t==="addEventListener")return(p,b,x)=>S(d,p,b,x);let r=Reflect.get(e,t,e);return typeof r=="function"?r.bind(e):r}}),L=()=>{let e=w.clientWidth||s.width;u=s.responsive?1:Math.min(1,e/s.width);let t=H.height??s.height;w.style.setProperty("--motion-height",`${t}px`),m.style.width=`${s.responsive?e:Math.max(s.width,e)}px`,m.style.height=s.responsive?"auto":`${t}px`,m.style.minHeight=s.responsive?`${t}px`:"0",m.style.transform=`scale(${u})`,A.style.minHeight=`${t}px`,w.style.height=s.responsive?"auto":`${t*u}px`,w.dataset.reducedMotion=String(h())},B=new d.ResizeObserver(L);B.observe(w),L();let F=class extends d.ResizeObserver{constructor(e){super(e),a.add(this)}},N=class extends d.IntersectionObserver{constructor(e,t){super(e,t),a.add(this)}},E={element:w,root:z,update(e){c||(H={...H,...e},L(),I())},destroy(){c||(c=!0,k.forEach(e=>d.cancelAnimationFrame(e)),v.forEach(e=>d.clearTimeout(e)),V.forEach(e=>d.clearInterval(e)),B.disconnect(),a.forEach(e=>e.disconnect()),R.forEach(({target:e,type:t,listener:r,options:p})=>e.removeEventListener(t,r,p)),q.reverse().forEach(e=>e()),z.querySelectorAll("dialog[open]").forEach(e=>e.close()),w.remove(),k.clear(),T.clear(),v.clear(),V.clear())}};return{...E,controller:E,body:A,frame:m,document:g,window:j,on:S,reduced:h,requestAnimationFrame:P,cancelAnimationFrame:U,setTimeout:f,clearTimeout:Q,setInterval:Z,clearInterval:n,ResizeObserver:F,IntersectionObserver:N,matchMedia:X,addCleanup(e){q.push(e)},ready(){D.splice(0).forEach(e=>{let t=new Event("DOMContentLoaded");typeof e=="function"?e.call(g,t):e.handleEvent(t)})},point(e){let t=m.getBoundingClientRect();return{x:(e.clientX-t.x)/u,y:(e.clientY-t.y)/u}},rect(e){let t=e.getBoundingClientRect(),r=m.getBoundingClientRect();return{x:(t.x-r.x)/u,y:(t.y-r.y)/u,left:(t.left-r.left)/u,top:(t.top-r.top)/u,right:(t.right-r.left)/u,bottom:(t.bottom-r.top)/u,width:t.width/u,height:t.height/u}}}}var Y=l=>`translate3d(${l*34}px, ${-l*26}px, ${-l*70}px) skewY(6deg)`,W=l=>160*Math.tanh(l/160);function se(l,s,J,H){let c=y(l,{css:J,markup:'<div class="csw-scene"><div class="csw-stack" role="group" aria-label="Photo stack"><div class="csw-stage"></div></div></div>',width:360,height:350},s),{root:u,on:i,setTimeout:d,clearTimeout:w,reduced:z}=c,O=u.querySelector(".csw-stack"),m=u.querySelector(".csw-stage"),A=l.ownerDocument,k=A.defaultView,T=k.matchMedia("(prefers-reduced-motion: reduce)"),C={auto:!1,every:4,...s},v=[],V,a,q=!1,D=!1,R=!1;function S(){v.forEach((n,o)=>{n.style.setProperty("--slot",Y(o)),n.style.zIndex=String(v.length-o),n.toggleAttribute("data-front",o===0),n.tabIndex=o===0?0:-1,n.setAttribute("aria-hidden",String(o!==0))})}function P(){if(!a)return;let{card:n,pointerId:o}=a;a=void 0,n.removeAttribute("data-dragging"),n.style.removeProperty("transform"),n.hasPointerCapture(o)&&n.releasePointerCapture(o)}function U(){P(),v=(C.cards?.length===4?C.cards:H).map(({title:o,src:g})=>{let h=A.createElement("button");h.type="button",h.className="csw-card",h.setAttribute("aria-label",`${o} \xB7 Move to back`);let I=A.createElement("img");I.className="csw-photo",I.alt="",I.draggable=!1,I.src=g;let X=A.createElement("span");return X.className="csw-tag",X.textContent=o,h.append(I,X),h}),m.replaceChildren(...v),S()}function f(){if(w(V),V=void 0,R||!C.auto||z()||!D||A.hidden||q||a||O.contains(u.activeElement))return;let n=Number.isFinite(C.every)?Math.max(1.5,C.every):4;V=d(Z,n*1e3)}function Z(){let n=v.shift(),o=u.activeElement===n;v.push(n),S(),o&&v[0].focus({preventScroll:!0}),f()}i(m,"pointerdown",n=>{let o=v[0];if(n.target!==o||n.button!==0||a)return;let g=m.getBoundingClientRect().width/m.offsetWidth||1;a={card:o,pointerId:n.pointerId,x:n.clientX,y:n.clientY,start:k.performance.now(),scale:g},o.setPointerCapture(n.pointerId),o.setAttribute("data-dragging",""),f()}),i(m,"pointermove",n=>{if(!a||n.pointerId!==a.pointerId)return;let o=W((n.clientX-a.x)/a.scale),g=W((n.clientY-a.y)/a.scale);a.card.style.transform=`${Y(0)} translate(${o}px, ${g}px) rotate(${o*.05}deg)`}),i(m,"pointerup",n=>{if(!a||n.pointerId!==a.pointerId)return;let o=Math.hypot(n.clientX-a.x,n.clientY-a.y)/a.scale,g=o/Math.max(1,k.performance.now()-a.start);P(),o<6||o>70||g>.6&&o>24?Z():f()});for(let n of["pointercancel","lostpointercapture"])i(m,n,o=>{!a||o.pointerId!==a.pointerId||(P(),f())});return i(m,"click",n=>{n.detail===0&&n.target===v[0]&&Z()}),i(O,"pointerenter",n=>{n.pointerType!=="touch"&&(q=!0,f())}),i(O,"pointerleave",()=>{q=!1,f()}),i(O,"focusin",f),i(O,"focusout",()=>d(f,0)),i(T,"change",f),i(A,"visibilitychange",()=>{A.hidden&&P(),f()}),new c.IntersectionObserver(([n])=>{D=n.isIntersecting,f()}).observe(c.element),U(),{...c.controller,update(n){if(R)return;let o=C.cards;C={...C,...n},c.controller.update(n),o!==C.cards&&U(),f()},destroy(){R||(R=!0,P(),c.controller.destroy())}}}function K(l,s={}){return se(l,s,`.csw-scene {\r
+  display: grid;\r
+  min-height: var(--motion-height, 350px);\r
+  place-items: center;\r
+  background: #f4f4f4;\r
+  font-family: Inter, system-ui, sans-serif;\r
+}\r
+\r
+.csw-stack {\r
+  position: relative;\r
+  width: 360px;\r
+  height: 350px;\r
+}\r
+\r
+.csw-stage {\r
+  position: absolute;\r
+  top: 73px;\r
+  left: 31px;\r
+  width: 196px;\r
+  height: 246px;\r
+  perspective: 850px;\r
+  perspective-origin: 149px 102px;\r
+}\r
+\r
+.csw-card {\r
+  position: absolute;\r
+  inset: 0;\r
+  width: 100%;\r
+  height: 100%;\r
+  overflow: hidden;\r
+  padding: 0;\r
+  border: 5px solid #fdfbf6;\r
+  border-radius: 15px;\r
+  background: #343a35;\r
+  color: white;\r
+  box-shadow: 0 2px 4px #211b161c, 0 9px 18px #211b1630;\r
+  text-align: left;\r
+  font: inherit;\r
+  transform: var(--slot);\r
+  transition: transform 540ms cubic-bezier(.22, .77, .23, 1);\r
+  pointer-events: none;\r
+  user-select: none;\r
+}\r
+\r
+.csw-card[data-front] {\r
+  pointer-events: auto;\r
+  touch-action: none;\r
+  cursor: grab;\r
+}\r
+\r
+.csw-card[data-dragging] {\r
+  transition: none;\r
+  cursor: grabbing;\r
+}\r
+\r
+.csw-card:focus-visible {\r
+  outline: 2px solid #225cfa;\r
+  outline-offset: 4px;\r
+}\r
+\r
+.csw-photo {\r
+  display: block;\r
+  width: 100%;\r
+  height: 100%;\r
+  object-fit: cover;\r
+  pointer-events: none;\r
+}\r
+\r
+.csw-tag {\r
+  position: absolute;\r
+  inset: auto 0 0;\r
+  padding: 28px 12px 11px;\r
+  background: linear-gradient(transparent, #101711cc);\r
+  font-size: 14px;\r
+  font-weight: 650;\r
+  line-height: 1.25;\r
+  pointer-events: none;\r
+}\r
+`,[{title:"Mountain",src:""},{title:"Bloom",src:""},{title:"Peak",src:""},{title:"Wings",src:""}])}function ie(l,s={}){return K(l,s)}return oe(ae);})();
+</script>
   <script id="home-code">
 (() => {
   const el = (id) => document.getElementById(id);
@@ -5419,13 +5500,7 @@ return {mount:mountAsciiSharks};})();
     const host = el('hero-card-swap');
     if (!host || !window.CardSwap?.mount) return;
     const poster = host.querySelector('.hero-photo');
-    const artwork = new Image();
-    artwork.src = './assets/work-racer.jpg';
-    const showCards = () => mountCards(host, poster, artwork.naturalWidth ? artwork.src : poster.querySelector('img').src);
-    artwork.decode().then(showCards, showCards);
-  }
-
-  function mountCards(host, poster, firstImage) {
+    const firstImage = poster?.querySelector('img')?.src || './assets/work-racer.jpg';
     window.CardSwap.mount(host, {
       auto: false,
       height: 350,
