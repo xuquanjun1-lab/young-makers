@@ -7,7 +7,19 @@
   <meta name="theme-color" content="#f7f8fa">
   <title>活动介绍｜少年创想家</title>
   <link rel="icon" href="./assets/brand-wave.png">
-  <link rel="stylesheet" href="./site.css?v=2395c3eecf88">
+  <link rel="stylesheet" href="./site.css?v=bd000da707f9">
+  <script>
+    (() => {
+      const slug = new URLSearchParams(location.search).get('slug');
+      if (!slug || location.protocol === 'file:') return;
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'fetch';
+      link.crossOrigin = 'anonymous';
+      link.href = './data/events/' + encodeURIComponent(slug) + '.json';
+      document.head.append(link);
+    })();
+  </script>
   <script defer src="./event.js?v=8b6c22908d71"></script>
 </head>
 <body>

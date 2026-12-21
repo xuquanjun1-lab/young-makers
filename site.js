@@ -312,5 +312,6 @@
   initQrLightbox();
   initCopyButton();
   initNavigation();
-  initScrollMotion();
+  if (window.gsap && window.ScrollTrigger) initScrollMotion();
+  else document.addEventListener('DOMContentLoaded', initScrollMotion, { once: true });
 })();
