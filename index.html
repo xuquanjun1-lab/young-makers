@@ -312,6 +312,11 @@
     </section>
 
     <script id="events-list">
+      // Native fragment navigation can wait for unrelated deferred scripts.
+      if (location.hash === '#events' && scrollY === 0 &&
+          performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+        document.getElementById('events').scrollIntoView({ behavior: 'instant' });
+      }
       (() => {
         const el = (id) => document.getElementById(id);
         const standalone = location.protocol === 'file:' || document.documentElement.hasAttribute('data-standalone-demo');
