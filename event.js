@@ -361,7 +361,7 @@
       } catch { return []; }
     }
     try {
-      const response = await fetch('./data/past-events.json', { cache: 'no-store', headers: { Accept: 'application/json' } });
+      const response = await fetch('./data/past-events.json', { headers: { Accept: 'application/json' }, signal: window.AbortSignal?.timeout?.(10000) });
       if (!response.ok) throw new Error('往期活动读取失败');
       const result = await response.json();
       return Array.isArray(result.events) ? result.events : [];
@@ -373,7 +373,7 @@
   async function readDetail(slug) {
     if (standalone) return null;
     try {
-      const response = await fetch(`./data/events/${slug}.json`, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      const response = await fetch(`./data/events/${encodeURIComponent(slug)}.json`, { headers: { Accept: 'application/json' }, signal: window.AbortSignal?.timeout?.(10000) });
       if (!response.ok) return null;
       return await response.json();
     } catch { return null; }
@@ -393,10 +393,16 @@
       return;
     }
 
+    const detail = await readDetail(slug);
+    if (detail?.id === slug) {
+      render(detail, true);
+      return;
+    }
+
     const past = await readPastEvents();
     const history = past.find((item) => item.id === slug);
     if (history) {
-      render((await readDetail(slug)) || history, true);
+      render(history, true);
       return;
     }
 

@@ -10,22 +10,30 @@
   <link rel="icon" href="./assets/brand-wave.png">
   <script>
     document.documentElement.classList.add('js');
+    // Jump straight to shared sections without scrolling through every animation.
+    if (location.hash && location.hash !== '#top') {
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.addEventListener('load', () => requestAnimationFrame(() => {
+        document.documentElement.style.removeProperty('scroll-behavior');
+      }), {once:true});
+    }
     (() => {
       try {
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const returning = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-        if (!reduced && !returning && (!location.hash || location.hash === '#top')) {
+        const slow = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType);
+        if (!reduced && !returning && !slow && !sessionStorage.getItem('makers-intro') && (!location.hash || location.hash === '#top')) {
+          sessionStorage.setItem('makers-intro', '1');
           document.documentElement.classList.add('intro-pending');
         }
       } catch {}
     })();
   </script>
   <link rel="stylesheet" href="./site.css?v=bd000da707f9">
+  <link rel="preload" href="./data/past-events.json" as="fetch" crossorigin>
   <script defer src="./assets/gsap.min.js?v=92bb9a96476f"></script>
   <script defer src="./assets/ScrollTrigger.min.js?v=b0b14d67b55b"></script>
-  <script defer src="./components/card-swap/card-swap.min.js?v=7053cde228a8"></script>
-  <script defer src="./components/ascii-sharks/bundle.js?v=b267d28a8fe9"></script>
-  <script defer src="./site.js?v=85ab79e1e621"></script>
+  <script defer src="./site.js?v=933b4cd9cb89"></script>
   <script defer src="./course.js?v=43bb4ec905b0"></script>
 </head>
 <body>
@@ -41,15 +49,12 @@
       const intro = document.getElementById('brand-intro');
       const skip = document.getElementById('intro-skip');
       intro.hidden = false;
-      const started = performance.now();
       const sceneHost = document.getElementById('brand-intro-scene');
       let scene;
       let closing = false;
-      let scheduled;
       const close = () => {
         if (closing) return;
         closing = true;
-        clearTimeout(scheduled);
         clearTimeout(fallback);
         const restoreFocus = document.activeElement === skip;
         intro.classList.add('intro-exit');
@@ -66,45 +71,31 @@
           return;
         }
         intro.animate([{opacity:1}, {opacity:0}], {
-          duration:680, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards'
+          duration:200, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards'
         }).finished.then(hide, hide);
       };
       const onKey = (event) => { if (event.key === 'Escape') close(); };
-      const fallback = setTimeout(close, 4000);
+      const fallback = setTimeout(close, 600);
       skip.addEventListener('click', close);
       document.addEventListener('keydown', onKey);
-      const heroReady = new Promise(resolve => {
-        window.addEventListener('makers-hero-ready', resolve, {once:true});
-      });
-      const animationReady = new Promise(resolve => {
-        const mount = () => {
-          if (closing) { resolve(0); return; }
-          try {
-            scene = window.BlueFlutedGlass?.mount(sceneHost, {height:intro.clientHeight});
-            scene?.root.querySelector('.bfg-logo')?.remove();
-            const stage = scene?.root.querySelector('.bfg-stage');
-            if (stage) {
-              stage.tabIndex = -1;
-              resolve(stage.dataset.renderer === 'webgl' ? performance.now() : 0);
-              return;
-            }
-          } catch {}
-          resolve(0);
-        };
-        if (window.BlueFlutedGlass) {
-          requestAnimationFrame(mount);
-        } else {
-          const script = document.createElement('script');
-          script.src = sceneHost.dataset.src;
-          script.onload = mount;
-          script.onerror = () => resolve(0);
-          document.head.append(script);
-        }
-      });
-      Promise.all([heroReady, animationReady]).then(([, renderedAt]) => {
-        const earliest = renderedAt ? Math.max(started + 1400, renderedAt + 1050) : started + 360;
-        if (!closing) scheduled = setTimeout(close, Math.max(0, earliest - performance.now()));
-      });
+      const mount = () => {
+        if (closing) return;
+        try {
+          scene = window.BlueFlutedGlass?.mount(sceneHost, {height:intro.clientHeight});
+          scene?.root.querySelector('.bfg-logo')?.remove();
+          const stage = scene?.root.querySelector('.bfg-stage');
+          if (stage) stage.tabIndex = -1;
+        } catch { close(); }
+      };
+      if (window.BlueFlutedGlass) mount();
+      else {
+        const script = document.createElement('script');
+        script.src = sceneHost.dataset.src;
+        script.fetchPriority = 'low';
+        script.onload = mount;
+        script.onerror = close;
+        document.head.append(script);
+      }
     })();
   </script>
   <a class="skip" href="#main">跳到内容</a>
@@ -133,7 +124,7 @@
     <!-- Hero: big type + live wall -->
     <section class="hero-chapter" id="top" aria-labelledby="hero-title">
       <div class="hero-sticky">
-      <div id="idea-ocean" aria-label="可互动的字符鲨鱼海洋"></div>
+      <div id="idea-ocean" data-src="./components/ascii-sharks/bundle.js?v=b267d28a8fe9" aria-label="可互动的字符鲨鱼海洋"></div>
       <div class="hero-grid frame">
         <div class="hero-copy">
           <h1 id="hero-title" class="hero-title lines">
@@ -155,7 +146,7 @@
         </div>
 
         <div class="hero-stage" data-load style="--d:340ms" data-ui>
-          <div class="hero-card-swap" id="hero-card-swap" aria-label="学员作品示意，可点击或拖动切换">
+          <div class="hero-card-swap" id="hero-card-swap" data-src="./components/card-swap/card-swap.min.js?v=7053cde228a8" aria-label="学员作品示意，可点击或拖动切换">
             <figure class="hero-photo">
               <img src="./assets/work-racer.jpg" width="1024" height="560" alt="第一期学员作品 · 卡丁车小游戏" fetchpriority="high">
             </figure>
@@ -289,7 +280,7 @@
         <div class="events-header">
           <div>
             <h2 id="event-title">活动与作品</h2>
-            <p id="event-source" class="event-source" aria-live="polite">活动表正在接入，近期安排以正式发布为准。</p>
+            <p id="event-source" class="event-source" aria-live="polite"></p>
           </div>
           <div class="event-filter" role="tablist" aria-label="活动筛选" data-ui>
             <span class="filter-pill" aria-hidden="true"></span>
@@ -305,7 +296,7 @@
               <h3>近期活动</h3>
               <span class="column-note">开营排期与报名入口</span>
             </div>
-            <div id="upcoming" class="event-list"></div>
+            <div id="upcoming" class="event-list"><p class="event-empty" role="status">正在加载近期活动…</p></div>
           </div>
 
           <div class="event-column" data-group="past">
@@ -313,11 +304,13 @@
               <h3>往期回顾</h3>
               <span class="column-note">现场记录与学员作品</span>
             </div>
-            <div id="past" class="event-list"></div>
+            <div id="past" class="event-list"><p class="event-empty" role="status">正在加载往期回顾…</p></div>
           </div>
         </div>
       </div>
     </section>
+
+    <script async src="./events-list.js?v=bf1ffe2ff3a5"></script>
 
     <!-- Contact -->
     <section class="contact-chapter" id="contact" aria-labelledby="contact-title">
