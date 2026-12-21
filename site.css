@@ -2051,7 +2051,7 @@ html.course-dialog-open { overflow: hidden; }
 .mentor-grid {
   margin-top: clamp(28px, 4vw, 52px);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(12px, 1.6vw, 24px);
 }
 
@@ -2064,7 +2064,19 @@ html.course-dialog-open { overflow: hidden; }
   transition: transform var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
 }
 
-.mentor-card img {
+/* The two earlier posters have the old mark baked into their top left. */
+.mentor-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 40%;
+  height: 10.6%;
+  background: white url("./assets/mentor-logo.jpg") 12% center / 89% auto no-repeat;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.mentor-card .mentor-portrait {
   display: block;
   width: 100%;
   height: auto;
@@ -2076,16 +2088,16 @@ html.course-dialog-open { overflow: hidden; }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .mentor-card:hover { transform: translateY(-3px); box-shadow: 0 26px 48px -22px rgba(11, 13, 18, .5); }
-  .mentor-card:hover img { transform: scale(1.045); }
+  .mentor-card:hover .mentor-portrait { transform: scale(1.045); }
 }
 
-@media (max-width: 640px) {
-  .mentor-grid { grid-template-columns: 1fr; gap: 14px; }
+@media (max-width: 940px) {
+  .mentor-grid { grid-template-columns: minmax(0, 540px); justify-content: center; gap: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mentor-card,
-  .mentor-card img { transition: none; }
+  .mentor-card .mentor-portrait { transition: none; }
 }
 
 .event-video-card.is-bare {

@@ -2081,7 +2081,7 @@ html.course-dialog-open { overflow: hidden; }
 .mentor-grid {
   margin-top: clamp(28px, 4vw, 52px);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(12px, 1.6vw, 24px);
 }
 
@@ -2094,7 +2094,19 @@ html.course-dialog-open { overflow: hidden; }
   transition: transform var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
 }
 
-.mentor-card img {
+/* The two earlier posters have the old mark baked into their top left. */
+.mentor-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 40%;
+  height: 10.6%;
+  background: white url("./assets/mentor-logo.jpg") 12% center / 89% auto no-repeat;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.mentor-card .mentor-portrait {
   display: block;
   width: 100%;
   height: auto;
@@ -2106,16 +2118,16 @@ html.course-dialog-open { overflow: hidden; }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .mentor-card:hover { transform: translateY(-3px); box-shadow: 0 26px 48px -22px rgba(11, 13, 18, .5); }
-  .mentor-card:hover img { transform: scale(1.045); }
+  .mentor-card:hover .mentor-portrait { transform: scale(1.045); }
 }
 
-@media (max-width: 640px) {
-  .mentor-grid { grid-template-columns: 1fr; gap: 14px; }
+@media (max-width: 940px) {
+  .mentor-grid { grid-template-columns: minmax(0, 540px); justify-content: center; gap: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mentor-card,
-  .mentor-card img { transition: none; }
+  .mentor-card .mentor-portrait { transition: none; }
 }
 
 .event-video-card.is-bare {
@@ -2646,8 +2658,6 @@ return {mount:mountBlueFlutedGlass};})();
       </div>
     </section>
 
-    <!-- Mentors: 讲师团队。两张人物卡，桌面两列、窄屏竖排；交互沿用品牌海报卡片：图片轻缓放大、文字固定。
-         老师变多时，把 .mentor-grid 换成横向轮播（旋转卡片）即可，CSS 与卡片结构不用改。 -->
     <section class="mentors-chapter" id="mentors" aria-labelledby="mentors-title">
       <div class="frame">
         <div class="section-head">
@@ -2656,10 +2666,58 @@ return {mount:mountBlueFlutedGlass};})();
 
         <div class="mentor-grid" data-ui>
           <figure class="mentor-card">
-            <img src="./assets/mentor-01.jpg" width="900" height="1349" alt="西西老师，少年创想家创始人、心智愈信息科技有限公司 CEO" loading="lazy" decoding="async">
+            <img class="mentor-portrait" src="./assets/mentor-01.jpg" width="900" height="1349" alt="西西老师，少年创想家创始人、心智愈信息科技有限公司 CEO" loading="lazy" decoding="async">
           </figure>
           <figure class="mentor-card">
-            <img src="./assets/mentor-02.jpg" width="900" height="1349" alt="小许老师，少年创想家 CEO、青少年 AI 讲师，自媒体内容创作者、个人开发者" loading="lazy" decoding="async">
+            <img class="mentor-portrait" src="./assets/mentor-02.jpg" width="900" height="1349" alt="小许老师，少年创想家 CEO、青少年 AI 讲师，自媒体内容创作者、个人开发者" loading="lazy" decoding="async">
+          </figure>
+          <figure class="mentor-card">
+            <svg class="mentor-portrait" viewBox="0 0 900 1349" role="img" aria-labelledby="gary-name gary-bio" xmlns="http://www.w3.org/2000/svg">
+              <title id="gary-name">Gary 老师</title>
+              <desc id="gary-bio">少年 CEO 商业营主讲导师，企业 AI 转型顾问。拥有多年海外项目实战经验，从 0 到 1 开发海外独立站，推出 AI 英语学习小程序。他带孩子从访谈同学开始，做出能在手机上演示的作品。</desc>
+              <defs>
+                <radialGradient id="gary-studio" cx="41%" cy="45%" r="72%">
+                  <stop stop-color="#758aa7"/>
+                  <stop offset=".54" stop-color="#2c415d"/>
+                  <stop offset="1" stop-color="#0d1420"/>
+                </radialGradient>
+                <linearGradient id="gary-beam" x2=".25" y2="1">
+                  <stop stop-color="#b0c5eb" stop-opacity=".35"/>
+                  <stop offset="1" stop-color="#8096bf" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="gary-silver">
+                  <stop stop-color="#eee"/><stop offset="1" stop-color="#b8bbc1"/>
+                </linearGradient>
+                <clipPath id="gary-silhouette">
+                  <path d="M350 1196 Q358 1183 358 1152 L363 1100 Q354 1079 347 1038 L342 998 Q297 993 270 937 Q249 892 228 825 L211 775
+                    Q210 678 218 609 Q220 578 234 555 L269 546 Q292 523 337 510 Q372 489 404 488 L427 432 L454 425 L451 390
+                    Q432 372 421 338 L413 318 Q391 299 379 261 L374 232 L381 200 L395 170 L410 143 L433 121 L467 95 L499 81
+                    L531 70 L563 76 L579 72 L607 84 Q649 102 666 151 L673 186 L673 228 L681 253 L710 257 L714 266 L709 270
+                    Q710 311 682 316 L668 315 L660 343 Q674 362 662 384 L655 409 Q697 403 715 448 L751 450 L756 520 L734 557
+                    Q779 564 793 601 Q818 645 829 702 L839 776 Q861 807 856 825 L880 868 L939 780 L939 767 L918 741
+                    Q906 719 926 729 L950 746 L924 712 Q918 697 937 704 L969 724 L988 704 L969 687 Q964 673 978 679 L989 683
+                    Q996 660 1013 664 L1052 631 L1072 640 L1043 681 Q1056 695 1048 728 L1044 762 L1012 798 L1028 823
+                    Q1022 852 990 902 L974 957 L945 991 Q903 1066 866 1064 Q840 1060 795 1037 L816 1142 Q845 1159 819 1168 L834 1196 Z"/>
+                </clipPath>
+              </defs>
+              <rect width="900" height="1349" fill="url(#gary-studio)"/>
+              <path d="M-40 742 Q170 565 430 560 T940 330 V770 H-40Z" fill="url(#gary-beam)" style="filter:blur(13px)"/>
+              <g transform="translate(-159 194) scale(.967)" clip-path="url(#gary-silhouette)">
+                <foreignObject width="1198" height="1196" style="filter:saturate(.8) brightness(.92)">
+                  <img xmlns="http://www.w3.org/1999/xhtml" src="./assets/mentor-gary.jpg" width="1198" height="1196" alt="" loading="lazy" decoding="async" style="display:block">
+                </foreignObject>
+              </g>
+              <g text-anchor="end" fill="#d2d5dc" font-size="27" font-weight="500">
+                <text x="840" y="165" fill="url(#gary-silver)" font-family="Georgia, 'Songti SC', SimSun, serif" font-weight="bold" font-size="80">Gary老师</text>
+                <text x="840" y="215">少年 CEO 商业营主讲导师</text>
+                <text x="840" y="255">企业 AI 转型顾问</text>
+                <path d="M787 278H841" stroke="#ffffff55"/>
+                <text x="840" y="319" font-size="25">多年海外项目实战经验</text>
+                <text x="840" y="358" font-size="25">从零搭建海外独立站</text>
+                <text x="840" y="397" font-size="25">推出 AI 英语学习小程序</text>
+                <text x="840" y="1273" font-family="monospace" font-size="16" letter-spacing="4" opacity=".72">03</text>
+              </g>
+            </svg>
           </figure>
         </div>
       </div>
