@@ -8,6 +8,75 @@ dialog{border:none;padding:0;width:86vw;max-width:none;max-height:94dvh;overscro
 @media(max-aspect-ratio:6/5),(max-width:760px){body{font-size:16px;padding:0 4vw}header{flex-wrap:wrap;height:auto;gap:8px;padding:10px 0}#logo{width:160px}nav{order:3;width:100%;gap:0}nav button{padding:7px 2px;font-size:14px}nav span,footer strong{display:none}section{gap:20px;justify-content:flex-start}h1{font-size:8vw}h2{font-size:25px}.hero p{font-size:1.08em}.row{flex-wrap:wrap}.shapes{width:48vw}.shapes b{font-size:6vw}.shapes small{font-size:.42em}.grid,.pair,.list{grid-template-columns:1fr;gap:22px}.col{border:0;padding:0}.case{min-height:85px}.gallery{grid-template-columns:1fr 1fr}.gallery img{height:110px}.face{width:30vw}.contact{font-size:1.1em}.id{font-size:12vw}footer{height:auto;padding:12px 0;flex-wrap:wrap}dialog{width:96vw}#inside{font-size:17px;padding:12px}.focus{font-size:1.5em}.bar{font-size:14px}.crop{width:100%!important}}
 .viewport{aspect-ratio:16/9;overflow:hidden}#labBox:not(.big) iframe{width:200%;transform:scale(.5);transform-origin:top left}.big .viewport{flex:1;min-height:0;aspect-ratio:auto}.big iframe{height:100%}
 @media(min-aspect-ratio:17/10) and (min-width:900px){section{gap:.7vh;padding:.7vh 0}.hero{padding-bottom:1vh}.col{gap:.85vh}#photo{height:30vh}.gallery img{height:12vh}.pair h2{margin:.32em 0}.pair article p{margin-bottom:.55em}}
+
+nav{gap:1vw}
+#ceo{gap:1.6vh;justify-content:space-evenly}
+.campHead{display:grid;grid-template-columns:68% 32%;background:#101010;color:white;overflow:hidden;position:relative}
+.campCopy{padding:2.3vh 2vw;background:radial-gradient(#ffffff15 1px, transparent 1px) 0 0/7px 7px}
+.campCopy h1{font-size:min(5.2vw,9.5vh);margin:1.3vh 0;transform:skew(-6deg)}
+.campCopy span{color:var(--y)}
+.campCopy h3{font-size:1.85vw;background:var(--b);display:inline-block;padding:.05em .45em;transform:rotate(-1deg)}
+.campArt{position:relative;overflow:hidden;background:#0743c6}
+.campArt img{width:201%;position:absolute;right:0;top:-12%;max-width:none}
+.campArt:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,#101010 0 12%,transparent 12.2%);pointer-events:none}
+.campArt b{position:absolute;right:0;bottom:0;padding:.35em .8em;background:var(--y);color:#111}
+.campLine{font-size:1.12em;display:flex;gap:1em;align-items:center}
+.campLine button{white-space:nowrap;color:var(--b)}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.days article{border-top:3px solid;padding-top:1.5vh}
+.days h2{font-size:1.84vw;display:flex;align-items:center;gap:.6em}
+.days h2 em{font:900 1.2em/1 Arial;color:white;background:var(--b);padding:.18em .32em}
+.days p{margin:1vh 0;font-size:1.05em}
+.days strong{color:var(--b)}
+.take{background:var(--y);padding:.58em 1em;font-weight:bold;font-size:1.18em;display:flex;justify-content:space-between}
+.campEnd{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.campEnd p{font-size:.96em}
+.campEnd button{white-space:nowrap}
+.campEnd .btn{margin-left:.5em}
+#pop:has(.posterView){width:min(94vw,870px)}
+#inside:has(.posterView){padding:0}
+.posterView img{width:100%}
+.posterNav{display:flex;position:sticky;top:0;background:#fff;justify-content:space-around;padding:.45em;font-size:clamp(14px,1.1vw,20px);border-bottom:1px solid #ccc}
+#pop:has(.posterView) .bar{position:static}
+.posterNav .picked{color:var(--b);border-bottom:3px solid}
+@media(max-aspect-ratio:6/5),(max-width:760px){
+nav{gap:0;flex-wrap:wrap}nav button{font-size:clamp(12px,3.45vw,16px)}
+.campHead,.days{grid-template-columns:1fr}.campCopy{padding:18px}.campCopy h1{font-size:10vw}.campCopy h3,.days h2{font-size:1.18em}.campArt{aspect-ratio:1.38}.campArt img{top:-4%}.campArt:before{display:block}.campEnd,.campLine,.take{flex-wrap:wrap;gap:.5em}.take{font-size:1em;display:grid;grid-template-columns:1fr 1fr}.take b{grid-column:span 2}.days{gap:20px}.campEnd button{margin:0!important;padding:.45em .65em}
+}
+
+#showcase [hidden]{display:none!important}
+#switcher button{padding:.45em .85em}
+#wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5vh 1.35vw}
+#wall a{min-width:0}
+#wall img{width:100%;height:16.5vh;object-fit:cover;object-position:50% 34%;display:block;border:1px solid #ddd}
+#wall a:hover img{outline:3px solid var(--b)}
+#wall span{display:flex;justify-content:space-between;align-items:center;padding:.27em 0;font-size:1.06em}
+#more19{background:var(--b);color:white;text-align:left;padding:1em 1.4em;position:relative;overflow:hidden}
+#more19:after{content:'';position:absolute;right:-1vw;bottom:-1vw;width:6vw;height:6vw;background:var(--y);border-radius:100% 0 0}
+#more19 strong{display:block;font-size:1.62em;line-height:1.2;margin-top:.35em}
+#more19:hover{background:#111}
+.bridge{display:flex;align-items:center;justify-content:space-between}
+.bridge p{margin-top:.38em}.bridge p button{color:var(--b)}
+#ceo .days p{font-size:1em}
+#ceo .days h2 em{background:var(--b);color:white}
+#pop:has(.posterView){width:94vw;max-width:1500px;height:94dvh;max-height:94dvh;overflow:hidden;background:#111;color:white}
+#pop:has(.posterView) .bar{display:none}
+#pop:has(.posterView) #inside{height:100%;padding:0}
+.posterView{display:grid;height:100%;grid-template-columns:minmax(0,1fr) 40%;grid-template-rows:auto minmax(0,1fr)}
+.posterView .posterNav{grid-column:1/-1;align-items:center;position:static;color:#111;gap:1vw;padding:.65em;justify-content:space-evenly}
+.posterNav button{font-size:clamp(12px,1.3vw,21px)}
+.posterNav .picked{background:var(--b);color:white;padding:.28em .6em;border:0}
+#inside .posterView img{display:block;object-fit:contain;width:100%;height:100%;min-height:0;min-width:0;margin:0}
+.posterView aside{align-self:center;padding:2vw 3vw 2vw 1vw;font-size:min(1.42vw,2.5vh)}
+.posterView h2{font-size:1.9em;color:var(--y);margin:.7em 0}
+.posterView p{padding:.55em 0;border-top:1px solid #666}
+.posterView button.close{background:#111;color:white;padding:.26em .5em}
+@media(max-width:760px),(max-aspect-ratio:6/5){
+#wall{grid-template-columns:1fr 1fr;gap:12px}#wall img{height:auto;aspect-ratio:1.5}#wall span{font-size:14px}
+#switcher button{font-size:14px;padding:.45em}#more19{font-size:12px}.bridge{align-items:start;flex-direction:column;gap:8px}
+.posterView{grid-template-columns:100%}.posterView aside{display:none}.posterNav button{font-size:12px}.posterView .posterNav{padding:6px 0;gap:0}
+#pop:has(.posterView){width:99vw;max-width:99vw;height:96dvh;max-height:96dvh}
+}
 </style>
 <header><div id=logo><img alt="少年创想家 Young Makers" id=orig src="assets/ed102878aa6ded7b.png"></div><nav></nav><button onclick="full()" title="F">⛶ 全屏</button></header>
 <section>
@@ -21,9 +90,28 @@ dialog{border:none;padding:0;width:86vw;max-width:none;max-height:94dvh;overscro
 <div><b><em>02</em>　制作AI小游戏</b><br>设计角色和闯关规则，请同学试玩，再根据反馈改进玩法。</div>
 <div><b><em>03</em>　搭建AI学习工作台</b><br>把学习计划、课堂笔记和错题放在一起，方便预习和复习。</div><div class="row rule"><b>往期回顾</b><div id=dates></div></div></article></div>
 <div class="row rule"><h2>往期学员作品 <em id=count></em></h2><div><a href="https://youngmakers-study-1218.xuquanjun1.chatgpt.site/" target="_blank" rel="noopener">公开预览页 ↗</a>　　 <button onclick="rail(-1)">← 上一组</button>　　 <button onclick="rail(1)">下一组 →</button></div></div><div id=works class=gallery></div><small id=kartTip>纸艺卡丁车使用备用预览，首次访问如有提示，请点「Open the page」。　<a target="_blank" rel="noopener" href="https://yanchuan.online/kart/">原站（证书已过期）</a></small></section>
-<section hidden><div class="row hero"><div><mark><b>陪跑学员作品展</b></mark><h1>孩子用 AI 做出了什么？</h1></div><button class=btn onclick="go(0)">看课程体系 →</button></div>
-<div class=pair><article><video id=film controls playsinline preload=metadata poster="assets/849240edaab90217.jpg" src="assets/a69e6a63326475af.mp4"></video><h2><em>01</em>　F1《决胜一线》</h2><p>AI 视频创作　/　24 秒赛车短片</p><button class=black onclick="film.currentTime=0;film.play()">▶ 从头播放</button></article>
+<section hidden id=showcase>
+<div class=row><h2>学员案例展示</h2><div id=switcher><button class=btn onclick="group19(false)">12 月 19 日 · 11 件作品</button><button onclick="group19(true)">陪跑作品 · 2 件</button></div></div>
+<div id=wall><a href="https://fanyiedu0624.github.io/han-beita/" target="_blank" rel="noopener"><img alt="" src="assets/76dfca0bd894c509.jpg"><span>韩贝塔主页<em>↗</em></span></a><a href="https://fanyiedu0624.github.io/xiaohu-zuowen/" target="_blank" rel="noopener"><img alt="" src="assets/e4e32c3aa3b7f99c.jpg"><span>小狐作文<em>↗</em></span></a><a href="https://fanyiedu0624.github.io/star-piano/" target="_blank" rel="noopener"><img alt="" src="assets/7625af9babfc6db7.jpg"><span>星轨钢琴<em>↗</em></span></a><a href="https://fanyiedu0624.github.io/meow-duet/" target="_blank" rel="noopener"><img alt="" src="assets/025f4fc1d836ee3a.jpg"><span>喵喵甜筒<em>↗</em></span></a><a href="https://fanyiedu0624.github.io/paper-kart/" target="_blank" rel="noopener"><img alt="" src="assets/d1812db31899694c.jpg"><span>纸艺卡丁车<em>↗</em></span></a><a href="https://youngmakers.com.cn/works/camp-2026-12-19/w06/index.html" target="_blank" rel="noopener"><img alt="" src="assets/751d926b2162ff84.jpg"><span>海滩导弹守卫战<em>↗</em></span></a><a href="https://youngmakers.com.cn/works/camp-2026-12-19/w07/index.html" target="_blank" rel="noopener"><img alt="" src="assets/37f46152aae2da59.jpg"><span>方块世界 · 简易版<em>↗</em></span></a><a href="https://youngmakers.com.cn/works/camp-2026-12-19/w08/index.html" target="_blank" rel="noopener"><img alt="" src="assets/079092647a72dc9d.jpg"><span>人类 · 我的个人网页<em>↗</em></span></a><a href="https://youngmakers.com.cn/works/camp-2026-12-19/w09/index.html#fallback" target="_blank" rel="noopener"><img alt="" src="assets/17736124e3fb55cc.jpg"><span>方块世界 MiniCraft 2.0<em>↗</em></span></a><a href="https://youngmakers.com.cn/works/camp-2026-12-19/w10/index.html" target="_blank" rel="noopener"><img alt="" src="assets/a6e7084e9b56febd.jpg"><span>最后一舞 · 2030 世界杯决赛<em>↗</em></span></a><a href="https://youngmakers.com.cn/works/camp-2026-12-19/w11/index.html" target="_blank" rel="noopener"><img alt="" src="assets/a5fc5ac8a38683a0.jpg"><span>球王梅西 · 个人名片<em>↗</em></span></a><button id=more19 onclick="group19(true)"><small>陪跑学员作品　02</small><strong>F1 短片与<br>物理实验室 ↗</strong></button></div>
+<div class=pair id=originalPair hidden><article><video id=film controls playsinline preload=metadata poster="assets/849240edaab90217.jpg" src="assets/a69e6a63326475af.mp4"></video><h2><em>01</em>　F1《决胜一线》</h2><p>AI 视频创作　/　24 秒赛车短片</p><button class=black onclick="film.currentTime=0;film.play()">▶ 从头播放</button></article>
 <article id=labBox><div class=viewport><iframe class=media title="我的物理研究所" id=lab></iframe></div><h2><em>02</em>　我的物理研究所</h2><p>质量与密度　/　试试用排水法测一块石头的体积。</p><button class=btn id=zoom onclick="expandLab()">⛶ 放大实验室</button></article></div></section>
+
+<section id=ceo hidden aria-label="活动展示栏">
+<div class=campHead><div class=campCopy><b><mark>寒假 · 第一期</mark>　9–16 岁　 /　零编程基础可参加</b>
+<h1>少年<span>CEO</span>商业营</h1><h3>3 天，用 AI 做出自己的微信小程序</h3></div>
+<button class=campArt onclick="poster(0)"><img id=ceoArt alt="少年CEO商业营"><b>活动全貌 ↗</b></button></div>
+<div class=bridge><div><h2>你做的小程序，同学愿意再用一次吗？</h2>
+<p><button onclick="go(1)">线下体验课 ↗</button>　从做一张名片、一款游戏，到为同学解决一个真实问题。</p></div>
+<button class=black onclick="poster(2)">六项能力 ↗</button></div>
+<div class=days>
+<article><h2><em>01</em>先听同学怎么说</h2><p>“错题记了很多，复习时却不知道从哪道开始。” 采访同学，选出最想解决的问题，画出第一版草图。</p><strong>需求洞察　/　产品设计</strong></article>
+<article><h2><em>02</em>让同学亲手试一试</h2><p>比如做一个“今天再练三题”的按钮。用 AI 做出初版，观察同学在哪一步卡住，再动手修改。</p><strong>AI 应用　/　同伴协作</strong></article>
+<article><h2><em>03</em>把手机交给家长</h2><p>请家长现场体验。孩子用 3–4 分钟讲清楚，谁遇到了难题、产品怎么帮忙、听完反馈改了哪里。</p><strong>商业判断　/　路演表达</strong></article>
+</div>
+<div class=take><b>结营带回家</b><span>微信小程序体验版</span><span>产品设计草图</span><span>同伴反馈记录</span><span>结营证书</span></div>
+<div class=campEnd><div><h3>1 月 17–19 日　·　18 小时</h3><p>每天 09:30–12:30　14:30–17:30</p></div><div><b>Gary 老师主讲</b><p>企业 AI 转型顾问，曾开发 AI 英语学习小程序</p></div>
+<div><button class=black onclick="poster(1)">导师与日程</button><button class=btn onclick="poster(3)">成果与报名 ↗</button></div></div>
+</section>
 <section hidden><div class="row hero"><h1>添加联系方式</h1><button onclick="showImg(1)">查看原图指引 ↗</button></div>
 <div class=pair><article><div class=row style="justify-content:flex-start"><img class=face src="assets/a0e2929f9050a150.png" alt="言川 AI 头像"><div><h1>言川 AI</h1><h3>AI 教育实战者</h3></div></div><b>微信号</b><div class=id>XIYU10277</div></article><article class=contact><div><em>01</em>　打开视频号 <b>言川AI</b></div><div><em>02</em>　点击主页中的公众号<h2 style="color:var(--b)">少年创想家AI</h2></div><div><em>03</em>　关注公众号，点击「私信」<br><small>告诉我孩子的年龄和兴趣，一起聊聊适合的课程。</small></div></article></div>
 <h2>让孩子学会驾驭 AI，成为 AI 时代的创造者。</h2></section>
@@ -31,10 +119,10 @@ dialog{border:none;padding:0;width:86vw;max-width:none;max-height:94dvh;overscro
 <dialog id=pop><div class=bar><b id=caption></b><button class=close onclick="pop.close()">关闭 ×</button></div><div id=inside></div></dialog>
 <script>
 const [eventsData,items,lessons,online]=[[[29, "camp-2026-11-29", ["assets/61cd7a44baa5b31f.jpg", "assets/edc410e72234aab4.jpg", "assets/fab036f592ceb4cb.jpg", "assets/46e48fb51dd018f7.jpg"]], [28, "camp-2026-11-28", ["assets/cedc95c0f7d02ce8.jpg", "assets/c57db3014c93951a.jpg", "assets/142255e460805188.jpg"]], [22, "camp-2026-11-22", ["assets/c398b5465ffb3d5b.jpg", "assets/7b0d750c9ead640f.jpg", "assets/f4023116db57721a.jpg", "assets/235111aee6d414ba.jpg"]]], [[0, "六一的学习工作台", "assets/e3317a7b98e20b38.png", "https://youngmakers-study-1218.xuquanjun1.chatgpt.site/study/"], [0, "再解 · 高中数学错题本", "assets/c7555a065e50ba67.png", "https://youngmakers-study-1218.xuquanjun1.chatgpt.site/math/"], [28, "每日英练", "assets/e941a4db0a5a99f9.jpg", "https://youngmakers.com.cn/works/camp-2026-11-28/w01/index.html"], [0, "纸艺卡丁车", "assets/2d921bc30e133e0f.png", "https://raw.githack.com/xuquanjun1-lab/kagit-kart-zh/main/index.html"], [29, "雷霆战机", "assets/c380d9cd8513e70f.jpg", "https://youngmakers.com.cn/works/camp-2026-11-29/w02/index.html"], [29, "糖果世界", "assets/d5c6a09882a6b90a.jpg", "https://youngmakers.com.cn/works/camp-2026-11-29/w03/index.html"], [29, "火影忍者", "assets/ccd8e54490ca49b7.jpg", "https://youngmakers.com.cn/works/camp-2026-11-29/w06/忍者对决3D/index.html"], [28, "侏罗纪斗兽场", "assets/2e384a6dbab59cdc.jpg", "https://youngmakers.com.cn/works/camp-2026-11-28/w02/index.html"], [28, "植物大战僵尸 融合版", "assets/f4fcba873c20ad25.jpg", "https://youngmakers.com.cn/works/camp-2026-11-28/w03/index.html"], [28, "植物大战僵尸", "assets/a7b21755ccec3131.jpg", "https://youngmakers.com.cn/works/camp-2026-11-28/w04/index.html"]], ["01 · 认识 AI 与工具上手 · 认识 AI、学习提问与协作，制作学习助手。", "02 · AI 赋能语文学习 · 阅读理解、写作与表达，制作 AI 作文助手。", "03 · AI 赋能数学学习 · 拆解解题思路、分析错题，搭建数学学习台。", "04 · AI 赋能英语学习 · 练习口语、单词与阅读，定制英语口语助手。", "05 · AI 创意内容制作 · 用图片、视频或音乐表达创意，制作主题作品。", "06 · 互动小游戏开发 ① · 从零制作小游戏，探索游戏逻辑与交互设计。", "07 · 互动小游戏开发 ② · 加入关卡、积分等功能，迭代个性化游戏。", "08 · AI 学习工作台搭建 · 整合笔记、计划与资料，打造个人学习工作台。", "09 · 个人 AI 主页与作品集 · 整理项目、搭建主页，展示自己的作品。", "10 · AI 商业与产品思维 · 从需求出发设计方案，完成一份 AI 产品方案书。", "11 · 青少年 AI 科创课 · 结合传感器或单片机，动手制作智能硬件作品。", "12 · 项目路演与成果展示 · 完善作品、上台介绍，收获反馈与成长证书。"], ["1-01 · 认识 AI：它能做什么、不能做什么", "1-02 · 认识智能体：是什么、分哪几类、怎么选", "1-03 · 主流对话工具怎么选（模型与三类智能体）", "1-04 · 给孩子建学习画像 & 立下家庭防代写公约", "1-05 · 搭出孩子的「AI 私人学习教练」与每周学习计划", "2-01 · 以中考为例，怎样用 AI 学数学？", "2-02 · 制作「举一反三」错题打印机", "2-03 · 制作小学生口算练习器", "2-04 · 制作数学学习工作台", "2-05 · 制作英语有声绘本", "2-06 · 制作英语记单词学习工具", "2-07 · 制作英语学习工作台", "2-08 · 制作英语听力练习工具", "2-09 · 给孩子搭一个「AI 英语口语情景陪练」", "2-10 · 如何生成 AI 识字卡片", "2-11 · 文言文与古诗连环画精读", "2-12 · 看图写话特训", "2-13 · 成语大通关", "2-14 · 把生字变专属故事", "2-15 · 交互式作文闯关营", "2-16 · 用 AI 一步步带孩子读懂阅读理解", "2-17 · 让 AI 当作文修改老师（不替孩子写）", "2-18 · 在同一文件夹持续推进 AI 项目", "2-19 · 用 Obsidian 阅读和整理项目文档", "2-20 · 用 AI 做课前预习、课后复习与知识归纳", "3-01 · 怎么把想法说清楚：让 AI 一次听懂你的需求", "3-02 · 防 AI 一本正经胡说八道：三步核查验收法", "3-03 · 视觉创作入门：AI 图片生成", "3-04 · 不再“抽卡换脸”：角色一致性与画风控制", "3-05 · 成套视觉作品：做一本原创图文绘本 / 主题海报", "3-06 · 视觉创作进阶：AI 视频生成", "3-07 · 导演第一课：故事分镜与“定妆→首尾帧”控镜", "3-08 · AI 短片 / 漫剧成片：配音、音效与剪映收口", "3-09 · AI 编程入门：一句话做个网页小应用", "3-10 · 网页设计优化：布局与交互", "3-11 · GitHub 仓库管理与网页发布", "3-12 · 从实际需求出发制作小工具", "3-13 · 小游戏方向：用 AI 做互动小游戏原型", "3-14 · 让游戏更好玩：关卡难度、美术与音效反馈", "3-15 · 小小游戏制作人：家人试玩、找 Bug 迭代与分享", "3-16 · 产品需求调研与选题", "3-17 · 产品官网、介绍文案与宣传海报", "3-18 · 产品介绍与模拟发布会", "3-19 · 职业探索：AI 时代的三条方向线", "3-20 · 《个人 AI 作品集》整理与 1 分钟项目路演", "4-01 · 如何读懂 AI-Hot 网站", "4-02 · 去哪里持续关注 AI 前沿", "4-03 · 持续更新（滚动专栏）", "4-04 · 2026 年 AI 发展到哪了：给家长的一张地图", "4-06 · 能动性与 AI 时代的通才（AI 会取代什么、放大什么）"]];
-const names=['线上课程','线下体验','学员作品','联系方式'],sections=[...document.querySelectorAll('section')],nav=document.querySelector('nav')
+const names=['线上课程','线下体验','学员作品','活动展示栏','联系方式'],sections=[...document.querySelectorAll('section')],nav=document.querySelector('nav')
 let idx=0,pic=0,start=0,cycle=true
 nav.innerHTML=names.map((n,i)=>'<button onclick="go('+i+')"><span>0'+(i+1)+'　</span>'+n+'</button>').join('')
-function go(i){idx=(i+4)%4;film.pause();if(pop.open)pop.close();if(labBox.classList.contains('big'))expandLab();sections.forEach((s,j)=>{s.hidden=j!==idx;nav.children[j].classList.toggle('on',j===idx)});page.textContent='0'+(idx+1)+' / 04　'+names[idx];scrollTo(0,0)}
+function go(i){idx=(i+names.length)%names.length;film.pause();if(pop.open)pop.close();if(labBox.classList.contains('big'))expandLab();sections.forEach((s,j)=>{s.hidden=j!==idx;nav.children[j].classList.toggle('on',j===idx)});page.textContent='0'+(idx+1)+' / 0'+names.length+'　'+names[idx];scrollTo(0,0)}
 function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}
 function expandLab(){zoom.textContent=labBox.classList.toggle('big')?'收起实验室 ×':'⛶ 放大实验室'}
 function modal(t,h){caption.textContent=t;inside.innerHTML=h;pop.showModal();pop.scrollTop=0}
@@ -70,8 +158,29 @@ function rail(d){
  image.src=c;image.alt='';arrow.textContent='↗';link.append(image,arrow,t);return link
  }))
 }
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||pop.open)return;let k=e.key;if(k==='Escape'&&labBox.classList.contains('big'))expandLab();else if('1234'.includes(k))go(+k-1);else if(k==='ArrowRight')go(idx+1);else if(k==='ArrowLeft')go(idx-1);else if(k.toLowerCase()==='f')full()})
-step(0);rail(0);go(0)
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||pop.open)return;let k=e.key;if(k==='Escape'&&labBox.classList.contains('big'))expandLab();else if('12345'.includes(k))go(+k-1);else if(k==='ArrowRight')go(idx+1);else if(k==='ArrowLeft')go(idx-1);else if(k.toLowerCase()==='f')full()})
+
+const art=['assets/2ce4b6882df89a2d.jpg','assets/e90f9b6a4551c365.jpg','assets/9a4c2bc8cda5e299.jpg','assets/7a720570a789b475.jpg']
+document.getElementById('ceoArt').src=art[0]
+
+function group19(old){
+ film.pause()
+ wall.hidden=old;originalPair.hidden=!old
+ Array.from(switcher.children).forEach((el,i)=>el.classList.toggle('btn',i===Number(old)))
+}
+function poster(i){
+ const titles=['活动总览','导师与日程','六项能力','成果与报名']
+ const lines=[
+ ['孩子第一次当产品负责人','从校园里的一件小烦恼出发，做一个同学用得上的微信小程序。','9–16 岁，零编程基础可参加。','每人一款作品，结营时在手机上演示。'],
+ ['三天，改出一个好用的版本','Gary 老师带队，曾独立开发海外网站和 AI 英语学习小程序。','第一天　访谈选题，画草图、做初版。','第二天　用 Work Buddy 开发，同伴互测。','第三天　家长试用，孩子登台路演。'],
+ ['让孩子回答三个问题','谁需要它？听懂同学的烦恼，选出最重要的功能。','怎么做好它？向 AI 说清需求，和同伴一起测试、修改。','谁会再用？观察真实反馈，在台上讲清产品的价值。'],
+ ['带走作品，也带走修改的过程','微信小程序体验版、产品设计草图、同伴反馈记录、结营证书。','第一期　1 月 17–19 日，共 18 小时。','每天 09:30–12:30、14:30–17:30。','扫码咨询课程与报名。']]
+ const links=titles.map((t,j)=>'<button onclick="poster('+j+')" class="'+(i===j?'picked':'')+'">'+t+'</button>').join('')
+ modal(titles[i],'<div class=posterView><div class=posterNav>'+links+'<button class=close onclick="pop.close()">关闭 ×</button></div><img alt="'+titles[i]+'"><aside><mark>少年 CEO 商业营</mark><h2>'+lines[i][0]+'</h2>'+lines[i].slice(1).map(x=>'<p>'+x+'</p>').join('')+'</aside></div>')
+ inside.querySelector('img').src=art[i]
+}
+step(0);rail(0);go(location.hash==='#ceo'?3:location.hash==='#works'?2:0)
+lab.addEventListener('load',()=>lab.contentDocument.addEventListener('keydown',e=>{if(e.key==='Escape'&&labBox.classList.contains('big'))expandLab()}))
 lab.src='lab.html'
 </script></html>
 
