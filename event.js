@@ -188,7 +188,7 @@
   function galleryFigure(event, photo) {
     const figure = document.createElement('figure');
     const img = document.createElement('img');
-    img.src = photo.src;
+    window.SiteMedia ? window.SiteMedia.defer(img, photo.src) : (img.src = photo.src);
     img.alt = photo.alt || `${event.title}现场照片`;
     if (photo.w && photo.h) {
       img.width = photo.w;
@@ -260,7 +260,7 @@
       shot.className = 'event-work-shot';
       if (work.cover) {
         const img = document.createElement('img');
-        img.src = work.cover;
+        window.SiteMedia ? window.SiteMedia.defer(img, work.cover) : (img.src = work.cover);
         img.alt = '';
         img.loading = 'lazy';
         shot.append(img);
@@ -410,6 +410,12 @@
       return;
     }
 
+    let cached = null;
+    try { cached = JSON.parse(el('event-snapshot')?.textContent || '{}')[slug]; } catch {}
+    if (cached?.id === slug) {
+      render(cached, true);
+      return;
+    }
     const detail = await readDetail(slug);
     if (detail?.id === slug) {
       render(detail, true);

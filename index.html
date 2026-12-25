@@ -21,12 +21,39 @@
       try {
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const returning = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-        if (!reduced && !returning && (!location.hash || location.hash === '#top')) {
+        let seen = false;
+        try { seen = sessionStorage.getItem('youngmakers-intro') === 'seen'; } catch {}
+        if (!seen && !reduced && !returning && (!location.hash || location.hash === '#top')) {
           document.documentElement.classList.add('intro-pending');
         }
       } catch {}
     })();
   </script>
+  <script id="media-code">
+/* Request offscreen media near the viewport, rather than several screens early. */
+(() => {
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const image = entry.target;
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+      observer.unobserve(image);
+    }
+  }, {rootMargin: '240px 0px'}) : null;
+  function defer(image, src) {
+    image.decoding = 'async';
+    if (!observer) { image.src = src; return; }
+    image.dataset.src = src;
+    image.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    observer.observe(image);
+  }
+  window.SiteMedia = {defer, observe(root = document) {
+    root.querySelectorAll('img[data-src]').forEach(image => defer(image, image.dataset.src));
+  }};
+})();
+</script>
+  <link rel="preload" as="script" fetchpriority="low" href="./components/hero-object/bundle.js?v=0eb75c2c719c">
   <style id="critical-style">
 :root {
   --bg: #f7f8fa;
@@ -2508,7 +2535,8 @@ return {mount:mountBlueFlutedGlass};})();
         }).finished.then(hide, hide);
       };
       const onKey = (event) => { if (event.key === 'Escape') close(); };
-      const fallback = setTimeout(close, 1100);
+      const fallback = setTimeout(close, 650);
+      try { sessionStorage.setItem('youngmakers-intro', 'seen'); } catch {}
       skip.addEventListener('click', close);
       document.addEventListener('keydown', onKey);
       try {
@@ -2666,10 +2694,10 @@ return {mount:mountBlueFlutedGlass};})();
 
         <div class="mentor-grid" data-ui>
           <figure class="mentor-card">
-            <img class="mentor-portrait" src="./assets/mentor-01.jpg" width="900" height="1349" alt="西西老师，少年创想家创始人、心智愈信息科技有限公司 CEO" loading="lazy" decoding="async">
+            <img class="mentor-portrait" data-src="./assets/mentor-01.jpg" width="900" height="1349" alt="西西老师，少年创想家创始人、心智愈信息科技有限公司 CEO" loading="lazy" decoding="async">
           </figure>
           <figure class="mentor-card">
-            <img class="mentor-portrait" src="./assets/mentor-02.jpg" width="900" height="1349" alt="小许老师，少年创想家 CEO、青少年 AI 讲师，自媒体内容创作者、个人开发者" loading="lazy" decoding="async">
+            <img class="mentor-portrait" data-src="./assets/mentor-02.jpg" width="900" height="1349" alt="小许老师，少年创想家 CEO、青少年 AI 讲师，自媒体内容创作者、个人开发者" loading="lazy" decoding="async">
           </figure>
           <figure class="mentor-card">
             <svg class="mentor-portrait" viewBox="0 0 900 1349" role="img" aria-labelledby="gary-name gary-bio" xmlns="http://www.w3.org/2000/svg">
@@ -2693,7 +2721,7 @@ return {mount:mountBlueFlutedGlass};})();
               <path d="M-40 742 Q170 565 430 560 T940 330 V770 H-40Z" fill="url(#gary-beam)" style="filter:blur(13px)"/>
               <g transform="translate(-159 194) scale(.967)">
                 <foreignObject width="1198" height="1196" style="filter:saturate(.8) brightness(.92)">
-                  <img xmlns="http://www.w3.org/1999/xhtml" src="./assets/mentor-gary.webp" width="1198" height="1196" alt="" loading="lazy" decoding="async" style="display:block">
+                  <img xmlns="http://www.w3.org/1999/xhtml" data-src="./assets/mentor-gary.webp" width="1198" height="1196" alt="" loading="lazy" decoding="async" style="display:block">
                 </foreignObject>
               </g>
               <g text-anchor="end" fill="#d2d5dc" font-size="27" font-weight="500">
@@ -2727,7 +2755,7 @@ return {mount:mountBlueFlutedGlass};})();
           <p class="cap-feedback" id="effort-feedback" role="status">拖动滑块，体验不同的思考强度。</p>
         </div>
         <div class="cap-item">
-          <div class="cap-visual cap-play"><img src="./assets/work-racer.jpg" width="1024" height="560" alt="学员做出的卡丁车小游戏" loading="lazy"></div>
+          <div class="cap-visual cap-play"><img data-src="./assets/work-racer.jpg" width="1024" height="560" alt="学员做出的卡丁车小游戏" loading="lazy"></div>
           <h3>做出真作品</h3>
           <p>不止停留在对话里，而是做出能运行、能给同伴试玩的成品。</p>
           <p class="cap-feedback">第一期学员作品 · 卡丁车小游戏</p>
@@ -2772,7 +2800,7 @@ return {mount:mountBlueFlutedGlass};})();
     </section>
 
     <script id="past-snapshot" type="application/json">
-[{"id":"camp-2026-12-26","title":"12 月 26 日 · 线下 AI 半日营","date":"2026年12月26日","cover":"./assets/events/camp-2026-12-26/cover.png","href":"./event.html?slug=camp-2026-12-26","sameTab":true,"summary":"少年 AI 创作实验室：学会提问、大胆创造，带回学习空间。点击查看活动介绍、课程课件和作品提交入口。","body":"少年 AI 创作实验室\n让 AI 帮你，把学习变得更有趣。\n\n面向 9—16 岁青少年的 AI 科普与动手创作半日营。一起认识 AI、练习提问，再从自己的想法出发，完成一件可以分享的网页作品。\n\n上课时，点击下方「打开课程课件」跟随老师学习。完成后，点击「提交我的作品」，填写姓名并粘贴作品分享链接，老师就能收到。请先确认分享链接能由其他人打开。","resourcesUrl":"https://tcnc5bt9avms.feishu.cn/wiki/CNXRw52imiqKTEkKTWxcNVjXntf","submissionUrl":"https://tcnc5bt9avms.feishu.cn/share/base/shrcnpropwePMct2Op25ukb8Eq6","sections":["text"]},{"id":"camp-2026-12-19","title":"12 月 19 日 · 线下 AI 半日营","date":"2026年12月19日","cover":"./assets/events/camp-2026-12-19/photo-01.jpg","summary":"来看看半日营的课堂照片、视频回顾和孩子们的 11 件作品。点击预览卡片即可在线体验。","channelsUrl":"https://weixin.qq.com/sph/AZVBIFQ66z","articleUrl":"","photos":[{"src":"./assets/events/camp-2026-12-19/photo-01.jpg","alt":"半日营现场合影","w":1080,"h":810}]},{"id":"camp-2026-11-29","title":"11 月 29 日 · 青少年 AI 一日营","date":"2026年11月29日","cover":"./assets/events/camp-2026-11-29/photo-01.jpg","summary":"一天时间，孩子们从「AI 到底能做什么」开始，到亲手做出能打开、能玩的作品：雷霆战机、Q 版我的世界、3D 忍者对决……每一件都放在本页，点开就能玩。","channelsUrl":"https://weixin.qq.com/sph/AMQ1sVM72V","articleUrl":"","photos":[{"src":"./assets/events/camp-2026-11-29/photo-01.jpg","alt":"","w":1600,"h":900}]},{"id":"camp-2026-11-28","title":"11 月 28 日 · 青少年 AI 一日营","date":"2026年11月28日","cover":"./assets/events/camp-2026-11-28/photo-01.jpg","summary":"孩子们用一天时间，把自己的点子做成一件能点开、能玩、能讲清楚的 AI 作品。","channelsUrl":"https://weixin.qq.com/sph/A1JONJyCYA","articleUrl":"","photos":[{"src":"./assets/events/camp-2026-11-28/photo-01.jpg","alt":"","w":1200,"h":1600}]},{"id":"camp-2026-11-22","title":"第一期 · 11 月青少年 AI 线下一日营","date":"2026年11月22日","cover":"./assets/events/camp-2026-11-22/photo-15.jpg","summary":"我们的第一期。一天时间，孩子们第一次从「想法」走到一个真的能跑起来的作品。","channelsUrl":"https://weixin.qq.com/sph/AwtVM1OP01","articleUrl":"","photos":[{"src":"./assets/events/camp-2026-11-22/photo-01.jpg","alt":"","w":1600,"h":900}]}]
+[{"id":"camp-2026-12-26","title":"12 月 26 日 · 线下 AI 半日营","date":"2026年12月26日","cover":"./assets/events/camp-2026-12-26/cover.png","href":"./event.html?slug=camp-2026-12-26","sameTab":true,"summary":"少年 AI 创作实验室：学会提问、大胆创造，带回学习空间。点击查看活动介绍、课程课件和作品提交入口。","body":"少年 AI 创作实验室\n让 AI 帮你，把学习变得更有趣。\n\n面向 9—16 岁青少年的 AI 科普与动手创作半日营。一起认识 AI、练习提问，再从自己的想法出发，完成一件可以分享的网页作品。\n\n上课时，点击下方「打开课程课件」跟随老师学习。完成后，点击「提交我的作品」，填写姓名并粘贴作品分享链接，老师就能收到。请先确认分享链接能由其他人打开。","resourcesUrl":"https://tcnc5bt9avms.feishu.cn/wiki/CNXRw52imiqKTEkKTWxcNVjXntf","submissionUrl":"https://tcnc5bt9avms.feishu.cn/share/base/shrcnpropwePMct2Op25ukb8Eq6","sections":["text"],"thumbnail":"./assets/events/camp-2026-12-26/thumbnail.webp"},{"id":"camp-2026-12-19","title":"12 月 19 日 · 线下 AI 半日营","date":"2026年12月19日","cover":"./assets/events/camp-2026-12-19/photo-01.jpg","summary":"来看看半日营的课堂照片、视频回顾和孩子们的 11 件作品。点击预览卡片即可在线体验。","channelsUrl":"https://weixin.qq.com/sph/AZVBIFQ66z","articleUrl":"","thumbnail":"./assets/events/camp-2026-12-19/thumbnail.webp","photos":[{"src":"./assets/events/camp-2026-12-19/photo-01.jpg","alt":"半日营现场合影","w":1080,"h":810}]},{"id":"camp-2026-11-29","title":"11 月 29 日 · 青少年 AI 一日营","date":"2026年11月29日","cover":"./assets/events/camp-2026-11-29/photo-01.jpg","summary":"一天时间，孩子们从「AI 到底能做什么」开始，到亲手做出能打开、能玩的作品：雷霆战机、Q 版我的世界、3D 忍者对决……每一件都放在本页，点开就能玩。","channelsUrl":"https://weixin.qq.com/sph/AMQ1sVM72V","articleUrl":"","thumbnail":"./assets/events/camp-2026-11-29/thumbnail.webp","photos":[{"src":"./assets/events/camp-2026-11-29/photo-01.jpg","alt":"","w":1600,"h":900}]},{"id":"camp-2026-11-28","title":"11 月 28 日 · 青少年 AI 一日营","date":"2026年11月28日","cover":"./assets/events/camp-2026-11-28/photo-01.jpg","summary":"孩子们用一天时间，把自己的点子做成一件能点开、能玩、能讲清楚的 AI 作品。","channelsUrl":"https://weixin.qq.com/sph/A1JONJyCYA","articleUrl":"","thumbnail":"./assets/events/camp-2026-11-28/thumbnail.webp","photos":[{"src":"./assets/events/camp-2026-11-28/photo-01.jpg","alt":"","w":1200,"h":1600}]},{"id":"camp-2026-11-22","title":"第一期 · 11 月青少年 AI 线下一日营","date":"2026年11月22日","cover":"./assets/events/camp-2026-11-22/photo-15.jpg","summary":"我们的第一期。一天时间，孩子们第一次从「想法」走到一个真的能跑起来的作品。","channelsUrl":"https://weixin.qq.com/sph/AwtVM1OP01","articleUrl":"","thumbnail":"./assets/events/camp-2026-11-22/thumbnail.webp","photos":[{"src":"./assets/events/camp-2026-11-22/photo-01.jpg","alt":"","w":1600,"h":900}]}]
 </script>
     <script id="events-list">
       // Native fragment navigation can wait for unrelated deferred scripts.
@@ -2812,7 +2840,7 @@ return {mount:mountBlueFlutedGlass};})();
 
         function eventCard(event) {
           const href = eventHref(event);
-          const image = event.cover || event.image || '';
+          const image = event.thumbnail || event.cover || event.image || '';
           const item = document.createElement(href ? 'a' : 'div');
           item.className = 'event-item' + (image ? ' has-cover' : '') + (href ? '' : ' is-static');
           if (href) {
@@ -2827,7 +2855,7 @@ return {mount:mountBlueFlutedGlass};})();
           if (image) {
             const cover = document.createElement('img');
             cover.className = 'event-cover';
-            cover.src = image;
+            window.SiteMedia.defer(cover, image);
             cover.alt = `${event.title}封面`;
             cover.loading = 'lazy';
             cover.decoding = 'async';
@@ -2995,7 +3023,7 @@ return {mount:mountBlueFlutedGlass};})();
         <div class="qr-row">
           <div class="qr-card" data-ui>
             <button type="button" class="qr-thumb" data-lightbox="support" aria-haspopup="dialog" aria-label="点击放大许老师客服微信二维码">
-              <img src="./assets/wechat-support-card.jpg" width="888" height="1131" alt="少年创想家许老师的客服微信名片" loading="lazy">
+              <img data-src="./assets/wechat-support-card.jpg" width="888" height="1131" alt="少年创想家许老师的客服微信名片" loading="lazy">
               <span class="qr-hint">点击放大扫码</span>
             </button>
             <div class="qr-copy">
@@ -3006,7 +3034,7 @@ return {mount:mountBlueFlutedGlass};})();
 
           <div class="qr-card" data-ui>
             <button type="button" class="qr-thumb" data-lightbox="channels" aria-haspopup="dialog" aria-label="点击放大视频号二维码">
-              <img src="./assets/shipinhao-card.jpg" width="358" height="480" alt="老师视频号名片，含二维码，点击放大" loading="lazy">
+              <img data-src="./assets/shipinhao-card.jpg" width="358" height="480" alt="老师视频号名片，含二维码，点击放大" loading="lazy">
               <span class="qr-hint">点击放大扫码</span>
             </button>
             <div class="qr-copy">
@@ -3257,16 +3285,16 @@ return {mount:mountBlueFlutedGlass};})();
       </div>
       <div class="poster-pair">
         <a href="./assets/community/365-family-learning.jpg" target="_blank" rel="noopener">
-          <img src="./assets/community/365-family-learning.jpg" width="935" height="1683" alt="查看原图：家庭 AI 学习场景与七项会员权益" loading="lazy" decoding="async">
+          <img data-src="./assets/community/365-family-learning.jpg" width="935" height="1683" alt="查看原图：家庭 AI 学习场景与七项会员权益" loading="lazy" decoding="async">
         </a>
         <a href="./assets/community/365-learning-path.jpg" target="_blank" rel="noopener">
-          <img src="./assets/community/365-learning-path.jpg" width="935" height="1683" alt="查看原图：从学会使用 AI 到动手创作" loading="lazy" decoding="async">
+          <img data-src="./assets/community/365-learning-path.jpg" width="935" height="1683" alt="查看原图：从学会使用 AI 到动手创作" loading="lazy" decoding="async">
         </a>
         <a href="./assets/community/365-seven-day-assistant.jpg" target="_blank" rel="noopener">
-          <img src="./assets/community/365-seven-day-assistant.jpg" width="1280" height="1599" alt="查看原图：7 天搭建专属 AI 学习助手" loading="lazy" decoding="async">
+          <img data-src="./assets/community/365-seven-day-assistant.jpg" width="1280" height="1599" alt="查看原图：7 天搭建专属 AI 学习助手" loading="lazy" decoding="async">
         </a>
         <a href="./assets/community/365-assistant-benefits.jpg" target="_blank" rel="noopener">
-          <img src="./assets/community/365-assistant-benefits.jpg" width="935" height="1683" alt="查看原图：AI 学习助手的六种用途与会员权益" loading="lazy" decoding="async">
+          <img data-src="./assets/community/365-assistant-benefits.jpg" width="935" height="1683" alt="查看原图：AI 学习助手的六种用途与会员权益" loading="lazy" decoding="async">
         </a>
       </div>
     </section>
@@ -5541,6 +5569,7 @@ var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescri
 (() => {
   const el = (id) => document.getElementById(id);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  window.SiteMedia?.observe();
 
   /* LeiBox CardSwap: four real project images, no outer demo frame. */
   function initHeroCardSwap() {
@@ -5553,8 +5582,8 @@ var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescri
       height: 350,
       cards: [
         { title: '卡丁车小游戏 · 第一期学员作品', src: firstImage },
-        { title: '太阳系探索任务 · 第一期学员作品', src: './assets/work-solar-system.jpg' },
-        { title: '拍照背单词卡 · 第一期学员作品', src: './assets/work-word-cards.jpg' },
+        { title: '太阳系探索任务 · 第一期学员作品', src: './assets/work-solar-system.webp' },
+        { title: '拍照背单词卡 · 第一期学员作品', src: './assets/work-word-cards.webp' },
         { title: '下一件作品 · 敬请期待', src: './assets/work-soon.svg' },
       ],
     });
@@ -5693,7 +5722,7 @@ var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescri
       if (!entry.isIntersecting) return;
       observer.disconnect();
       load();
-    }, {rootMargin: ['#events', '#contact'].includes(location.hash) ? '-110px 0px 0px' : '480px 0px'});
+    }, {rootMargin: ['#events', '#contact'].includes(location.hash) ? '-110px 0px 0px' : '100px 0px'});
     observer.observe(section);
   }
 
@@ -5768,7 +5797,12 @@ var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescri
         else link.removeAttribute('aria-current');
       });
     };
-    addEventListener('scroll', update, { passive: true });
+    let scheduled = false;
+    addEventListener('scroll', () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => { scheduled = false; update(); });
+    }, { passive: true });
     addEventListener('resize', update);
     update();
   }

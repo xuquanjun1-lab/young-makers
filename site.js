@@ -1,6 +1,7 @@
 (() => {
   const el = (id) => document.getElementById(id);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  window.SiteMedia?.observe();
 
   /* LeiBox CardSwap: four real project images, no outer demo frame. */
   function initHeroCardSwap() {
@@ -13,8 +14,8 @@
       height: 350,
       cards: [
         { title: '卡丁车小游戏 · 第一期学员作品', src: firstImage },
-        { title: '太阳系探索任务 · 第一期学员作品', src: './assets/work-solar-system.jpg' },
-        { title: '拍照背单词卡 · 第一期学员作品', src: './assets/work-word-cards.jpg' },
+        { title: '太阳系探索任务 · 第一期学员作品', src: './assets/work-solar-system.webp' },
+        { title: '拍照背单词卡 · 第一期学员作品', src: './assets/work-word-cards.webp' },
         { title: '下一件作品 · 敬请期待', src: './assets/work-soon.svg' },
       ],
     });
@@ -153,7 +154,7 @@
       if (!entry.isIntersecting) return;
       observer.disconnect();
       load();
-    }, {rootMargin: ['#events', '#contact'].includes(location.hash) ? '-110px 0px 0px' : '480px 0px'});
+    }, {rootMargin: ['#events', '#contact'].includes(location.hash) ? '-110px 0px 0px' : '100px 0px'});
     observer.observe(section);
   }
 
@@ -228,7 +229,12 @@
         else link.removeAttribute('aria-current');
       });
     };
-    addEventListener('scroll', update, { passive: true });
+    let scheduled = false;
+    addEventListener('scroll', () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => { scheduled = false; update(); });
+    }, { passive: true });
     addEventListener('resize', update);
     update();
   }

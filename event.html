@@ -7,20 +7,2130 @@
   <meta name="theme-color" content="#f7f8fa">
   <title>活动介绍｜少年创想家</title>
   <link rel="icon" href="./assets/brand-wave.png">
-  <link rel="stylesheet" href="./site.css?v=502166140cfe">
-  <script>
-    (() => {
-      const slug = new URLSearchParams(location.search).get('slug');
-      if (!slug || location.protocol === 'file:') return;
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'fetch';
-      link.crossOrigin = 'anonymous';
-      link.href = './data/events/' + encodeURIComponent(slug) + '.json';
-      document.head.append(link);
-    })();
-  </script>
-  <script defer src="./event.js?v=7c9a0777ee04"></script>
+  <style id="event-style">
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #edeef2;
+  --ink: #0b0d12;
+  --muted: #4b5464;
+  --cobalt: #2563eb;
+  --cobalt-dark: #1d4ed8;
+  --cobalt-soft: #e7edfd;
+  --signal: #ff5a1f;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --t-press: 140ms;
+  --t-hover: 200ms;
+  --t-ui: 280ms;
+  --t-reveal: 760ms;
+
+  --gutter: clamp(20px, 4.5vw, 64px);
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Source Han Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--bg);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+main { flex: 1; }
+
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+
+a, button { color: inherit; font: inherit; }
+
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+
+[hidden] { display: none !important; }
+
+::selection { background: var(--cobalt); color: #ffffff; }
+
+:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+
+.frame {
+  width: min(calc(100% - 2 * var(--gutter)), 1280px);
+  margin-inline: auto;
+}
+
+.skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-180%);
+  transition: transform var(--t-ui) var(--ease-out);
+}
+
+.skip:focus { transform: translateY(0); }
+
+/* ============ Header (white, sticky) ============ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(247, 248, 250, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 72px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-mark { flex: none; }
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.6vw, 36px);
+}
+
+.main-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--muted);
+  transition: color var(--t-hover) ease;
+}
+
+.main-nav a:hover,
+.main-nav a[aria-current="location"] { color: var(--ink); }
+
+.main-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 2px;
+  background: var(--cobalt);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--ease-out);
+}
+
+.main-nav a:hover::after,
+.main-nav a[aria-current="location"]::after { transform: scaleX(1); }
+
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+}
+
+.header-cta:hover { background: var(--cobalt); }
+.header-cta:active { transform: scale(0.97); }
+
+.scroll-progress {
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.scroll-progress span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--cobalt);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+section { scroll-margin-top: 78px; }
+
+/* ============ Hero ============ */
+.hero-chapter {
+  padding-block: clamp(40px, 6vw, 96px) clamp(48px, 6vw, 88px);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.hero-title {
+  font-size: clamp(3.25rem, 6.6vw, 6rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.hero-title .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.hero-title [data-line] { display: block; }
+
+.accent-dot { color: var(--cobalt); }
+
+.hero-lead {
+  margin-top: clamp(18px, 2.2vw, 28px);
+  max-width: 34ch;
+  font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin-top: clamp(24px, 3vw, 34px);
+}
+
+.btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--cobalt);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+}
+
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px auto 1px;
+  height: 45%;
+  border-radius: 999px;
+  border-top: 1px solid rgba(255, 255, 255, 0.32);
+  pointer-events: none;
+}
+
+.btn-primary:hover { background: var(--cobalt-dark); }
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--t-hover) ease;
+}
+
+.btn-link:hover { color: var(--cobalt); }
+.btn-link svg { transition: transform var(--t-hover) var(--ease-out); }
+.btn-link:hover svg { transform: translate(2px, -2px); }
+
+/* Hero photo stage */
+.hero-stage {
+  display: grid;
+  gap: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(11, 13, 18, 0.04), 0 14px 36px rgba(20, 30, 50, 0.07);
+}
+
+.hero-card-swap {
+  display: grid;
+  place-items: center;
+  min-height: 350px;
+  background: #f4f4f4;
+}
+
+.hero-photo {
+  margin: 0;
+  overflow: hidden;
+}
+
+.hero-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.16;
+  object-fit: cover;
+}
+
+.hero-caption {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 22px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.hero-caption span:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Live wall (right of hero) */
+.hero-live {
+  border-radius: 24px;
+  background: var(--surface);
+  padding: clamp(20px, 2.6vw, 30px);
+  display: grid;
+  gap: 16px;
+  box-shadow: 0 1px 2px rgba(11, 13, 18, 0.04), 0 14px 36px rgba(20, 30, 50, 0.07);
+}
+
+.live-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+  flex: none;
+}
+
+.live-title { font-weight: 700; }
+
+.live-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-count b { color: var(--ink); font-weight: 700; }
+
+.live-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-height: 208px;
+  align-content: start;
+}
+
+.live-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.live-chip small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.live-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.live-note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* ============ Manifesto ============ */
+.manifesto-chapter { padding-block: clamp(56px, 8vw, 120px); }
+
+.manifesto-inner { display: grid; gap: clamp(36px, 5vw, 64px); }
+
+.split-object-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 40px);
+  flex-wrap: nowrap;
+}
+
+.split-word {
+  font-size: clamp(2.25rem, 6.2vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.split-dot {
+  width: clamp(12px, 1.6vw, 20px);
+  height: clamp(12px, 1.6vw, 20px);
+  border-radius: 50%;
+  background: var(--cobalt);
+  flex: none;
+}
+
+.ink-statement {
+  max-width: 38ch;
+  margin-inline: auto;
+  text-align: center;
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  font-weight: 650;
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+}
+
+.ink-line { color: var(--ink); }
+
+/* ============ Programs ============ */
+.programs-chapter { padding-block: clamp(40px, 6vw, 88px) clamp(48px, 6vw, 96px); }
+
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 20px 48px;
+}
+
+h2 {
+  font-size: clamp(2.25rem, 4.4vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.section-lead {
+  max-width: 36ch;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.program-list {
+  margin-top: clamp(32px, 4.5vw, 56px);
+  position: relative;
+  display: grid;
+}
+
+.list-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 76px;
+  background: var(--cobalt);
+  border-radius: 999px;
+  transition: transform 340ms var(--ease-expo), height 340ms var(--ease-expo);
+  pointer-events: none;
+}
+
+.program-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 18px 26px 26px;
+  border-radius: 16px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--t-ui) ease, transform var(--t-press) var(--ease-out);
+}
+
+.program-row:hover,
+.program-row.is-active { background: var(--surface); }
+.program-row:active { transform: scale(0.995); }
+
+.row-main { display: grid; gap: 6px; min-width: 0; }
+
+.row-title {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  transition: color var(--t-hover) ease;
+}
+
+.program-row:hover .row-title,
+.program-row.is-active .row-title { color: var(--cobalt); }
+
+.row-desc { font-size: 1rem; color: var(--muted); }
+
+.row-side { display: inline-flex; align-items: center; gap: 14px; flex: none; }
+
+.row-status {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  transition: background-color var(--t-hover) ease, color var(--t-hover) ease;
+}
+
+.program-row.is-active .row-status {
+  background: var(--cobalt);
+  color: #ffffff;
+}
+
+.row-arrow {
+  color: var(--muted);
+  transition: transform var(--t-hover) var(--ease-out), color var(--t-hover) ease;
+}
+
+.program-row:hover .row-arrow {
+  transform: translate(3px, -3px);
+  color: var(--cobalt);
+}
+
+/* Detail card */
+.program-stage {
+  margin-top: clamp(28px, 4vw, 44px);
+  position: relative;
+  border-radius: 24px;
+  background: var(--surface);
+  padding: clamp(24px, 3.5vw, 40px);
+  overflow: hidden;
+  display: grid;
+  gap: 18px;
+  box-shadow: 0 1px 2px rgba(11, 13, 18, 0.04), 0 14px 36px rgba(20, 30, 50, 0.07);
+}
+
+.sweep-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--cobalt);
+  transform: translateX(-105%);
+  pointer-events: none;
+}
+
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stage-badge {
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--cobalt);
+}
+
+.stage-status { font-size: 1rem; color: var(--muted); }
+
+.stage-heading {
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.stage-copy { max-width: 46ch; font-size: 1.125rem; color: var(--muted); }
+
+.stage-detail { margin-top: auto; display: grid; }
+
+.detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--surface-2);
+}
+
+.detail-row:last-child { border-bottom: 0; }
+.detail-row span { font-size: 1rem; color: var(--muted); }
+.detail-row strong { font-size: 1rem; font-weight: 650; color: var(--ink); }
+
+/* ============ Capability trio ============ */
+.capability-chapter { padding-block: clamp(24px, 4vw, 56px) clamp(56px, 7vw, 104px); }
+
+.capability-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 36px);
+}
+
+.cap-item {
+  padding-top: 18px;
+  border-top: 3px solid var(--ink);
+  display: grid;
+  gap: 10px;
+}
+
+.cap-item h3 {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.cap-item p {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.cap-fill { color: var(--ink); }
+
+.cap-diagram {
+  width: 100%;
+  height: auto;
+  max-width: 240px;
+}
+
+.draw-path {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+}
+
+.draw-node { opacity: 0; transform-origin: center; }
+
+.cap-check {
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 10px 14px;
+  box-shadow: 0 1px 2px rgba(11, 13, 18, 0.04), 0 10px 28px rgba(20, 30, 50, 0.06);
+}
+
+#cap-check-canvas {
+  display: block;
+  width: 100%;
+  height: 64px;
+}
+
+/* ============ Events ============ */
+.events-chapter { padding-block: clamp(40px, 6vw, 88px); }
+
+.events-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.event-source { margin-top: 12px; font-size: 1rem; color: var(--muted); }
+
+.event-filter {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.filter-pill {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  bottom: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 999px;
+  background: var(--cobalt);
+  transition: transform 340ms var(--ease-expo);
+  pointer-events: none;
+}
+
+.filter-btn {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+}
+
+.filter-btn.is-active,
+.filter-btn:hover { color: #ffffff; }
+.filter-btn:active { transform: scale(0.96); }
+
+.events-photo {
+  margin-top: clamp(32px, 4.5vw, 52px);
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.events-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.2;
+  object-fit: cover;
+}
+
+.events-photo figcaption {
+  padding: 12px 18px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.event-groups {
+  margin-top: clamp(28px, 4vw, 44px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 32px);
+}
+
+.event-groups.is-single { grid-template-columns: minmax(0, 1fr); }
+
+.event-column {
+  padding: clamp(22px, 3vw, 32px);
+  border-radius: 22px;
+  background: var(--surface-2);
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.column-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.column-head h3 { font-size: 1.375rem; font-weight: 750; letter-spacing: -0.025em; }
+.column-note { font-size: 0.9375rem; color: var(--muted); }
+
+.event-list { display: grid; gap: 12px; }
+
+.event-item {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  display: grid;
+  gap: 6px;
+  overflow: hidden;
+  transition: transform var(--t-hover) var(--ease-out), background-color var(--t-hover) ease;
+}
+
+.event-item:hover { transform: translateY(-2px); background: var(--surface-2); }
+.event-item:active { transform: scale(0.99); }
+
+.event-item strong { font-size: 1.125rem; font-weight: 700; }
+
+.event-item small {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.event-item span {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--cobalt);
+}
+
+.empty { font-size: 1rem; color: var(--muted); }
+
+/* ============ Contact ============ */
+.contact-chapter { padding-block: clamp(48px, 6vw, 96px); }
+
+.contact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.copy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+}
+
+.copy-pill:hover { background: var(--cobalt); }
+.copy-pill:active { transform: scale(0.97); }
+.copy-pill.is-copied { background: var(--cobalt); }
+
+.contact-options {
+  margin-top: clamp(28px, 4vw, 44px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.5vw, 28px);
+}
+
+.contact-card {
+  padding: 20px 0 8px;
+  border-top: 3px solid var(--ink);
+  display: grid;
+  gap: 10px;
+}
+
+.contact-card h3 { font-size: 1.375rem; font-weight: 750; letter-spacing: -0.025em; }
+.contact-card p { font-size: 1.0625rem; color: var(--muted); }
+
+/* QR cards */
+.qr-row {
+  margin-top: clamp(28px, 4vw, 44px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 36px);
+}
+
+.qr-card {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.5vw, 28px);
+  padding: clamp(20px, 3vw, 30px);
+  border-radius: 22px;
+  background: var(--surface);
+  flex-wrap: wrap;
+  box-shadow: 0 1px 2px rgba(11, 13, 18, 0.04), 0 10px 28px rgba(20, 30, 50, 0.05);
+}
+
+.qr-thumb {
+  position: relative;
+  display: block;
+  width: clamp(120px, 14vw, 168px);
+  flex: none;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 0;
+  cursor: zoom-in;
+  transition: transform var(--t-hover) var(--ease-out);
+}
+
+.qr-thumb:hover { transform: translateY(-3px); }
+.qr-thumb img { display: block; width: 100%; height: auto; }
+
+.qr-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(11, 13, 18, 0.78);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.qr-copy { flex: 1; min-width: 160px; display: grid; gap: 8px; }
+.qr-copy h3 { font-size: 1.375rem; font-weight: 750; letter-spacing: -0.025em; }
+.qr-copy p { font-size: 1.0625rem; color: var(--muted); }
+
+/* ============ Footer ============ */
+.site-footer {
+  background: var(--surface-2);
+  padding-block: 32px;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+.footer-note { font-size: 0.9375rem; color: var(--muted); }
+
+.back-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+}
+
+.back-top:hover { background: var(--cobalt); color: #ffffff; }
+.back-top:active { transform: scale(0.97); }
+
+/* ============ Dialogs ============ */
+dialog {
+  width: min(92%, 680px);
+  max-height: 82vh;
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: clamp(22px, 4vw, 40px);
+}
+
+dialog::backdrop {
+  background: rgba(11, 13, 18, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+dialog[open] { animation: dialog-in 260ms var(--ease-expo); }
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.dialog-top,
+#article-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dialog-top { margin-bottom: 18px; color: var(--muted); font-size: 0.9375rem; }
+
+dialog h2 { font-size: clamp(1.5rem, 3vw, 2.125rem); }
+
+#article-body {
+  white-space: pre-line;
+  margin-block: 20px;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+audio { width: 100%; margin-bottom: 16px; }
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+}
+
+.ghost:hover { background: var(--cobalt); color: #ffffff; }
+.ghost:active { transform: scale(0.97); }
+
+/* QR lightbox */
+#qr-dialog {
+  width: auto;
+  max-width: 92vw;
+  max-height: 90vh;
+  padding: 16px;
+  text-align: center;
+  cursor: zoom-out;
+}
+
+#qr-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  margin-inline: auto;
+}
+
+.lightbox-close {
+  margin-bottom: 12px;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lightbox-close:hover { background: var(--cobalt); color: #ffffff; }
+
+.lightbox-note { margin-top: 12px; font-size: 0.9375rem; color: var(--muted); }
+
+/* ============ Load choreography (frame-1 readable) ============ */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero-title [data-line] {
+    transform: translateY(105%);
+    animation: line-rise 780ms var(--ease-expo) forwards;
+    animation-delay: calc(60ms + var(--i) * 90ms);
+  }
+
+  .js [data-load] {
+    transform: translateY(12px);
+    animation: load-rise 520ms var(--ease-out) forwards;
+    animation-delay: var(--d, 120ms);
+  }
+}
+
+@keyframes line-rise { to { transform: none; } }
+@keyframes load-rise { to { transform: none; } }
+
+/* ============ Responsive ============ */
+@media (max-width: 960px) {
+  .hero-grid,
+  .section-head,
+  .event-groups,
+  .capability-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .header-inner {
+    flex-wrap: wrap;
+    padding-block: 8px;
+    gap: 6px 14px;
+  }
+
+  .header-cta { display: none; }
+
+  .main-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hero-title { font-size: clamp(2.6rem, 12vw, 4rem); }
+
+  .split-word { font-size: clamp(1.75rem, 8.5vw, 2.75rem); }
+  .split-dot { width: 12px; height: 12px; }
+
+  .contact-options,
+  .qr-row { grid-template-columns: minmax(0, 1fr); }
+
+  .events-photo img { aspect-ratio: 1.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   2026-11-26 refinement: editorial Chinese type, unframed media, real flow
+   ========================================================================== */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./assets/fonts/InstrumentSerif-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --font-display: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", serif;
+}
+
+.hero-title,
+h2,
+.stage-heading,
+.split-word,
+.event-detail-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.hero-title { letter-spacing: -0.035em; }
+.accent-dot { color: var(--ink); }
+
+.hero-english {
+  margin-top: 18px;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.btn-primary,
+.header-cta,
+.copy-pill,
+.back-top:hover,
+.run-work {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.btn-primary:hover,
+.header-cta:hover,
+.copy-pill:hover,
+.copy-pill.is-copied,
+.back-top:hover,
+.run-work:hover {
+  background: #252a35;
+  color: var(--surface);
+}
+
+.btn-primary::before { display: none; }
+.main-nav a::after { background: var(--ink); }
+.scroll-progress span { background: var(--ink); }
+.split-dot { background: var(--ink); }
+.list-indicator { background: var(--ink); }
+.filter-pill { background: var(--ink); }
+.program-row:hover .row-title,
+.program-row.is-active .row-title { color: var(--ink); }
+.program-row.is-active .row-status { background: var(--ink); }
+.program-row:hover .row-arrow { color: var(--ink); }
+
+/* The work stack belongs to the page, not to a demo card. */
+.hero-stage {
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+}
+
+.hero-card-swap {
+  min-height: 350px;
+  background: transparent;
+}
+
+.hero-photo { border-radius: 22px; }
+.hero-caption { display: none; }
+
+/* Program information stays typographic until real details arrive. */
+.program-stage {
+  margin-top: 26px;
+  padding: 26px 0 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 10px;
+}
+
+.stage-copy { max-width: 52ch; }
+.stage-note { font-size: 1rem; color: var(--muted); }
+
+/* Three purpose-built motion illustrations. */
+.cap-visual { position: relative; margin-bottom: 12px; background: transparent; overflow: hidden; }
+.cap-mount { width: 100%; }
+
+.cap-play img { display: block; width: 100%; height: auto; border-radius: 18px; background: var(--surface-2); }
+
+/* Blog-like event rows, each one a real link. */
+.event-groups {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+
+.event-column {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.event-item {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--t-hover) ease, transform var(--t-hover) var(--ease-out);
+}
+
+.event-item:hover {
+  transform: translateX(4px);
+  background: var(--surface-2);
+}
+
+.event-date {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.event-item, .event-item strong, .event-item small { color: var(--ink); }
+.event-content { display: grid; gap: 6px; }
+.event-content strong { font-size: 1.25rem; font-weight: 700; }
+.event-content small { font-size: 1rem; line-height: 1.55; color: var(--muted); }
+.event-item .event-date { color: var(--muted); }
+.event-read { color: var(--ink); }
+
+/* 无外链的活动卡片：不可点，不显示箭头 */
+.event-item.is-static { cursor: default; }
+.event-item.is-static:hover { transform: none; background: var(--surface); }
+.event-item.is-static .event-read { display: none; }
+
+.event-empty {
+  margin: 0;
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Standalone event introduction page. */
+.event-detail {
+  padding-block: clamp(48px, 8vw, 110px);
+  max-width: 860px;
+}
+
+.event-detail-title {
+  margin-top: 28px;
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.event-detail-meta {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.event-detail-summary {
+  margin-top: 30px;
+  max-width: 38ch;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  line-height: 1.55;
+}
+
+.event-detail-body {
+  margin-top: 42px;
+  padding-top: 30px;
+  border-top: 3px solid var(--ink);
+  max-width: 65ch;
+  white-space: pre-line;
+  font-size: 1.125rem;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.event-detail-actions {
+  margin-top: 36px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.event-detail-actions .ghost {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.event-detail-actions .ghost:hover { background: #252a35; }
+
+/* 活动回顾：现场照片墙 + 灯箱 */
+body.is-recap .event-detail { max-width: 1040px; }
+
+body.is-recap .event-detail-title { font-size: clamp(2rem, 3.6vw, 3.25rem); }
+
+body.is-recap .event-detail-summary { max-width: 52ch; }
+
+/* 活动视频：放在照片墙上面，视频号链接用封面卡 + 播放入口 */
+.event-video { margin-top: 36px; }
+
+.event-video video {
+  display: block;
+  width: 100%;
+  border-radius: 18px;
+  background: #000;
+}
+
+.event-video-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #10151f;
+}
+
+.event-video-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.86;
+}
+
+/* 竖版 / 方版封面：完整显示，不裁标题（16:9 框里两侧留深色边） */
+.event-video-card.is-contain img {
+  object-fit: contain;
+  background: #10151f;
+  opacity: 0.9;
+}
+
+.event-video-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0) 42%, rgba(8, 10, 16, 0.74));
+}
+
+.event-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: #12161f;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease;
+}
+
+.event-video-card:hover .event-video-play { transform: translate(-50%, -50%) scale(1.06); }
+
+.event-video-meta {
+  position: absolute;
+  left: 22px;
+  bottom: 18px;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
+.event-video-meta strong { font-size: 1.0625rem; font-weight: 600; }
+.event-video-meta small { font-size: 0.875rem; opacity: 0.88; }
+
+@media (max-width: 600px) {
+  .event-video-play { width: 60px; height: 60px; }
+  .event-video-meta { left: 16px; bottom: 14px; }
+}
+
+/* 照片墙：三列瀑布流（JS 按高度贪心分配，避免 CSS columns 末尾留大片空白） */
+.event-gallery {
+  margin-top: 42px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.event-gallery-col {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.event-gallery figure {
+  margin: 0;
+  break-inside: avoid;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.event-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: transparent;
+  cursor: zoom-in;
+  transition: transform 0.25s ease;
+}
+
+.event-gallery img:hover { transform: scale(1.012); }
+
+.event-lightbox {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(94vw, 1400px);
+  max-height: 92vh;
+  overflow: visible;
+}
+
+.event-lightbox::backdrop {
+  background: rgba(12, 14, 20, 0.84);
+  backdrop-filter: blur(4px);
+}
+
+.event-lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: 86vh;
+  margin: auto;
+  border-radius: 10px;
+}
+
+.event-lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.event-lightbox-close:hover { background: rgba(255, 255, 255, 0.28); }
+
+/* 区块小标题 + 孩子的作品墙 */
+.event-section-head {
+  margin-top: 48px;
+  margin-bottom: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.event-section-kicker {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+.event-section-head h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.event-section-head p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 1rem;
+  max-width: 56ch;
+  line-height: 1.6;
+}
+
+.event-works-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.event-work {
+  display: grid;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.event-work-shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #10151f;
+  border: 1px solid var(--surface-2);
+}
+
+.event-work-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  transition: transform 0.3s ease;
+}
+
+.event-work:hover .event-work-shot img { transform: scale(1.03); }
+
+.event-work-shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0) 50%, rgba(8, 10, 16, 0.6));
+}
+
+.event-work-play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--cobalt);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.event-work:hover .event-work-play { background: var(--signal); }
+
+.event-work-meta {
+  display: grid;
+  gap: 2px;
+  padding: 0 4px;
+}
+
+.event-work-meta strong {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.event-work-meta small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 900px) {
+  .event-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .event-works-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .event-gallery { grid-template-columns: minmax(0, 1fr); }
+  .event-works-grid { grid-template-columns: 1fr; }
+}
+
+.camp-step {
+  margin-top: 32px;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid var(--surface-2);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.camp-step h2 { font-size: 1.5rem; }
+.camp-step p { margin-block: 8px 16px; }
+.camp-step .camp-note { margin-bottom: 0; color: var(--muted); }
+
+.camp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.camp-step label { display: block; margin-bottom: 8px; }
+.camp-step textarea,
+.camp-step input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--surface-2);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.camp-step textarea { resize: vertical; }
+
+@media (max-width: 640px) {
+  .hero-english { margin-top: 12px; }
+  .event-item { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+  .event-date { grid-column: 1 / -1; }
+  .event-content small { font-size: 1rem; }
+  .contact-options { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 活动卡片：日期列固定宽度，正文列占满剩余，避免不同长度的文案把版式推开 */
+.event-item { grid-template-columns: 160px minmax(0, 1fr) auto; align-items: center; }
+.event-item .event-content { text-align: left; }
+
+/* Event covers for the real camp recap. */
+.event-item.has-cover { grid-template-columns: 150px 150px minmax(0, 1fr) auto; align-items: center; }
+.event-cover { grid-row: 1; width: 100%; height: 96px; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
+
+@media (max-width: 640px) {
+  .event-item.has-cover { grid-template-columns: minmax(0, 1fr) auto; }
+  .event-cover { grid-column: 1 / -1; height: auto; aspect-ratio: 16 / 9; }
+}
+
+/* Equal illustration rows keep all three text blocks aligned. */
+.cap-item {
+  grid-template-rows: 240px auto 1fr;
+  align-content: start;
+}
+.cap-visual {
+  height: 240px;
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cap-mount {
+  height: 240px;
+  overflow: hidden;
+}
+.cap-play img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.agent-flow {
+  width: 100%;
+  max-width: 330px;
+  display: grid;
+  gap: 25px;
+  padding: 16px 8px;
+  font-size: 14px;
+}
+.agent-request { font-weight: 650; color: var(--ink); }
+.agent-steps { display: flex; justify-content: space-between; gap: 12px; }
+.agent-steps span { position: relative; padding-top: 12px; border-top: 2px solid currentColor; flex: 1; }
+.agent-result { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; }
+.agent-cursor { width: 5px; height: 5px; border-radius: 50%; background: #2445a6; }
+@media (max-width: 620px) {
+  .cap-item { grid-template-rows: 210px auto 1fr; }
+  .cap-visual, .cap-mount { height: 210px; }
+}
+
+/* Course rows are selectable controls; the community opens its contact image. */
+button.program-row { width:100%; border:0; background:transparent; font:inherit; text-align:left; cursor:pointer; }
+button.program-row:hover, button.program-row.is-active { background:var(--surface); }
+#qr-dialog { cursor:auto; overflow-y:auto; }
+#qr-lightbox-title { font-size:1.2rem; margin:0 0 12px; }
+#qr-dialog img { max-height:55dvh; touch-action:pan-x pan-y pinch-zoom; -webkit-touch-callout:default; user-select:auto; }
+#qr-download { margin:12px auto 0; min-height:44px; }
+
+/* The full brief occupies the same 240px illustration stage as its neighbours. */
+.question-flow { width:100%; max-width:360px; display:grid; gap:28px; padding:12px 8px; font-size:14px; }
+.question-seed { color:var(--ink); font-weight:650; }
+.question-branches { display:flex; justify-content:space-between; gap:10px; position:relative; }
+.question-branches::before { content:""; position:absolute; top:-14px; left:15%; right:15%; height:12px; border-top:1px solid #a9b7db; border-left:1px solid #a9b7db; border-right:1px solid #a9b7db; }
+.question-branches span { flex:1; text-align:center; padding:9px 2px; background:#e9eef9; color:#2445a6; border-radius:4px; }
+.question-goal { color:var(--ink); padding-left:12px; border-left:3px solid #2445a6; line-height:1.6; }
+
+
+.ocean-chapter { padding-block:80px; }
+.ocean-heading { display:flex; justify-content:space-between; align-items:end; gap:32px; margin-bottom:32px; }
+.ocean-heading h2 { font-size:clamp(30px,4.2vw,58px); line-height:1.25; letter-spacing:-.04em; }
+.ocean-heading p { color:var(--muted); font-size:17px; line-height:1.8; }
+#idea-ocean { min-height:480px; overflow:hidden; border-radius:12px; }
+.ocean-bottom { display:flex; justify-content:space-between; align-items:center; gap:24px; padding-top:16px; font-size:14px; color:var(--muted); }
+#brand-intro { position:fixed; inset:0; z-index:1000; isolation:isolate; overflow:hidden; background:#123da6; }
+#brand-intro[hidden] { display:none; }
+#brand-intro-scene { position:absolute; inset:0; pointer-events:none; }
+#brand-intro-scene > [data-motion-surface] { animation:intro-scene-in 240ms ease-out both; }
+@keyframes intro-scene-in { from { opacity:0; } }
+.intro-exit { pointer-events:none; }
+.intro-brand { position:absolute; inset:0; display:flex; justify-content:center; align-items:center; gap:16px; color:white; font-size:clamp(30px,6vw,64px); font-weight:750; text-shadow:0 2px 16px #00244988; pointer-events:none; }
+#intro-skip { position:absolute; right:24px; bottom:max(24px,env(safe-area-inset-bottom)); background:#ffffffdd; padding:12px 24px; border:0; border-radius:30px; color:#12346a; cursor:pointer; }
+@media(max-width:620px) { .ocean-heading{display:block}.ocean-heading p{margin-top:16px}.ocean-chapter{padding-block:48px}.ocean-bottom{align-items:start} }
+
+/* Branch experiment: the brand lines connect the hero to the reading section. */
+.hero-chapter { position:relative; isolation:isolate; overflow:clip; background:#f8f9fc; }
+#hero-wave { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; mask-image:linear-gradient(to right,transparent 15%,#000 65%); }
+.hero-grid { position:relative; }
+.manifesto-chapter { position:relative; background:var(--bg,#f7f8fa); }
+.intro-pending .hero-title [data-line], .intro-pending [data-load] { animation-play-state:paused; }
+.intro-pending .site-header, .intro-pending main { pointer-events:none; }
+#brand-intro { will-change:opacity; }
+.intro-brand { animation:intro-brand-in 600ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes intro-brand-in { from {opacity:0; transform:translateY(10px)} to {opacity:1;transform:none} }
+@media(prefers-reduced-motion:reduce) { .intro-brand {animation:none} }
+
+/* Full-screen ocean hero, with foreground reading and a lower central composer. */
+.hero-chapter { min-height:calc(100svh - 72px); padding:42px 0 260px; background:#f7faff; }
+#idea-ocean { position:absolute; inset:0; min-height:0; border-radius:0; overflow:hidden; z-index:0; }
+.hero-grid { z-index:1; min-height:400px; align-items:center; pointer-events:none; }
+.hero-copy,.hero-stage { pointer-events:auto; }
+.hero-copy { padding-block:18px; background:none; }
+.hero-title { font-size:clamp(52px,6vw,86px); }
+.hero-lead { font-size:18px; max-width:33ch; }
+.hero-stage { background:radial-gradient(ellipse,#f7faffdc 20%,#f7faff00 70%); }
+.capability-chapter { padding-block:80px; }
+.cap-item { grid-template-rows:280px auto auto auto; }
+.cap-visual,.cap-mount { height:280px; }
+.cap-visual { overflow:visible; }
+.cap-feedback { font-size:13px!important; color:var(--muted); margin-top:12px; min-height:40px; }
+@media(max-width:960px) {
+  .hero-chapter { padding:24px 0 56px; }
+  .hero-grid { gap:var(--hero-grid-mobile-gap,230px); }
+  .hero-copy { max-width:550px; }
+  .hero-stage { max-width:550px; width:100%; margin-inline:auto; }
+}
+@media(max-width:620px) {
+  .hero-title { font-size:48px; }
+  .hero-lead { font-size:16px; }
+  .hero-english { font-size:24px; }
+  .hero-copy { padding-block:0; }
+  .hero-card-swap { min-height:290px; }
+  .capability-chapter { padding-block:48px; }
+}
+
+.hero-sticky { position:relative; isolation:isolate; }
+.chapter-seam { height:clamp(150px,14vw,220px); margin-bottom:-1px; color:#e7edfd; pointer-events:none; }
+.chapter-seam svg { display:block; width:100%; height:100%; }
+#seam-fill { fill:currentColor; }
+.seam-wash { fill:#d5e4ff; opacity:.6; }
+.manifesto-chapter { background:transparent; padding:0; position:relative; z-index:2; }
+.manifesto-sheet { background:linear-gradient(180deg,#e7edfd 0,#f7f8fa 92px); padding:4px 0 clamp(56px,8vw,120px); }
+@media (min-width:961px) and (min-height:740px) and (prefers-reduced-motion:no-preference) {
+  .hero-chapter { height:calc(100svh - 72px + 72vh); min-height:0; padding:0; overflow:visible; }
+  .hero-sticky { position:sticky; top:72px; height:calc(100svh - 72px); overflow:hidden; padding:42px 0 24px; }
+  .manifesto-chapter { margin-top:-72vh; }
+  .manifesto-sheet { min-height:72vh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; }
+}
+
+
+/* Match the first rendered artwork to the card that takes over after hydration. */
+.hero-card-swap { position:relative; }
+.hero-card-swap > .hero-photo {
+  position:absolute; top:50%; left:50%; width:min(46%,210px); margin:0;
+  transform:translate(-60%,-48%) rotate(5deg); border:5px solid white;
+  border-radius:14px; box-shadow:0 12px 26px #17295529;
+}
+.hero-card-swap > .hero-photo img { aspect-ratio:4/5; object-fit:cover; display:block; }
+#idea-ocean {
+  background-color:#f7faff;
+  background-image:linear-gradient(#2136560a 1px,transparent 1px),linear-gradient(90deg,#2136560a 1px,transparent 1px);
+  background-size:14px 14px;
+}
+.cap-mount:empty::before {
+  content:""; display:block; width:70%; height:54px; margin:113px auto 0;
+  background:#e8edf5; border-radius:14px;
+}
+
+@media (min-width:961px) and (max-height:739px), (min-width:961px) and (prefers-reduced-motion:reduce) {
+  .hero-chapter { padding-bottom:24px; }
+  .hero-sticky { padding-bottom:220px; }
+}
+
+/* Brand mark in the empty middle of the hero: particles (default) or glass, drawn by components/hero-object.
+   Desktop layout only; the mobile hero fills that space with the composer.
+   Centring is done in layout (negative margins), NOT with the CSS `translate` property: when the GSAP scroll
+   fade first renders it rewrites individual translate/rotate/scale into its own transform, and it only maps
+   `translate:-50%` back to a percent when round(offsetWidth/2) === round(-matrixX). With 26vw widths that
+   check fails for about half of all window widths (e.g. 1280px → 332.8px), the y offset is then treated as
+   plain pixels and the fromTo's `y: 0` drops the mark by half its height once you scroll back to the top. */
+.hero-object { --hero-object-size:clamp(150px,44vw,210px); display:none; }
+/* 粒子包 729 KB，先显示静态品牌图，粒子就绪后淡出，
+   避免首屏那块空一片、等几秒才出现。 */
+.hero-object-poster { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; opacity:.92; transition:opacity 500ms var(--ease-out); }
+.hero-object[data-state="ready"] .hero-object-poster { opacity:0; }
+.hero-object-canvas { display:block; width:100%; height:100%; touch-action:pan-y; opacity:0; transition:opacity 900ms var(--ease-out); }
+.hero-object[data-state="ready"] .hero-object-canvas { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .hero-object:not([data-state="ready"]) .hero-object-poster { animation:mark-float 3.2s ease-in-out infinite alternate; }
+  @keyframes mark-float { from { transform:translateY(4px); } to { transform:translateY(-6px); } }
+  .bfg-unavailable { background:linear-gradient(120deg,#123da6,#388fcb,#081952); background-size:220% 100%; animation:glass-shift 1.4s ease-out forwards; }
+  @keyframes glass-shift { to { background-position:100% 0; } }
+}
+@media (min-width:961px) {
+  .hero-object {
+    --hero-object-size:clamp(260px, 26vw, 380px);
+    display:block; position:absolute; left:50%; top:37%;
+    width:var(--hero-object-size); height:var(--hero-object-size);
+    margin:calc(var(--hero-object-size) / -2) 0 0 calc(var(--hero-object-size) / -2);
+    z-index:1; pointer-events:auto;
+  }
+}
+@media (max-width:960px) {
+  /* 手机端：放在文案和「你想做出什么？」输入框之间，位置由 site.js 按文案高度写进 --composer-mobile-top。
+     居中用左右 auto 外边距，同样不写 transform，避免和 GSAP 的滚动淡出抢属性。 */
+  .hero-object {
+    display:block; position:absolute; left:0; right:0; z-index:2; pointer-events:auto;
+    top:calc(var(--composer-mobile-top, 470px) - var(--hero-object-size) - 40px);
+    width:var(--hero-object-size); height:var(--hero-object-size);
+    margin-inline:auto;
+  }
+}
+
+/* Course details: a quiet editorial extension of the program index. */
+.course-action,.course-consult { justify-self:start; border:0; border-radius:999px; background:#1d49bb; color:#fff; font:inherit; font-weight:650; padding:13px 23px; cursor:pointer; }
+.course-action:hover,.course-consult:hover { background:#123a9d; }
+.course-details { scroll-margin-top:88px; margin-top:28px; }
+.course-panel { overflow:hidden; border-radius:26px; background:#fff; box-shadow:0 14px 45px #1b346011; }
+.course-intro { display:grid; grid-template-columns:1.25fr .75fr; gap:45px; align-items:end; padding:clamp(28px,5vw,72px); background:#eef4ff; }
+.course-intro h3 { margin:10px 0 20px; font-family:var(--font-display,serif); font-size:clamp(2rem,4.4vw,4rem); line-height:1.15; letter-spacing:-.04em; }
+.course-intro p:not(.course-kicker) { max-width:35em; font-size:1.05rem; line-height:1.8; color:#4a5a73; }
+.course-kicker { margin:0; color:#315cba; font-size:.78rem; font-weight:700; letter-spacing:.13em; }
+.course-facts { display:flex; flex-wrap:wrap; gap:10px; }
+.course-facts span { border:1px solid #c1d1ed; border-radius:99px; padding:9px 14px; color:#244477; font-size:.9rem; }
+.course-section-head { display:flex; justify-content:space-between; gap:24px; align-items:end; padding:clamp(32px,5vw,64px) clamp(28px,5vw,72px) 24px; }
+.course-section-head h4,.course-outcome h4,.community-highlight h4 { margin:10px 0 0; font-family:var(--font-display,serif); font-size:clamp(1.65rem,3vw,2.5rem); line-height:1.3; }
+.course-section-head > p { max-width:22em; color:#65738a; line-height:1.7; }
+.lesson-grid,.module-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; margin:0 clamp(28px,5vw,72px) clamp(32px,5vw,64px); background:#e3e9f2; border:1px solid #e3e9f2; }
+.lesson-grid > div,.module-grid > div { background:white; padding:24px; transition:background .25s ease,transform .25s ease; }
+.lesson-grid > div:hover,.module-grid > div:hover { background:#f2f6ff; }
+.lesson-grid span,.module-grid span { color:#4265b5; font-size:.8rem; font-weight:700; }
+.lesson-grid h5,.module-grid h5 { margin:12px 0 8px; font-size:1.03rem; line-height:1.4; }
+.lesson-grid p,.module-grid p { color:#637088; font-size:.95rem; line-height:1.7; }
+.course-outcome { background:#102751; color:#fff; padding:clamp(30px,5vw,65px) clamp(28px,5vw,72px); }
+.course-outcome .course-kicker { color:#9ebfff; }
+.course-outcome > p:not(.course-kicker) { max-width:60em; margin:18px 0; line-height:1.9; color:#d7e4ff; }
+.course-outcome .course-small { font-size:.92rem; }
+.course-outcome .course-consult { background:#fff; color:#163b85; margin-top:8px; }
+.community-highlight { display:grid; grid-template-columns:.7fr 1.3fr; gap:35px; align-items:center; padding:clamp(32px,5vw,65px) clamp(28px,5vw,72px); border-bottom:1px solid #e4ebf6; }
+.community-highlight strong { font-size:clamp(4rem,8vw,7rem); line-height:1; letter-spacing:-.07em; color:#244db3; }
+.community-highlight strong span { font-size:.5em; }
+.community-highlight p:not(.course-kicker) { margin-top:14px; color:#627089; line-height:1.8; }
+.course-poster { margin:0; border-bottom:1px solid #e4ebf6; background:#f6f8fc; }
+.course-poster img { display:block; width:100%; height:auto; }
+.poster-pair { display:grid; grid-template-columns:1fr 1fr; gap:clamp(12px,2vw,28px); padding:clamp(22px,3.4vw,48px) clamp(28px,5vw,72px); }
+.poster-pair img { width:100%; height:auto; display:block; border-radius:14px; box-shadow:0 18px 44px rgba(11,32,73,.14); }
+@media (max-width:720px) { .poster-pair { grid-template-columns:1fr; } }
+.course-poster figcaption { padding:14px clamp(28px,5vw,72px) 22px; font-size:.92rem; color:#627089; line-height:1.8; }
+
+@media(max-width:767px) { .course-intro,.community-highlight { grid-template-columns:1fr; gap:28px; } .course-section-head { display:block; } .course-section-head > p { margin-top:12px; } .lesson-grid,.module-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .lesson-grid > div,.module-grid > div { padding:18px; } }
+@media(max-width:420px) { .lesson-grid,.module-grid { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { .lesson-grid > div,.module-grid > div { transition:none; } }
+
+/* Course pages: a calmer, editorial path through each program. */
+a.program-row { text-decoration:none; color:inherit; }
+@keyframes course-orbit { to { transform:translate(-4%,8%) scale(1.08); } }
+.course-folds { margin:0 clamp(28px,5vw,72px) clamp(40px,6vw,78px); border-top:1px solid #dce5f2; }
+.course-fold { border-bottom:1px solid #dce5f2; }
+.course-fold summary { display:flex; align-items:center; gap:24px; list-style:none; padding:26px 0; cursor:pointer; }
+.course-fold summary::-webkit-details-marker { display:none; }
+.fold-number { color:#5273b7; font-size:.85rem; font-variant-numeric:tabular-nums; min-width:3em; }
+.fold-title { display:grid; gap:5px; flex:1; }
+.fold-title strong { font-size:clamp(1.08rem,1.8vw,1.3rem); }
+.fold-title small { font-size:.91rem; color:#738096; }
+.fold-icon { display:grid; place-items:center; width:36px; height:36px; border:1px solid #ccd9eb; border-radius:50%; font-size:1.3rem; color:#315cba; transition:transform .25s,background .25s; }
+.course-fold[open] .fold-icon { transform:rotate(45deg); background:#edf3ff; }
+.course-fold .lesson-grid,.course-fold .module-grid { margin:0 0 25px; border:0; }
+.course-fold .lesson-grid > div,.course-fold .module-grid > div { background:#f6f9fe; }
+
+[data-detail="community"] .fold-title small { color: #586882; }
+.community-catalog {
+  display: grid;
+  gap: 22px 32px;
+  padding: 4px 0 26px;
+}
+.community-catalog h5 {
+  margin: 0 0 8px;
+  color: #244477;
+  font-size: 1rem;
+}
+.community-lessons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.community-lessons li {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 8px;
+  border-bottom: 1px solid #e4ebf6;
+  color: #354662;
+  line-height: 1.55;
+}
+.community-lessons li > span:first-child {
+  color: #4265b5;
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+.community-catalog > p {
+  margin: 0;
+  color: #4a5a73;
+  line-height: 1.7;
+}
+.community-benefits {
+  padding-inline-start: 1.3em;
+  margin: 18px 0;
+  color: #d7e4ff;
+  line-height: 1.7;
+}
+.community-benefits li + li { margin-top: 7px; }
+.community-posters .poster-pair {
+  align-items: start;
+  padding-top: 0;
+}
+.community-posters .poster-pair a {
+  display: block;
+  border-radius: 14px;
+}
+.community-posters .poster-pair a:focus-visible {
+  outline: 2px solid #244db3;
+  outline-offset: 4px;
+}
+@media (min-width: 768px) {
+  .community-catalog:has(> div + div),
+  .community-benefits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .community-benefits { gap: 7px 30px; }
+  .community-benefits li + li { margin-top: 0; }
+}
+
+html.course-dialog-open { overflow: hidden; }
+#course-dialog {
+  width: min(960px, calc(100% - 40px));
+  max-width: none;
+  max-height: min(86dvh, 900px);
+  border: 1px solid #d4def0;
+  padding: 0;
+  border-radius: 24px;
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 25px 90px #0a1b4555;
+  overflow: hidden;
+}
+#course-dialog[open] { display: flex; flex-direction: column; animation: course-arrive .32s var(--ease-out); }
+#course-dialog::backdrop { background: #101b38a6; backdrop-filter: blur(5px); }
+@keyframes course-arrive { from { opacity: 0; transform: translateY(16px) scale(.985); } }
+.course-dialog-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 15px clamp(18px,4vw,38px);
+  border-bottom: 1px solid #dce5f2;
+  flex: none;
+}
+.course-dialog-bar h2 { font-size: 1.05rem; line-height: 1.4; }
+.course-dialog-bar button { min-height: 44px; padding: 0 14px; border-radius: 30px; background: #eef3fb; white-space: nowrap; }
+.course-dialog-body { overflow: auto; overscroll-behavior: contain; }
+#course-dialog .course-panel { border-radius: 0; box-shadow: none; }
+#course-dialog .course-intro { align-items: center; }
+.course-simple { padding: clamp(24px,5vw,55px); }
+.course-simple p { margin-top: 12px; }
+/* Paid courses share one price block in the overview, before the syllabus. */
+.course-intro .course-facts { margin-top: 18px; }
+.course-price {
+  min-width: 0;
+  align-self: start;
+  padding: 16px;
+  border: 1px solid #cddcf6;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 15px 35px #315b9c16;
+}
+.course-price-label { display: block; margin-bottom: 10px; color: #4b6081; font-size: .9rem; }
+/* The year-round plan has cards instead of a price. */
+.plan-card {
+  min-width: 0;
+  align-self: start;
+  padding: 16px;
+  border: 1px solid #cddcf6;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 15px 35px #315b9c16;
+}
+.plan-card .course-price-label { margin-bottom: 10px; }
+.plan-list { display: grid; gap: 10px; }
+.plan-item { display: grid; gap: 4px; padding: 18px; border: 1px solid #b9cbea; border-radius: 14px; background: #f9fbff; }
+.plan-item strong { font-family: var(--font-display, serif); font-size: 1.6rem; line-height: 1.1; letter-spacing: -.02em; color: #254c99; }
+.plan-item span { color: #4b6081; font-size: .9rem; }
+.plan-note { display: block; margin-top: 12px; color: #6b7a90; font-size: .86rem; line-height: 1.5; }
+.scratch-surface { position: relative; perspective: 750px; }
+.tuition-value {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 128px;
+  border: 1px solid #b9cbea;
+  border-radius: 14px;
+  background: #f9fbff;
+  color: #254c99;
+}
+.tuition-value strong { font-size: clamp(2rem,6vw,3.25rem); line-height: 1.1; letter-spacing: -.04em; }
+.tuition-value span { margin-top: 6px; }
+.scratch-foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  box-shadow: 0 5px 14px #20468430, inset 0 1px #fff;
+  cursor: crosshair;
+  touch-action: none;
+  transform: rotateY(var(--foil-tilt, 0deg));
+  transition: transform .25s ease-out;
+}
+.scratch-skip { min-height: 44px; color: #284d91; text-decoration: underline; text-underline-offset: 4px; }
+.scratch-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 600px) {
+  #course-dialog { width: calc(100% - 20px); max-height: 92dvh; border-radius: 18px; }
+  #course-dialog .course-intro { gap: 18px; padding: 20px; }
+  .course-fold summary { gap: 12px; padding: 20px 0; }
+  .fold-icon { flex: 0 0 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #course-dialog[open] { animation: none; }
+  .scratch-foil, .fold-icon { transition: none; }
+}
+
+/* ============ Mentors ============ */
+.mentors-chapter {
+  padding-block: clamp(44px, 6vw, 96px) clamp(52px, 7vw, 112px);
+}
+
+.mentor-grid {
+  margin-top: clamp(28px, 4vw, 52px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 24px);
+}
+
+.mentor-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #16202c;
+  box-shadow: 0 12px 34px -18px rgba(11, 13, 18, .45);
+  transition: transform var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
+}
+
+/* The two earlier posters have the old mark baked into their top left. */
+.mentor-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 40%;
+  height: 10.6%;
+  background: white url("./assets/mentor-logo.jpg") 12% center / 89% auto no-repeat;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.mentor-card .mentor-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scale(1.001);
+  transform-origin: 50% 32%;
+  transition: transform 1400ms var(--ease-out);
+  will-change: transform;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mentor-card:hover { transform: translateY(-3px); box-shadow: 0 26px 48px -22px rgba(11, 13, 18, .5); }
+  .mentor-card:hover .mentor-portrait { transform: scale(1.045); }
+}
+
+@media (max-width: 940px) {
+  .mentor-grid { grid-template-columns: minmax(0, 540px); justify-content: center; gap: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mentor-card,
+  .mentor-card .mentor-portrait { transition: none; }
+}
+
+.event-video-card.is-bare {
+  background: #f1f0ec;
+  aspect-ratio: auto;
+  min-height: 220px;
+}
+.event-video-card.is-bare::after { content: none; }
+.event-video-card.is-bare .event-video-play {
+  background: #111;
+  color: #fff;
+}
+.event-video-card.is-bare .event-video-meta strong,
+.event-video-card.is-bare .event-video-meta span {
+  color: #111;
+}
+.event-gallery-empty {
+  margin: 1.5rem 0 0;
+  color: #6b6b66;
+  font-size: 0.95rem;
+}
+</style>
+
 </head>
 <body>
   <header class="site-header">
@@ -58,5 +2168,498 @@
       <a class="back-top" data-back-home href="./index.html#events">返回首页</a>
     </div>
   </footer>
+<script id="media-code">
+/* Request offscreen media near the viewport, rather than several screens early. */
+(() => {
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const image = entry.target;
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+      observer.unobserve(image);
+    }
+  }, {rootMargin: '240px 0px'}) : null;
+  function defer(image, src) {
+    image.decoding = 'async';
+    if (!observer) { image.src = src; return; }
+    image.dataset.src = src;
+    image.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    observer.observe(image);
+  }
+  window.SiteMedia = {defer, observe(root = document) {
+    root.querySelectorAll('img[data-src]').forEach(image => defer(image, image.dataset.src));
+  }};
+})();
+</script>
+<script id="event-snapshot" type="application/json">
+{"camp-2026-11-22":{"id":"camp-2026-11-22","title":"第一期 · 11 月青少年 AI 线下一日营","date":"2026年11月22日","cover":"./assets/events/camp-2026-11-22/photo-15.jpg","summary":"我们的第一期。一天时间，孩子们第一次从「想法」走到一个真的能跑起来的作品。","body":"这是我们办的第一期一日营。上午从「AI 能做什么、不能做什么」开始，把想法拆成能做的小项目；下午孩子自己写提示词、改代码、反复试跑，直到作品能打开、按钮有反应。\n\n一天结束，每个孩子都带着自己的作品和一份创作天赋报告回家。","channelsUrl":"https://weixin.qq.com/sph/AwtVM1OP01","articleUrl":"","photos":[{"src":"./assets/events/camp-2026-11-22/photo-01.jpg","alt":"","w":1600,"h":900},{"src":"./assets/events/camp-2026-11-22/photo-02.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-03.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-04.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-05.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-06.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-07.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-08.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-09.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-10.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-11.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-12.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-13.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-14.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-15.jpg","alt":"","w":1600,"h":900},{"src":"./assets/events/camp-2026-11-22/photo-16.jpg","alt":"","w":1600,"h":900},{"src":"./assets/events/camp-2026-11-22/photo-17.jpg","alt":"","w":1600,"h":900},{"src":"./assets/events/camp-2026-11-22/photo-18.jpg","alt":"","w":1600,"h":900},{"src":"./assets/events/camp-2026-11-22/photo-19.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-22/photo-20.jpg","alt":"","w":1200,"h":1600}],"works":[],"sections":["video","text","photos"]},"camp-2026-11-28":{"id":"camp-2026-11-28","title":"11 月 28 日 · 青少年 AI 一日营","date":"2026年11月28日","cover":"./assets/events/camp-2026-11-28/photo-01.jpg","summary":"孩子们用一天时间，把自己的点子做成一件能点开、能玩、能讲清楚的 AI 作品。","body":"上午从「AI 能做什么、不能做什么」开始，把想法拆成能做的小项目；下午自己写提示词、改代码、反复试跑，直到作品能打开、按钮有反应。\n\n现场作品里既有赛车游戏、互动网页，也有自己的小工具。每个孩子都带走了自己的作品和一份创作天赋报告。","channelsUrl":"https://weixin.qq.com/sph/A1JONJyCYA","articleUrl":"","photos":[{"src":"./assets/events/camp-2026-11-28/photo-01.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-28/photo-02.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-28/photo-03.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-28/photo-04.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-28/photo-05.jpg","alt":"","w":1600,"h":1200},{"src":"./assets/events/camp-2026-11-28/photo-06.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-28/photo-07.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-28/photo-08.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-28/photo-09.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-28/photo-10.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-28/photo-11.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-28/photo-12.jpg","alt":"","w":1600,"h":1200}],"works":[{"id":"w01","author":"彭一一","title":"每日英练","cover":"./works/camp-2026-11-28/w01/cover.jpg","url":"./works/camp-2026-11-28/w01/index.html","kind":"html","note":""},{"id":"w02","author":"龚博武","title":"侏罗纪斗兽场","cover":"./works/camp-2026-11-28/w02/cover.jpg","url":"./works/camp-2026-11-28/w02/index.html","kind":"html","note":""},{"id":"w03","author":"谢知益","title":"植物大战僵尸 融合版","cover":"./works/camp-2026-11-28/w03/cover.jpg","url":"./works/camp-2026-11-28/w03/index.html","kind":"zip","note":""},{"id":"w04","author":"澳尼","title":"植物大战僵尸","cover":"./works/camp-2026-11-28/w04/cover.jpg","url":"./works/camp-2026-11-28/w04/index.html","kind":"html","note":""}],"sections":["video","text","works","photos"]},"camp-2026-11-29":{"id":"camp-2026-11-29","title":"11 月 29 日 · 青少年 AI 一日营","date":"2026年11月29日","cover":"./assets/events/camp-2026-11-29/photo-01.jpg","summary":"一天时间，孩子们从「AI 到底能做什么」开始，到亲手做出能打开、能玩的作品：雷霆战机、Q 版我的世界、3D 忍者对决……每一件都放在本页，点开就能玩。","body":"上午从「AI 能做什么、不能做什么」开始，把想法拆成能做的小项目；下午自己写提示词、改代码、反复试跑，直到作品能打开、按钮有反应。\n\n下面六件作品全是当天孩子自己做的：有射击游戏、有 Q 版沙盒世界、有 3D 竞技场，还有一个给娃娃换装的服装设计店。它们不是课件里抄来的模板，而是每个孩子按自己的想法一点点改出来的。\n\n一天结束，每个孩子都带着自己的作品和一份创作天赋报告回家。","channelsUrl":"https://weixin.qq.com/sph/AMQ1sVM72V","articleUrl":"","photos":[{"src":"./assets/events/camp-2026-11-29/photo-01.jpg","alt":"","w":1600,"h":900},{"src":"./assets/events/camp-2026-11-29/photo-02.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-03.jpg","alt":"","w":1600,"h":898},{"src":"./assets/events/camp-2026-11-29/photo-04.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-05.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-06.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-07.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-08.jpg","alt":"","w":1600,"h":1200},{"src":"./assets/events/camp-2026-11-29/photo-09.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-10.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-11.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-12.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-13.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-14.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-15.jpg","alt":"","w":1600,"h":1200},{"src":"./assets/events/camp-2026-11-29/photo-16.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-17.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-18.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-19.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-20.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-21.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-22.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-23.jpg","alt":"","w":1200,"h":1600},{"src":"./assets/events/camp-2026-11-29/photo-24.jpg","alt":"","w":1200,"h":1600}],"works":[{"id":"w01","author":"67","title":"一键打开mc","cover":"./works/camp-2026-11-29/w01/cover.jpg","url":"./works/camp-2026-11-29/w01/index.html","kind":"html","note":""},{"id":"w02","author":"刘祺","title":"雷霆战机","cover":"./works/camp-2026-11-29/w02/cover.jpg","url":"./works/camp-2026-11-29/w02/index.html","kind":"html","note":""},{"id":"w03","author":"yoyo","title":"糖果世界","cover":"./works/camp-2026-11-29/w03/cover.jpg","url":"./works/camp-2026-11-29/w03/index.html","kind":"html","note":""},{"id":"w04","author":"曾子骐","title":"三角洲","cover":"./works/camp-2026-11-29/w04/cover.jpg","url":"./works/camp-2026-11-29/w04/index.html","kind":"html","note":""},{"id":"w05","author":"果果","title":"服装设计店","cover":"./works/camp-2026-11-29/w05/cover.jpg","url":"./works/camp-2026-11-29/w05/index.html","kind":"html","note":""},{"id":"w06","author":"田星柯","title":"火影忍者","cover":"./works/camp-2026-11-29/w06/cover.jpg","url":"./works/camp-2026-11-29/w06/忍者对决3D/index.html","kind":"zip","note":""}],"sections":["video","text","works","photos"]},"camp-2026-12-19":{"id":"camp-2026-12-19","title":"12 月 19 日 · 线下 AI 半日营","date":"2026年12月19日","cover":"./assets/events/camp-2026-12-19/photo-01.jpg","summary":"来看看半日营的课堂照片、视频回顾和孩子们的 11 件作品。点击预览卡片即可在线体验。","channelsUrl":"https://weixin.qq.com/sph/AZVBIFQ66z","articleUrl":"","photos":[{"src":"./assets/events/camp-2026-12-19/photo-01.jpg","alt":"半日营现场合影","w":1080,"h":810},{"src":"./assets/events/camp-2026-12-19/photo-02.jpg","alt":"老师在课堂上介绍 AI 工具","w":1200,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-03.jpg","alt":"老师和学员在课堂上交流","w":1200,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-04.jpg","alt":"老师在电脑前指导学员","w":1200,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-05.jpg","alt":"老师和学员一起查看电脑","w":1200,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-06.jpg","alt":"学员在电脑前听讲","w":1200,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-07.jpg","alt":"学员专注使用电脑","w":1200,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-08.jpg","alt":"学员在课桌前听讲","w":1200,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-09.jpg","alt":"老师在大屏前讲解","w":900,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-10.jpg","alt":"老师在电脑前指导学员","w":911,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-11.jpg","alt":"学员在课堂上操作电脑","w":900,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-12.jpg","alt":"课堂展示物理实验页面","w":1170,"h":658},{"src":"./assets/events/camp-2026-12-19/photo-13.jpg","alt":"老师与学员合影","w":1170,"h":651},{"src":"./assets/events/camp-2026-12-19/photo-14.jpg","alt":"物理实验页面的现场演示","w":1200,"h":1600},{"src":"./assets/events/camp-2026-12-19/photo-15.jpg","alt":"活动现场交流","w":1200,"h":1600},{"src":"./assets/events/camp-2026-12-19/video-frame-01.jpg","alt":"课堂实作全景（视频截图）","w":1600,"h":900},{"src":"./assets/events/camp-2026-12-19/video-frame-02.jpg","alt":"老师讲解 AI 工具（视频截图）","w":1600,"h":900},{"src":"./assets/events/camp-2026-12-19/video-frame-03.jpg","alt":"老师指导学员操作电脑（视频截图）","w":900,"h":1600}],"videoPoster":"./assets/events/camp-2026-12-19/video-poster.jpg","resourcesUrl":"https://tcnc5bt9avms.feishu.cn/wiki/CNXRw52imiqKTEkKTWxcNVjXntf","sections":["video","works","photos"],"galleryHeading":"这半天，他们是这样度过的","worksHeading":"半天做出来的，点开就能体验","worksIntro":"从个人主页、写作练习，到音乐、赛车、方块世界和足球游戏。点击作品预览即可在线体验。","works":[{"title":"韩贝塔主页","cover":"./works/camp-2026-12-19/w01/cover.jpg","url":"https://fanyiedu0624.github.io/han-beita/"},{"title":"小狐作文","cover":"./works/camp-2026-12-19/w02/cover.jpg","url":"https://fanyiedu0624.github.io/xiaohu-zuowen/"},{"title":"星轨钢琴","cover":"./works/camp-2026-12-19/w03/cover.jpg","url":"https://fanyiedu0624.github.io/star-piano/"},{"title":"喵喵甜筒","cover":"./works/camp-2026-12-19/w04/cover.jpg","url":"https://fanyiedu0624.github.io/meow-duet/"},{"title":"纸艺卡丁车","cover":"./works/camp-2026-12-19/w05/cover.jpg","url":"https://fanyiedu0624.github.io/paper-kart/"},{"title":"海滩导弹守卫战","url":"./works/camp-2026-12-19/w06/index.html","cover":"./works/camp-2026-12-19/w06/cover.jpg"},{"title":"方块世界 · 简易版","url":"./works/camp-2026-12-19/w07/index.html","cover":"./works/camp-2026-12-19/w07/cover.jpg"},{"title":"人类 · 我的个人网页","url":"./works/camp-2026-12-19/w08/index.html","cover":"./works/camp-2026-12-19/w08/cover.jpg"},{"title":"方块世界 MiniCraft 2.0","url":"./works/camp-2026-12-19/w09/index.html#fallback","cover":"./works/camp-2026-12-19/w09/cover.jpg"},{"title":"最后一舞 · 2030 世界杯决赛","url":"./works/camp-2026-12-19/w10/index.html","cover":"./works/camp-2026-12-19/w10/cover.jpg"},{"title":"球王梅西 · 个人名片","url":"./works/camp-2026-12-19/w11/index.html","cover":"./works/camp-2026-12-19/w11/cover.jpg"}]},"camp-2026-12-26":{"id":"camp-2026-12-26","title":"12 月 26 日 · 线下 AI 半日营","date":"2026年12月26日","cover":"./assets/events/camp-2026-12-26/cover.webp","href":"./event.html?slug=camp-2026-12-26","sameTab":true,"summary":"少年 AI 创作实验室：学会提问、大胆创造，带回学习空间。点击查看活动介绍、课程课件和作品提交入口。","body":"少年 AI 创作实验室\n让 AI 帮你，把学习变得更有趣。\n\n面向 9—16 岁青少年的 AI 科普与动手创作半日营。一起认识 AI、练习提问，再从自己的想法出发，完成一件可以分享的网页作品。\n\n上课时，点击下方「打开课程课件」跟随老师学习。完成后，点击「提交我的作品」，填写姓名并粘贴作品分享链接，老师就能收到。请先确认分享链接能由其他人打开。","resourcesUrl":"https://tcnc5bt9avms.feishu.cn/wiki/CNXRw52imiqKTEkKTWxcNVjXntf","submissionUrl":"https://tcnc5bt9avms.feishu.cn/share/base/shrcnpropwePMct2Op25ukb8Eq6","sections":["cover","text"]}}
+</script>
+<script id="event-code">
+(() => {
+  const el = (id) => document.getElementById(id);
+  const staticHosting = document.documentElement.hasAttribute('data-static-hosting');
+  const standalone = location.protocol === 'file:' || document.documentElement.hasAttribute('data-standalone-demo');
+  const samples = {
+    recruit: {
+      title: '活动招募 · 页面示例',
+      meta: '页面示例 · 非真实活动',
+      summary: '这里将展示活动主题、流程、适龄范围与参与方式。',
+      body: '这是活动介绍页面的版式示例，并非真实活动。正式内容发布后，这里会显示对应活动的完整介绍，并按实际情况提供报名入口与公众号原文。',
+    },
+    recap: {
+      title: '活动回顾 · 页面示例',
+      meta: '页面示例 · 非真实活动',
+      summary: '这里将汇总现场记录、孩子的作品与活动复盘。',
+      body: '这是活动回顾页面的版式示例，并非真实活动。正式内容发布后，这里会保留同一个活动网址，并补充现场照片、作品介绍与公众号原文。',
+    },
+  };
+
+  if (standalone && !staticHosting) {
+    const inPreview = location.pathname.split('/').includes('preview');
+    document.querySelectorAll('[data-back-home]').forEach((link) => {
+      link.href = inPreview ? './index.html#events' : './site-demo.html#events';
+    });
+  } else if (!staticHosting) {
+    document.querySelectorAll('[data-back-home]').forEach((link) => { link.href = '/index.html#events'; });
+  }
+
+  function httpsUrl(value, host) {
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.username || url.password) return '';
+      if (host && url.hostname !== host) return '';
+      return url.href;
+    } catch { return ''; }
+  }
+
+  function timeLabel(value) {
+    if (!value) return '';
+    return new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric',
+    }).format(new Date(value));
+  }
+
+  function metadata(event) {
+    if (event.cancelled) return '已取消';
+    if (event.postponed) return '时间待定';
+    const now = Date.now();
+    const state = now < event.start ? '即将开始' : now < event.end ? '进行中' : '已结束';
+    const start = timeLabel(event.start);
+    const end = timeLabel(event.end ? event.end - 1 : null);
+    return [state, end && start !== end ? `${start} 至 ${end}` : start].filter(Boolean).join(' · ');
+  }
+
+  /* 照片墙：点击任意一张打开灯箱，原图尺寸查看。 */
+  function openLightbox(src, alt) {
+    const dialog = el('event-lightbox');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    const image = el('event-lightbox-img');
+    image.src = src;
+    image.alt = alt || '';
+    dialog.showModal();
+  }
+
+  /* 视频区放在照片上面：站内 mp4 直接播，只有视频号链接时用封面 + 播放入口，
+     点开新窗口看视频号。 */
+  function renderVideo(event) {
+    const box = el('event-video');
+    if (!box) return '';
+    box.replaceChildren();
+    const poster = event.videoPoster || event.cover || (event.photos?.[0]?.src) || '';
+    const local = typeof event.video === 'string' && event.video.trim() ? event.video.trim() : '';
+
+    if (local) {
+      const player = document.createElement('video');
+      player.controls = true;
+      player.preload = 'metadata';
+      player.playsInline = true;
+      if (poster) player.poster = poster;
+      player.src = local;
+      box.append(player);
+      box.hidden = false;
+      return poster;
+    }
+
+    const channels = httpsUrl(event.channelsUrl, 'weixin.qq.com');
+    if (!channels) {
+      box.hidden = true;
+      return '';
+    }
+    const link = document.createElement('a');
+    link.className = 'event-video-card';
+    link.href = channels;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    if (!poster) link.classList.add('is-bare');
+    if (poster) {
+      const image = document.createElement('img');
+      image.src = poster;
+      image.alt = '';
+      image.loading = 'eager';
+      image.decoding = 'sync';
+      /* 封面不是宽幅（竖版海报、手机截图）时按完整显示，别让 16:9 把标题裁掉。 */
+      const widen = () => {
+        const ratio = image.naturalWidth / image.naturalHeight;
+        if (ratio && ratio < 1.5) link.classList.add('is-contain');
+      };
+      if (image.complete) widen();
+      else image.addEventListener('load', widen, { once: true });
+      link.append(image);
+    }
+    const play = document.createElement('span');
+    play.className = 'event-video-play';
+    play.setAttribute('aria-hidden', 'true');
+    play.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    const meta = document.createElement('span');
+    meta.className = 'event-video-meta';
+    meta.innerHTML = '<strong>观看活动视频</strong><small>视频号 · 点开在微信里继续看</small>';
+    link.append(play, meta);
+    box.append(link);
+    box.hidden = false;
+    return poster;
+  }
+
+  /* 照片墙：三列瀑布流。按 w/h 估算高度、每张放进当前最矮的一列，
+     这样最后一列不会像 CSS columns 那样留出一大片空白。 */
+  let galleryPhotos = [];
+  let galleryEvent = null;
+
+  function galleryColumnCount() {
+    const width = window.innerWidth;
+    if (width <= 560) return 1;
+    if (width <= 900) return 2;
+    return 3;
+  }
+
+  /* 按列高度分照片：保持时间顺序（每列是一段连续的照片），
+     用 DP 找让「最高一列」最矮的切分点——这样末尾不会留出一大块空白。
+     ratio = 高/宽，GAP 是 14px 列间距相对列宽的估算。 */
+  function packColumns(photos, count) {
+    const GAP = 0.035;
+    const n = photos.length;
+    const ratio = photos.map((photo) => (photo.w && photo.h ? photo.h / photo.w : 1.33) + GAP);
+    const prefix = [0];
+    for (let i = 0; i < n; i += 1) prefix.push(prefix[i] + ratio[i]);
+    const sum = (a, b) => prefix[b] - prefix[a];
+    const cols = Math.min(count, n);
+
+    const dp = Array.from({ length: cols + 1 }, () => new Array(n + 1).fill(Infinity));
+    const cut = Array.from({ length: cols + 1 }, () => new Array(n + 1).fill(0));
+    dp[0][0] = 0;
+    for (let k = 1; k <= cols; k += 1) {
+      for (let i = k; i <= n - (cols - k); i += 1) {
+        for (let j = k - 1; j < i; j += 1) {
+          const value = Math.max(dp[k - 1][j], sum(j, i));
+          if (value < dp[k][i] - 1e-9) {
+            dp[k][i] = value;
+            cut[k][i] = j;
+          }
+        }
+      }
+    }
+
+    const bounds = [];
+    let end = n;
+    for (let k = cols; k >= 1; k -= 1) {
+      const start = cut[k][end];
+      bounds.unshift([start, end]);
+      end = start;
+    }
+    return bounds.map(([start, stop]) => ({ items: photos.slice(start, stop) }));
+  }
+
+  function buildGallery(event) {
+    const gallery = el('event-gallery');
+    if (!gallery) return;
+    const count = galleryColumnCount();
+    const columns = packColumns(galleryPhotos, count).map((col) => {
+      const element = document.createElement('div');
+      element.className = 'event-gallery-col';
+      for (const photo of col.items) element.append(galleryFigure(event, photo));
+      return element;
+    });
+    gallery.replaceChildren(...columns);
+    gallery.dataset.columns = String(count);
+  }
+
+  function galleryFigure(event, photo) {
+    const figure = document.createElement('figure');
+    const img = document.createElement('img');
+    window.SiteMedia ? window.SiteMedia.defer(img, photo.src) : (img.src = photo.src);
+    img.alt = photo.alt || `${event.title}现场照片`;
+    if (photo.w && photo.h) {
+      img.width = photo.w;
+      img.height = photo.h;
+      img.style.aspectRatio = `${photo.w} / ${photo.h}`; // 未下载完也占对形状，瀑布流才排得准
+    }
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('click', () => openLightbox(photo.src, img.alt));
+    figure.append(img);
+    return figure;
+  }
+
+  function renderGallery(event, skipSrc = '') {
+    const gallery = el('event-gallery');
+    if (!gallery) return 0;
+    galleryPhotos = (Array.isArray(event.photos) ? event.photos : [])
+      .filter((photo) => photo.src !== skipSrc);
+    galleryEvent = event;
+    gallery.replaceChildren();
+    if (!galleryPhotos.length) {
+      const hint = document.createElement('p');
+      hint.className = 'event-gallery-empty';
+      hint.textContent = '现场照片整理中，稍后补充。';
+      gallery.hidden = false;
+      gallery.append(hint);
+      return 0;
+    }
+    gallery.hidden = false;
+    buildGallery(event);
+    return galleryPhotos.length;
+  }
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    const gallery = el('event-gallery');
+    if (!gallery || gallery.hidden || !galleryPhotos.length) return;
+    if (gallery.dataset.columns === String(galleryColumnCount())) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => buildGallery(galleryEvent || { title: '' }), 200);
+  });
+
+  /* 孩子的作品墙：每张卡是官网托管的作品（works/<场次>/wNN/），整卡点开新窗口直接玩。 */
+  function renderWorks(event) {
+    const works = Array.isArray(event.works) ? event.works.filter((w) => w && w.url) : [];
+    const box = el('event-works');
+    if (box) box.remove();
+    if (!works.length) return null;
+    const section = document.createElement('section');
+    section.className = 'event-works';
+    section.id = 'event-works';
+    section.setAttribute('aria-label', '孩子的作品');
+    const head = document.createElement('div');
+    head.className = 'event-section-head';
+    head.innerHTML = '<span class="event-section-kicker">孩子的作品</span>'
+      + '<h2>一天做出来的，点开就能玩</h2>'
+      + '<p>下面每一个都是当天孩子自己从零写出来的网页，我们把它原样放在官网上。点开就是孩子交付时的样子。</p>';
+    if (event.worksHeading) head.querySelector('h2').textContent = event.worksHeading;
+    if (event.worksIntro) head.querySelector('p').textContent = event.worksIntro;
+    const grid = document.createElement('div');
+    grid.className = 'event-works-grid';
+    for (const work of works) {
+      const link = document.createElement('a');
+      link.className = 'event-work';
+      link.href = work.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      const shot = document.createElement('span');
+      shot.className = 'event-work-shot';
+      if (work.cover) {
+        const img = document.createElement('img');
+        window.SiteMedia ? window.SiteMedia.defer(img, work.cover) : (img.src = work.cover);
+        img.alt = '';
+        img.loading = 'lazy';
+        shot.append(img);
+      }
+      const play = document.createElement('span');
+      play.className = 'event-work-play';
+      play.textContent = '点开玩';
+      shot.append(play);
+      const meta = document.createElement('span');
+      meta.className = 'event-work-meta';
+      const title = document.createElement('strong');
+      title.textContent = work.title || '未命名作品';
+      const author = document.createElement('small');
+      author.textContent = work.author ? `${work.author} 的作品` : '';
+      meta.append(title, author);
+      if (work.note) meta.dataset.note = work.note;
+      link.append(shot, meta);
+      grid.append(link);
+    }
+    section.append(head, grid);
+    return section;
+  }
+
+  /* 按 sections 顺序排列区块（每场可在 JSON 里自定义顺序），缺的不显示。 */
+  function renderSections(event, poster) {
+    const host = el('event-sections');
+    if (!host) return;
+    const cover = event.id === 'camp-2026-12-26' ? document.createElement('img') : null;
+    if (cover) {
+      cover.src = event.cover;
+      cover.alt = '少年 AI 创作实验室：让 AI 帮你，把学习变得更有趣';
+      cover.style.cssText = 'display:block;width:100%;height:auto;margin:24px 0;border-radius:16px;background:#fff';
+    }
+    const blocks = {
+      cover,
+      video: el('event-video'),
+      text: el('event-detail-body'),
+      works: renderWorks(event),
+      photos: el('event-gallery'),
+    };
+    const order = Array.isArray(event.sections) && event.sections.length ? event.sections : ['video', 'text', 'photos'];
+    host.replaceChildren();
+    for (const name of order) {
+      const node = blocks[name];
+      if (!node) continue;
+      if (name === 'text' && !event.body) { node.hidden = true; continue; }
+      if (name === 'text') node.hidden = false;
+      if (name === 'photos') {
+        const head = document.createElement('div');
+        head.className = 'event-section-head';
+        head.innerHTML = '<span class="event-section-kicker">现场</span><h2>这一天，他们是这样度过的</h2>';
+        if (event.galleryHeading) head.querySelector('h2').textContent = event.galleryHeading;
+        host.append(head);
+      }
+      host.append(node);
+    }
+    renderGallery(event, poster);
+  }
+
+  function render(event, real = false) {
+    el('general-event').hidden = false;
+    el('event-detail-title').textContent = event.title;
+    el('event-detail-meta').textContent = real ? (event.date || metadata(event)) : event.meta;
+    el('event-detail-summary').textContent = real
+      ? (event.summary || (event.body ? event.body.slice(0, 120) : '活动介绍待补充。'))
+      : event.summary;
+    el('event-detail-body').textContent = real ? (event.body || '') : event.body;
+    document.title = `${event.title}｜少年创想家`;
+
+    if (!real) {
+      const gallery = el('event-gallery');
+      if (gallery) gallery.hidden = true;
+      const video = el('event-video');
+      if (video) video.hidden = true;
+      return;
+    }
+
+    document.body.classList.add('is-recap');
+    const poster = renderVideo(event);
+    renderSections(event, poster);
+
+    const article = httpsUrl(event.articleUrl, 'mp.weixin.qq.com');
+    const signup = !event.cancelled && !event.postponed && Date.now() < event.start ? httpsUrl(event.signupUrl) : '';
+    const articleLink = el('event-article');
+    const signupLink = el('event-signup');
+    const resources = httpsUrl(event.resourcesUrl);
+    articleLink.hidden = !article && !resources;
+    signupLink.hidden = !signup;
+    if (article || resources) {
+      articleLink.href = article || resources;
+      if (!article) articleLink.textContent = event.id === 'camp-2026-12-26' ? '打开课程课件' : '查看活动资料';
+    }
+    if (signup) signupLink.href = signup;
+    const submission = httpsUrl(event.submissionUrl);
+    if (submission) {
+      const link = document.createElement('a');
+      link.className = 'ghost';
+      link.href = submission;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = '提交我的作品';
+      el('event-detail-actions').append(link);
+    }
+
+    const audio = httpsUrl(event.audioUrl);
+    const player = el('event-detail-audio');
+    player.hidden = !audio;
+    if (audio) player.src = audio;
+  }
+
+  async function readPastEvents() {
+    if (standalone) {
+      try {
+        return JSON.parse(el('offline-past-events')?.textContent || '{}').events || [];
+      } catch { return []; }
+    }
+    try {
+      const response = await fetch('./data/past-events.json', { headers: { Accept: 'application/json' }, signal: window.AbortSignal?.timeout?.(10000) });
+      if (!response.ok) throw new Error('往期活动读取失败');
+      const result = await response.json();
+      return Array.isArray(result.events) ? result.events : [];
+    } catch { return []; }
+  }
+
+  /* 单场详情：data/events/<slug>.json（build-events-from-base.mjs 生成），
+     比首页索引多正文、作品和区块顺序；没有就退回索引里的精简版。 */
+  async function readDetail(slug) {
+    if (standalone) return null;
+    try {
+      const response = await fetch(`./data/events/${encodeURIComponent(slug)}.json`, { headers: { Accept: 'application/json' }, signal: window.AbortSignal?.timeout?.(10000) });
+      if (!response.ok) return null;
+      return await response.json();
+    } catch { return null; }
+  }
+
+  async function load() {
+    const params = new URLSearchParams(location.search);
+    const sample = params.get('sample');
+    if (sample && samples[sample]) {
+      render(samples[sample]);
+      return;
+    }
+    const pathMatch = location.pathname.match(/\/events\/([^/]+)\/?$/);
+    const slug = params.get('slug') || (pathMatch ? decodeURIComponent(pathMatch[1]) : '');
+    if (!slug) {
+      render(samples.recap);
+      return;
+    }
+
+    let cached = null;
+    try { cached = JSON.parse(el('event-snapshot')?.textContent || '{}')[slug]; } catch {}
+    if (cached?.id === slug) {
+      render(cached, true);
+      return;
+    }
+    const detail = await readDetail(slug);
+    if (detail?.id === slug) {
+      render(detail, true);
+      return;
+    }
+
+    const past = await readPastEvents();
+    const history = past.find((item) => item.id === slug);
+    if (history) {
+      render(history, true);
+      return;
+    }
+
+    if (staticHosting) {
+      el('event-detail-title').textContent = '暂时找不到这个活动';
+      el('event-detail-meta').textContent = '内容不可用或活动尚未发布';
+      el('event-detail-summary').textContent = '请返回活动列表查看当前公开的内容。';
+      el('event-detail-body').textContent = '';
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/events', { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('活动读取失败');
+      const result = await response.json();
+      const event = Array.isArray(result.events) ? result.events.find((item) => item.id === slug) : null;
+      if (!event) throw new Error('活动不存在');
+      render(event, true);
+    } catch {
+      el('event-detail-title').textContent = '暂时找不到这个活动';
+      el('event-detail-meta').textContent = '内容不可用或活动尚未发布';
+      el('event-detail-summary').textContent = '请返回活动列表查看当前公开的内容。';
+      el('event-detail-body').textContent = '';
+    }
+  }
+
+  const lightbox = el('event-lightbox');
+  if (lightbox) {
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) lightbox.close();
+    });
+  }
+  el('event-lightbox-close')?.addEventListener('click', () => lightbox?.close());
+
+  load();
+})();
+</script>
 </body>
 </html>

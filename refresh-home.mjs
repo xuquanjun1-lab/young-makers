@@ -1,15 +1,14 @@
-import {readFileSync, writeFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
+import {readFileSync, writeFileSync, readdirSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const original = read('index.html');
 let html = original;
 function embed(id, text) {
-  const tag = id === 'critical-style' ? 'style' : 'script';
+  const tag = id.endsWith('style') ? 'style' : 'script';
   const pattern = new RegExp('(<'+tag+' id="'+id+'"[^>]*>)[\\s\\S]*?(</'+tag+'>)');
   if (!pattern.test(html) || text.toLowerCase().includes('</'+tag)) throw Error(id);
-  if (tag === 'script' && id !== 'past-snapshot') new Function(text);
+  if (tag === 'script' && !id.endsWith('snapshot')) new Function(text);
   html = html.replace(pattern, (_, open, end) => open+'\n'+text.replace(/[ \t]+$/gm,'').trim()+'\n'+end);
 }
 
@@ -23,6 +22,7 @@ for (const name of ['hero-mark', 'hero-preview']) {
 
 const css = read('site.css');
 embed('critical-style', css);
+embed('media-code', read('media.js'));
 embed('glass-code', read('components/blue-glass/bundle.js'));
 // The canvas already supports system monospace. Skip the two embedded webfonts.
 const ocean = read('components/ascii-sharks/bundle.js').replace(/@font-face\{font-family:AsciiOcean[^}]+\}/g,'');
@@ -35,8 +35,17 @@ const events = JSON.parse(read('data/past-events.json')).events;
 const cards = events.map(({photos,works, ...event}) => ({...event,photos:photos?.slice(0,1)}));
 embed('past-snapshot', JSON.stringify(cards).replace(/</g,'\\u003c'));
 const detail = read('event.html');
-const hash = createHash('sha256').update(css).digest('hex').slice(0,12);
-const next = detail.replace(/site\.css\?v=\w+/, 'site.css?v='+hash);
+const homepage = html;
+html = detail;
+embed('event-style', css);
+embed('media-code', read('media.js'));
+const details = Object.fromEntries(readdirSync(new URL('data/events/', import.meta.url))
+  .filter(name => /^camp-\d{4}-\d{2}-\d{2}\.json$/.test(name))
+  .map(name => { const event = JSON.parse(read('data/events/'+name)); return [event.id, event]; }));
+embed('event-snapshot', JSON.stringify(details).replace(/</g, '\\u003c'));
+embed('event-code', read('event.js'));
+const next = html;
+html = homepage;
 if (process.argv.includes('--check')) {
   if (html !== original || detail !== next) throw Error('Run node refresh-home.mjs');
 } else {
@@ -44,3 +53,4 @@ if (process.argv.includes('--check')) {
   writeFileSync(new URL('event.html', import.meta.url), next);
 }
 console.log('Homepage (gzip):', gzipSync(html).length, 'bytes');
+console.log('Activity page (gzip):', gzipSync(next).length, 'bytes');

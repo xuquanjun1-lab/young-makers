@@ -14,7 +14,8 @@
       "submissionUrl": "https://tcnc5bt9avms.feishu.cn/share/base/shrcnpropwePMct2Op25ukb8Eq6",
       "sections": [
         "text"
-      ]
+      ],
+      "thumbnail": "./assets/events/camp-2026-12-26/thumbnail.webp"
     },
     {
       "id": "camp-2026-12-19",
@@ -133,7 +134,8 @@
           "w": 900,
           "h": 1600
         }
-      ]
+      ],
+      "thumbnail": "./assets/events/camp-2026-12-19/thumbnail.webp"
     },
     {
       "id": "camp-2026-11-29",
@@ -288,7 +290,8 @@
           "w": 1200,
           "h": 1600
         }
-      ]
+      ],
+      "thumbnail": "./assets/events/camp-2026-11-29/thumbnail.webp"
     },
     {
       "id": "camp-2026-11-28",
@@ -371,7 +374,8 @@
           "w": 1600,
           "h": 1200
         }
-      ]
+      ],
+      "thumbnail": "./assets/events/camp-2026-11-28/thumbnail.webp"
     },
     {
       "id": "camp-2026-11-22",
@@ -502,7 +506,8 @@
           "w": 1200,
           "h": 1600
         }
-      ]
+      ],
+      "thumbnail": "./assets/events/camp-2026-11-22/thumbnail.webp"
     }
   ]
 }
