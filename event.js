@@ -288,7 +288,14 @@
   function renderSections(event, poster) {
     const host = el('event-sections');
     if (!host) return;
+    const cover = event.id === 'camp-2026-12-26' ? document.createElement('img') : null;
+    if (cover) {
+      cover.src = event.cover;
+      cover.alt = '少年 AI 创作实验室：让 AI 帮你，把学习变得更有趣';
+      cover.style.cssText = 'display:block;width:100%;height:auto;margin:24px 0;border-radius:16px;background:#fff';
+    }
     const blocks = {
+      cover,
       video: el('event-video'),
       text: el('event-detail-body'),
       works: renderWorks(event),
@@ -344,9 +351,19 @@
     signupLink.hidden = !signup;
     if (article || resources) {
       articleLink.href = article || resources;
-      if (!article) articleLink.textContent = '查看活动资料';
+      if (!article) articleLink.textContent = event.id === 'camp-2026-12-26' ? '打开课程课件' : '查看活动资料';
     }
     if (signup) signupLink.href = signup;
+    const submission = httpsUrl(event.submissionUrl);
+    if (submission) {
+      const link = document.createElement('a');
+      link.className = 'ghost';
+      link.href = submission;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = '提交我的作品';
+      el('event-detail-actions').append(link);
+    }
 
     const audio = httpsUrl(event.audioUrl);
     const player = el('event-detail-audio');
