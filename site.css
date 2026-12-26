@@ -2121,3 +2121,8 @@ html.course-dialog-open { overflow: hidden; }
 }
 
 .event-work-title-preview { display:block; padding:32px 24px 60px; font-size:clamp(22px,3vw,32px); line-height:1.35; color:#fff; position:relative; z-index:1; overflow-wrap:anywhere; }
+
+.event-work-shot-unavailable { background:#edf2fb; }
+.event-work-shot-unavailable::after { display:none; }
+.event-work-shot-unavailable .event-work-title-preview { color:#253754; padding-bottom:12px; }
+.event-work-preview-status { display:block; padding:0 24px 54px; color:#52627a; position:relative; z-index:1; }

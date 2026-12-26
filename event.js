@@ -257,7 +257,7 @@
       link.target = '_blank';
       link.rel = 'noopener';
       const shot = document.createElement('span');
-      shot.className = 'event-work-shot';
+      shot.className = 'event-work-shot' + (work.cover ? '' : ' event-work-shot-unavailable');
       if (work.cover) {
         const img = document.createElement('img');
         window.SiteMedia ? window.SiteMedia.defer(img, work.cover) : (img.src = work.cover);
@@ -270,6 +270,12 @@
         label.className = 'event-work-title-preview';
         label.textContent = work.title || '网页作品';
         shot.append(label);
+        if (work.previewStatus) {
+          const status = document.createElement('small');
+          status.className = 'event-work-preview-status';
+          status.textContent = work.previewStatus;
+          shot.append(status);
+        }
       }
       const play = document.createElement('span');
       play.className = 'event-work-play';
