@@ -265,9 +265,15 @@
         img.loading = 'lazy';
         shot.append(img);
       }
+      if (!work.cover) {
+        const label = document.createElement('strong');
+        label.className = 'event-work-title-preview';
+        label.textContent = work.title || '网页作品';
+        shot.append(label);
+      }
       const play = document.createElement('span');
       play.className = 'event-work-play';
-      play.textContent = '点开玩';
+      play.textContent = work.linkLabel || '点开玩';
       shot.append(play);
       const meta = document.createElement('span');
       meta.className = 'event-work-meta';
