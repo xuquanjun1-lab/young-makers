@@ -23,7 +23,7 @@
         const returning = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
         let seen = false;
         try { seen = sessionStorage.getItem('youngmakers-intro') === 'seen'; } catch {}
-        if (!seen && !reduced && !returning && (!location.hash || location.hash === '#top')) {
+        if (new URLSearchParams(location.search).get('intro') === '1' && !seen && !reduced && !returning && (!location.hash || location.hash === '#top')) {
           document.documentElement.classList.add('intro-pending');
         }
       } catch {}
@@ -53,8 +53,7 @@
   }};
 })();
 </script>
-  <link rel="preload" as="script" fetchpriority="low" href="./components/hero-object/bundle.js?v=0eb75c2c719c">
-  <style id="critical-style">
+<style id="critical-style">
 :root {
   --bg: #f7f8fa;
   --surface: #ffffff;
@@ -1155,7 +1154,7 @@ audio { width: 100%; margin-bottom: 16px; }
    ========================================================================== */
 @font-face {
   font-family: "Instrument Serif";
-  src: url("./assets/fonts/InstrumentSerif-Italic.ttf") format("truetype");
+  src: url("./assets/fonts/InstrumentSerif-Italic.woff2") format("woff2");
   font-style: italic;
   font-weight: 400;
   font-display: swap;
@@ -2183,10 +2182,18 @@ html.course-dialog-open { overflow: hidden; }
 .event-work-shot-unavailable::after { display:none; }
 .event-work-shot-unavailable .event-work-title-preview { color:#253754; padding-bottom:12px; }
 .event-work-preview-status { display:block; padding:0 24px 54px; color:#52627a; position:relative; z-index:1; }
+
+/* Immediate interaction examples without a framework download. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.practice-composer,.practice-effort{display:flex;align-items:center;justify-content:center;padding:16px;width:100%;height:100%;min-height:240px}
+.practice-composer form{width:100%;max-width:400px;border:1px solid #e0e4eb;border-radius:22px;background:#fff;padding:16px;box-shadow:0 8px 24px #18365a08}
+.practice-composer textarea{width:100%;resize:vertical;min-height:82px;max-height:150px;border:0;outline-offset:4px;background:transparent;font:inherit;font-size:14px;color:var(--ink)}
+.practice-tools{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}
+.practice-tools button{width:34px;height:34px;border:0;border-radius:50%;background:var(--ink);color:#fff;font-size:23px;cursor:pointer}
+.practice-effort{flex-direction:column;gap:14px;align-items:stretch;max-width:280px;margin:auto}
+.practice-effort label{font-size:13px;font-weight:600}.practice-effort input{width:100%;accent-color:var(--cobalt);cursor:pointer}
+.practice-stops{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 </style>
-  <script defer src="./course.js?v=43bb4ec905b0"></script>
-  <script defer fetchpriority="low" src="./assets/gsap.min.js?v=92bb9a96476f"></script>
-  <script defer fetchpriority="low" src="./assets/ScrollTrigger.min.js?v=b0b14d67b55b"></script>
 </head>
 <body>
   <script id="glass-code">
@@ -2563,7 +2570,7 @@ return {mount:mountBlueFlutedGlass};})();
 
   <header class="site-header" id="site-header">
     <div class="header-inner frame">
-      <a class="brand" href="#top"><img class="brand-mark" src="./assets/brand-wave.png" width="26" height="25" alt="">少年创想家</a>
+      <a class="brand" href="#top"><img class="brand-mark" src="data:image/webp;base64,UklGRggKAABXRUJQVlA4WAoAAAAQAAAAUQAATwAAQUxQSBABAAABcNw2kiN1/knv+auW6uwrIhxIkho3YCcUSlW4tMAX5vfh4xlLhieSevTc1CNmI7APX1VxHBmJiouNIWlCZOI9ScLOvoPh4Mwn3lvs9WpHlowj+RbikivYcAZpqgQPwuQqiM3VNNugVmho0zPEaYBn4woBcTUuJdqNTCHsRjL2puQxTJqHwGgkgvMq4yLaR3Xu1/TyLr4k3B+lcN+jaBvB5bm9IKAtR3015E9T0kg4w/YO9bFxGdwo4Kemd3AZ8rC3rHfM8N1oapoHUZbSqvVSQ/s3oimT6panPg36UybED/+mQ0MuBT7a7fqbC7joVoabCBeoTsJ46M1E4o4yhpDb1TDGFqFiZJM9+j21aP4yPFZQOCDSCAAAsCoAnQEqUgBQAD4xFIhCoiEhGIsGkCADBLYAYQLG7D8+fnH5OextWv65+CvyH6SoqHcpzHfB71C/kr/re4B+iv+R/nftD/2nrA/lf+u9QH82/w/7h++Z6R//j6hP+R6iv0APLi9mv91/Si//+ac+dfva+79Jf589v8qtjBZg/BnQO/kn+D4MXOv8J6BHqz85/2P9q5FOOr+h+Cn4L6jvopfzH/Y8wf4//fv+x7gf8q/o//K9cD2O/sz7Dv7Vf/8sT5qYBW5yDAWM2UY+g2u8ZLoti4b9e5C7ALu+0oVPgob3g7Z6FPBTSMbxdA1dqS2hwU71Mi/r6TrB3ByQuKB/xVw0fsF8cRY5pwAok4H358wxsLnn74Gmi2te7c7b1+s3ezzJDyNslc8oXZbnRZl2aUfgjeUc+y8S+gbRyrLUGOU8KyP+97/X3C/eP6auCQeoxzjKETPMxUTs7nFwHgAA/u814clLSvL1NmkHk7YxWeHWFzfbPP5G9m9KArQArj5quHHT/KYfofOb5UOJ5Q60TjVfL65zmzJ/Pm5tE4Z/MfNYlPoU9G6dq3RxFhMNnDxWi1oRnCTUDZIZP2JLg5h8RlmdUSGxJ4sL1kS0tn5WxFU3wPfapqQ18lPv+vDHoEF1gVEIoxRXJxnlJ1WZoKA+o2BkRyUWwrpL9iRF4X3d1P+ijCeUNbAiGutm+9t14wLxr9fd8/bGXQ3pIH2yNjpX3wN6IqqwKj5aoqiE/K7pVywKOH//mMSpA/d7DDvuTHzWpFUS4W3l563GCxHfNnCvFKyPnWNzJB60nIvoQdOHg9ksFB+qS/iThohfnvZsy8j2e2tLqQSBnd8ZBfoT+/xkAX7849WN/8Jt55/qPlhh53UAeSdar2qKhOKQvoP7yjzuiUrR681ul7Tn+s1sTWanVNwPExpOMGX5/wFFxiPcZP05x296/i2bzC1LyWQeTY8w/e8Fdj96JAZBXvIRrofmn+qIDtD8fr1x8rNmqe5qTJKfD5p/7TBy1UtUomAcGz+iyNBIrqvdueJJGkEeHdxJFFmAtjjbjWbO0bnivUscm58SrhpWgjbEuA6ia4GfrJ4FhXVGd8mLQS3Z3Vk6b5fKjJiLurZHAx70EbXrbhUX28wectcUgD8IjJnSenkjIqirV/NGqIbMvX1rD4Z7cTuHhQJwdXM7hG3xQ2FrRZtY+BlSnHLKP17bA8uCCPftTfUlfTYWg6J5dtPEZPTA53CMgpsT5dCdaMOZ262Yys28LhmJ10hT3H88ATmyiYuotxCEszpyewgSKX4yuorJo1/CRBJtDZWNlCJxxHnUEeMql/d69EyV0rlPCIgwACGGmrcDekUkJfypV0dRxee4+vwbja79xuy7Xv0wHTClEdp7OcRQ2v2HSfsaFSlmm6zMKsdYMgA9ZYnG3vyUo0DLwF+PefSy24LOEz+yW15t/P6dtjWKZZzAN9KvXAACXI5OBRtQnFxIAIzgNGc0cbxmk9dtmDfwKQ4xgvpZocV2feraX2/z472tBLua+sXM4fzrkrh+iLSg/j+vIJ/x4ApVzhQoIiRFuqBJfm8OIyH7dobG/3yt5q5BQ+Vkkc19XSzSwQ5bLJuqUxMlxKKIe4dhuk08/DVgbJEKYXKZ9QgopLforLGr1ZH42nAHppbNhQhnim+AySRQ5ft7/9FRFq4WbVkhcVm/h/qwIUxuo5EI6yYg/9Tioc8ezfE4PmtDLVQU7oINrNlXxHvofJ/68+w6ArLVQ08+5dzMXuBQaJyRPH6mNy0jkoZt9kWDklMdxL+zvKzTNNQaOvFkXiz3tDuEEofboosz83F/jQWjgRP+n4PFBLv1zd2K0mUiKX/VuliTDHUwzn7+KkOn7C9so/RYIUb/g8TK/uRdrPAvM23Ezu5sQAP/DLuT3d0+MP6l2zGMhj7XNDGrowOBdm6oLTtL9VJmIyWpJss8C4kyCeOpVdks+XBuYBOh4oNRXt7Fom/jGvsj1bPz/BnWDf0tJ2Qimu3yZ3kuH2uaQcfoUjoS+mOKG8b+3QHz+n30uhyceT/CzGbAsc6UVISuyPewYUsEpO4YzGv8iu89vYnm4EPSWVNibTeBYMxDELIeahTfPrZVsDws3Jh0LTJDDP7iJVFoVGI7MJUq5NaLQVcA38niCIun/KuuyGTvwGGm7kv/chd7GgHV73FhRUug9elalOzBGTDLNXgnZnY7xU7MovRYDv49gWTfU8x2DmjSeq+jcUksZO2eTGxElEugow+PJ3Rr5IwUDi/uEOyTzL/ZQkSoi9RSQZhyVHUL4ckhrZVCKn5913fvx/Id3fTmFUJQAiv6kYEgmWoyjNpADkV0tU5h3RQMkHedH55yVPbUzRCgHHqcubZP1zdfT5NTAVNQm/qVBn8cMbD64e8bVf0y3kOVPIDWgIxlnfk8bksIw9iRuFADW/QeKX0EL1BsAu6LWf07ZcYRYfI+z7NUKGC9GCzLLP+SUHgig+8vF34xjDc1Dfplfk2iZMM2JDdrSGfXHh6FlfaEJdqwSZTmu3MpdcK2KIflUa24Ua6crpX2173PJM/95Ga1jfb9VcZfYCIDC3JopU1s3J3FrxPEvPFUfaQlmlDvVG+xf3eRqHiq4SDWIq1NB7ezD1Eq+TWl2HGbguao5s0wJxZpbFc86/i6krJ1lgslNKDcwxjP/bYl5BQCsN80QNXbDrIJmtGXeTsOYcFEWskmzmDMKOOly/fXdGfYl2lGuHfaff3Gfz+U6CQjAIKtgrIpRXXNuZrABcecgPF/EK/qwy1RBq2ipc75ihyFIj3rTOEtjriyGKAQyct7Vx6RXiCAvAHe+3bfvslY9mHHRU+0jFUEeMGx3H0TNG+P+XhzNWcdpXE682uk3acl94+quQ2WY+jUfnZ2a+IC+KlnFzfSOPaURl2z1IIS/Lv4qrqU9eA1v/udn/7cdlfBXKztNyQsLOnzbzfcx4DH93af+Jtn+KcgYA4/f1VCYLK7WXVLVw2FcIM9qRBIHwvl/0kwWQAAAAA=" width="26" height="25" alt="">少年创想家</a>
       <nav class="main-nav" aria-label="主导航">
         <a href="#top" aria-current="location">首页</a>
         <a href="#programs">课程</a>
@@ -2750,13 +2757,13 @@ return {mount:mountBlueFlutedGlass};})();
     <section class="capability-chapter" aria-label="从想法到作品的三个步骤">
       <div class="frame capability-strip">
         <div class="cap-item">
-          <div class="cap-visual"><div class="cap-mount" id="cap-composer" data-agent-src="./components/deep-agent/bundle.js?v=9276fdec21e0"></div></div>
+          <div class="cap-visual"><div class="cap-mount practice-composer" id="cap-composer"><form id="practice-form"><label class="sr-only" for="practice-idea">写下你想做的小工具</label><textarea id="practice-idea" placeholder="你想做什么？" rows="3" maxlength="1000" required></textarea><div class="practice-tools"><span>创作练习</span><button type="submit" aria-label="发送创作想法">↑</button></div></form></div></div>
           <h3>提出真问题</h3>
           <p>从孩子自己的好奇心出发，学会把模糊念头拆成清晰目标。</p>
           <p class="cap-feedback" id="cap-feedback" role="status">交互示例 · 试着写下你想做的小工具。</p>
         </div>
         <div class="cap-item">
-          <div class="cap-visual"><div class="cap-mount" id="cap-effort"></div></div>
+          <div class="cap-visual"><div class="cap-mount practice-effort" id="cap-effort"><label for="practice-depth">推理强度</label><input id="practice-depth" type="range" min="0" max="2" value="1" step="1" aria-valuetext="中度"><div class="practice-stops"><span>简单</span><span>中度</span><span>深度</span></div></div></div>
           <h3>指挥智能体</h3>
           <p>把要求讲给 AI 智能体，观察结果、发现偏差并亲手修正。</p>
           <p class="cap-feedback" id="effort-feedback" role="status">拖动滑块，体验不同的思考强度。</p>
@@ -2806,11 +2813,14 @@ return {mount:mountBlueFlutedGlass};})();
       </div>
     </section>
 
+    <script id="upcoming-snapshot" type="application/json">
+{"generatedAt":"2026-11-27T12:17:44.302Z","source":"feishu-cli","count":0,"events":[]}
+</script>
     <script id="past-snapshot" type="application/json">
 [{"id":"camp-2026-12-26","title":"12 月 26 日 · 线下 AI 半日营","date":"2026年12月26日","cover":"./assets/events/camp-2026-12-26/photo-34.webp","href":"./event.html?slug=camp-2026-12-26","sameTab":true,"summary":"回顾 12 月 26 日 AI 半日营：观看活动视频，体验孩子们的 26 件作品，浏览 34 张课堂现场照片。","body":"少年 AI 创作实验室\n让 AI 帮你，把学习变得更有趣。\n\n面向 9—16 岁青少年的 AI 科普与动手创作半日营。一起认识 AI、练习提问，再从自己的想法出发，完成一件可以分享的网页作品。\n\n上课时，点击下方「打开课程课件」跟随老师学习。完成后，点击「提交我的作品」，填写姓名并粘贴作品分享链接，老师就能收到。请先确认分享链接能由其他人打开。","resourcesUrl":"https://tcnc5bt9avms.feishu.cn/wiki/CNXRw52imiqKTEkKTWxcNVjXntf","submissionUrl":"https://tcnc5bt9avms.feishu.cn/share/base/shrcnpropwePMct2Op25ukb8Eq6","sections":["text"],"thumbnail":"./assets/events/camp-2026-12-26/group-thumbnail.webp"},{"id":"camp-2026-12-19","title":"12 月 19 日 · 线下 AI 半日营","date":"2026年12月19日","cover":"./assets/events/camp-2026-12-19/photo-01.jpg","summary":"来看看半日营的课堂照片、视频回顾和孩子们的 11 件作品。点击预览卡片即可在线体验。","channelsUrl":"https://weixin.qq.com/sph/AZVBIFQ66z","articleUrl":"","thumbnail":"./assets/events/camp-2026-12-19/thumbnail.webp","photos":[{"src":"./assets/events/camp-2026-12-19/photo-01.jpg","alt":"半日营现场合影","w":1080,"h":810}]},{"id":"camp-2026-11-29","title":"11 月 29 日 · 青少年 AI 一日营","date":"2026年11月29日","cover":"./assets/events/camp-2026-11-29/photo-01.jpg","summary":"一天时间，孩子们从「AI 到底能做什么」开始，到亲手做出能打开、能玩的作品：雷霆战机、Q 版我的世界、3D 忍者对决……每一件都放在本页，点开就能玩。","channelsUrl":"https://weixin.qq.com/sph/AMQ1sVM72V","articleUrl":"","thumbnail":"./assets/events/camp-2026-11-29/thumbnail.webp","photos":[{"src":"./assets/events/camp-2026-11-29/photo-01.jpg","alt":"","w":1600,"h":900}]},{"id":"camp-2026-11-28","title":"11 月 28 日 · 青少年 AI 一日营","date":"2026年11月28日","cover":"./assets/events/camp-2026-11-28/photo-01.jpg","summary":"孩子们用一天时间，把自己的点子做成一件能点开、能玩、能讲清楚的 AI 作品。","channelsUrl":"https://weixin.qq.com/sph/A1JONJyCYA","articleUrl":"","thumbnail":"./assets/events/camp-2026-11-28/thumbnail.webp","photos":[{"src":"./assets/events/camp-2026-11-28/photo-01.jpg","alt":"","w":1200,"h":1600}]},{"id":"camp-2026-11-22","title":"第一期 · 11 月青少年 AI 线下一日营","date":"2026年11月22日","cover":"./assets/events/camp-2026-11-22/photo-15.jpg","summary":"我们的第一期。一天时间，孩子们第一次从「想法」走到一个真的能跑起来的作品。","channelsUrl":"https://weixin.qq.com/sph/AwtVM1OP01","articleUrl":"","thumbnail":"./assets/events/camp-2026-11-22/thumbnail.webp","photos":[{"src":"./assets/events/camp-2026-11-22/photo-01.jpg","alt":"","w":1600,"h":900}]}]
 </script>
     <script id="events-list">
-      // Native fragment navigation can wait for unrelated deferred scripts.
+// Native fragment navigation can wait for unrelated deferred scripts.
       if (location.hash === '#events' && scrollY === 0 &&
           performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
         document.getElementById('events').scrollIntoView({ behavior: 'instant' });
@@ -2919,6 +2929,11 @@ return {mount:mountBlueFlutedGlass};})();
         }
 
         async function readEvents(path) {
+          if (document.documentElement.hasAttribute('data-static-hosting')) {
+            return path.endsWith('/past-events.json')
+              ? {events: JSON.parse(el('past-snapshot').textContent)}
+              : JSON.parse(el('upcoming-snapshot').textContent);
+          }
           const response = await fetch(path, {
             headers: { Accept: 'application/json' },
             signal: window.AbortSignal?.timeout?.(10000),
@@ -2998,7 +3013,7 @@ return {mount:mountBlueFlutedGlass};})();
         initEventFilter();
         loadEvents();
       })();
-    </script>
+</script>
 
     <!-- Contact -->
     <section class="contact-chapter" id="contact" aria-labelledby="contact-title">
@@ -3056,7 +3071,7 @@ return {mount:mountBlueFlutedGlass};})();
 
   <footer class="site-footer">
     <div class="frame footer-inner">
-      <a class="brand" href="#top"><img class="brand-mark" src="./assets/brand-wave.png" width="24" height="23" alt="">少年创想家</a>
+      <a class="brand" href="#top"><img class="brand-mark" src="data:image/webp;base64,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" width="24" height="23" alt="">少年创想家</a>
       <span class="footer-note">青少年 AI 智能体实践课程</span>
       <a class="back-top" href="#top">
         <span>回到顶部</span>
@@ -5572,6 +5587,282 @@ var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescri
 }\r
 `,[{title:"Mountain",src:""},{title:"Bloom",src:""},{title:"Peak",src:""},{title:"Wings",src:""}])}function ie(l,s={}){return K(l,s)}return oe(ae);})();
 </script>
+  <script id="course-code">
+(() => {
+  const dialog = document.getElementById('course-dialog');
+  const heading = document.getElementById('course-dialog-title');
+  const body = dialog.querySelector('.course-dialog-body');
+  const panels = [...body.querySelectorAll('[data-detail]')];
+  let trigger;
+  const scratchCards = new Map(panels.map(panel => [
+    panel.dataset.detail, initScratchCard(panel.querySelector('.course-price')),
+  ]));
+
+  document.querySelectorAll('[data-program]').forEach(button => {
+    button.addEventListener('click', () => {
+      trigger = button;
+      heading.textContent = button.querySelector('.row-title').textContent;
+      for (const panel of panels) panel.hidden = panel.dataset.detail !== button.dataset.program;
+      document.documentElement.classList.add('course-dialog-open');
+      scratchCards.get(button.dataset.program)?.();
+      dialog.showModal();
+      body.scrollTop = 0;
+    });
+  });
+
+  let pressedBackdrop = false;
+  dialog.addEventListener('pointerdown', event => { pressedBackdrop = event.target === dialog; });
+  dialog.addEventListener('click', event => {
+    if (pressedBackdrop && event.target === dialog) dialog.close();
+    pressedBackdrop = false;
+  });
+  dialog.addEventListener('close', () => {
+    document.documentElement.classList.remove('course-dialog-open');
+    trigger?.focus({ preventScroll: true });
+  });
+
+  function initScratchCard(ticket) {
+    if (!ticket) return;
+    const foil = ticket.querySelector('.scratch-foil');
+    const surface = foil.parentElement;
+    const skip = ticket.querySelector('.scratch-skip');
+    const status = ticket.querySelector('.scratch-status');
+    const value = ticket.querySelector('.tuition-value');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const context = foil.getContext('2d', { willReadFrequently: true });
+    if (!context) return;
+
+    const width = 640;
+    const height = 250;
+    foil.width = width;
+    foil.height = height;
+    const metal = context.createLinearGradient(0, 0, width, height);
+    metal.addColorStop(0, '#909caf');
+    metal.addColorStop(.24, '#d3dce4');
+    metal.addColorStop(.45, '#f2f3f4');
+    metal.addColorStop(.57, '#b8c5d8');
+    metal.addColorStop(.76, '#dbe4ee');
+    metal.addColorStop(1, '#92a0b7');
+
+    let activePointer;
+    let previous;
+    let revealed = false;
+    let revealAnimation;
+
+    function release() {
+      activePointer = undefined;
+      previous = undefined;
+      surface.style.removeProperty('--foil-tilt');
+    }
+
+    function resetScratch() {
+      revealAnimation?.cancel();
+      release();
+      revealed = false;
+      status.textContent = '';
+      foil.style.removeProperty('pointer-events');
+      context.globalCompositeOperation = 'source-over';
+      context.fillStyle = metal;
+      context.fillRect(0, 0, width, height);
+      for (let y = 0; y < height; y++) {
+        context.fillStyle = y % 2 ? '#fff' : '#516581';
+        context.globalAlpha = Math.random() * .17;
+        context.fillRect(0, y, width, 1);
+      }
+      context.globalAlpha = 1;
+      context.strokeStyle = '#ffffffaa';
+      context.strokeRect(4, 4, width - 8, height - 8);
+      drawFoilLabel();
+      foil.hidden = false;
+      skip.hidden = false;
+    }
+
+    function drawFoilLabel() {
+      context.save();
+      context.translate(width / 2, 76);
+      context.rotate(-Math.PI / 9);
+      context.strokeStyle = '#223651';
+      context.lineWidth = 2.5;
+
+      // The scraper and blade are drawn on the foil so the mark erases with it.
+      context.beginPath();
+      context.moveTo(-22, 11);
+      context.lineTo(-15, -3);
+      context.lineTo(-7, -3);
+      context.lineTo(-7, -20);
+      context.quadraticCurveTo(-7, -24, -3, -24);
+      context.lineTo(3, -24);
+      context.quadraticCurveTo(7, -24, 7, -20);
+      context.lineTo(7, -3);
+      context.lineTo(15, -3);
+      context.lineTo(22, 11);
+      context.closePath();
+      context.stroke();
+      context.beginPath();
+      context.moveTo(-18, 16);
+      context.lineTo(18, 16);
+      context.stroke();
+      context.restore();
+
+      context.fillStyle = '#223651';
+      context.font = 'italic 48px Georgia, serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText('Scratch to reveal', width / 2, 150);
+    }
+
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      release();
+      if (document.activeElement === skip) value.focus({ preventScroll: true });
+      skip.hidden = true;
+      status.textContent = [...value.children].map(part => part.textContent).reverse().join(' ');
+      foil.style.pointerEvents = 'none';
+      if (reducedMotion.matches || !foil.animate) {
+        foil.hidden = true;
+        return;
+      }
+      revealAnimation = foil.animate([
+        { opacity: 1, filter: 'blur(0)', transform: 'scale(1)' },
+        { opacity: 0, filter: 'blur(7px)', transform: 'scale(1.055)' },
+      ], { duration: 420, easing: 'ease-out' });
+      revealAnimation.onfinish = () => { foil.hidden = true; };
+    }
+
+    function scratch(event) {
+      if (event.pointerId !== activePointer || revealed) return;
+      const rect = surface.getBoundingClientRect();
+      const x = (event.clientX - rect.left) * width / rect.width;
+      const y = (event.clientY - rect.top) * height / rect.height;
+      if (!reducedMotion.matches) surface.style.setProperty('--foil-tilt', `${(x / width - .5) * 7}deg`);
+
+      context.globalCompositeOperation = 'destination-out';
+      context.lineCap = 'round';
+      context.lineWidth = 54;
+      context.beginPath();
+      context.moveTo(previous?.x ?? x, previous?.y ?? y);
+      context.lineTo(x + .01, y);
+      context.stroke();
+      for (let i = 0; i < 7; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 23 + Math.random() * 10;
+        context.beginPath();
+        context.arc(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, 1 + Math.random() * 3, 0, Math.PI * 2);
+        context.fill();
+      }
+      previous = { x, y };
+    }
+
+    function checkCoverage() {
+      if (revealed) return;
+      const pixels = context.getImageData(0, 0, width, height).data;
+      let cleared = 0;
+      let samples = 0;
+      for (let y = 4; y < height; y += 8) {
+        for (let x = 4; x < width; x += 8) {
+          samples++;
+          if (pixels[(y * width + x) * 4 + 3] < 32) cleared++;
+        }
+      }
+      if (cleared / samples >= .52) reveal();
+    }
+
+    foil.addEventListener('pointerdown', event => {
+      if (activePointer !== undefined || event.button !== 0) return;
+      activePointer = event.pointerId;
+      foil.setPointerCapture(activePointer);
+      scratch(event);
+    });
+    foil.addEventListener('pointermove', scratch);
+    foil.addEventListener('pointerup', event => {
+      if (event.pointerId !== activePointer) return;
+      release();
+      checkCoverage();
+    });
+    foil.addEventListener('lostpointercapture', release);
+    skip.addEventListener('click', reveal);
+    return resetScratch;
+  }
+})();
+</script>
+  <script id="particles-code">
+/* Lightweight brand particles: sample the existing logo, then animate only while visible. */
+(() => {
+  window.BrandParticles = {mount(host, image) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero-object-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    let points = [], width = 1, height = 1, frame = 0, last = 0, visible = true, dead = false;
+    const pointer = {x: -1000, y: -1000};
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const active = () => !dead && visible && !document.hidden && !motion.matches;
+    function paint(time = 0) {
+      ctx.clearRect(0, 0, width, height);
+      const scale = Math.min(width / 512, height / 500) * .92;
+      const float = motion.matches ? 0 : Math.sin(time / 1600) * 3;
+      for (const p of points) {
+        const x = width / 2 + (p.x - 256) * scale;
+        const y = height / 2 + (p.y - 250) * scale + float;
+        const dx = x - pointer.x, dy = y - pointer.y;
+        const distance = Math.hypot(dx, dy);
+        const push = distance < 75 ? (1 - distance / 75) * 22 : 0;
+        p.ox += ((distance ? dx / distance * push : 0) - p.ox) * .12;
+        p.oy += ((distance ? dy / distance * push : 0) - p.oy) * .12;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(x + p.ox, y + p.oy, Math.max(1.1, 3.1 * scale), Math.max(1.1, 3.1 * scale));
+      }
+    }
+    function tick(time) {
+      frame = 0;
+      if (!active()) return;
+      if (time - last > 32) { last = time; paint(time); }
+      frame = requestAnimationFrame(tick);
+    }
+    function resume() {
+      if (!active()) { cancelAnimationFrame(frame); frame = 0; return; }
+      if (!frame && points.length) frame = requestAnimationFrame(tick);
+    }
+    function resize() {
+      width = Math.max(host.clientWidth, 1); height = Math.max(host.clientHeight, 1);
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); paint();
+    }
+    function sample() {
+      if (dead || !image.naturalWidth) return;
+      const source = document.createElement('canvas'); source.width = 512; source.height = 500;
+      const sourceContext = source.getContext('2d');
+      try {
+        sourceContext.drawImage(image, 0, 0, 512, 500);
+        const pixels = sourceContext.getImageData(0, 0, 512, 500).data;
+        for (let y = 0; y < 500; y += 5) for (let x = 0; x < 512; x += 5) {
+          const i = (y * 512 + x) * 4;
+          if (pixels[i + 3] < 100 || Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 225) continue;
+          points.push({x, y, ox: 0, oy: 0, color: `rgba(${pixels[i]},${pixels[i+1]},${pixels[i+2]},${pixels[i+3]/255})`});
+        }
+        host.append(canvas); resize(); host.dataset.state = 'ready'; resume();
+      } catch { /* The original poster remains visible if pixel sampling is unavailable. */ }
+    }
+    function move(e) { const rect = canvas.getBoundingClientRect(); pointer.x = e.clientX - rect.left; pointer.y = e.clientY - rect.top; }
+    function leave() { pointer.x = pointer.y = -1000; }
+    canvas.addEventListener('pointermove', move, {passive:true});
+    canvas.addEventListener('pointerleave', leave);
+    document.addEventListener('visibilitychange', resume);
+    motion.addEventListener('change', resume);
+    const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(host);
+    const observer = new IntersectionObserver(entries => {visible = entries[0].isIntersecting; resume();}); observer.observe(host);
+    if (image.complete) sample(); else image.addEventListener('load', sample, {once:true});
+    return {destroy() {
+      dead = true; cancelAnimationFrame(frame); observer.disconnect(); resizeObserver.disconnect();
+      document.removeEventListener('visibilitychange', resume); motion.removeEventListener('change', resume);
+      image.removeEventListener('load', sample); canvas.remove(); delete host.dataset.state;
+    }};
+  }};
+})();
+</script>
   <script id="home-code">
 (() => {
   const el = (id) => document.getElementById(id);
@@ -5607,7 +5898,7 @@ var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescri
     if (!host || !window.AsciiSharks) return;
     const ocean = window.AsciiSharks.mount(host, {
       height: host.parentElement.clientHeight, showComposer: true,
-      fishCount: 100, sharks: [{kind: 'hammerhead', size: 1}, {kind: 'classic', size: .8}],
+      fishCount: window.matchMedia('(max-width: 960px)').matches ? 32 : 60, sharks: [{kind: 'hammerhead', size: 1}, {kind: 'classic', size: .8}],
       onSubmit: () => {
         document.dispatchEvent(new Event('open-support-consultation'));
       },
@@ -5648,6 +5939,10 @@ var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescri
     if (!host) return;
     const compact = window.matchMedia('(max-width: 960px)');
     const variant = new URLSearchParams(location.search).get('hero') === 'glass' ? 'glass' : 'particle';
+    if (variant === 'particle') {
+      window.BrandParticles?.mount(host, host.querySelector('.hero-object-poster'));
+      return;
+    }
     let loaded = false;
     let mounted = null;
     const mount = () => {
@@ -5680,57 +5975,19 @@ var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescri
     schedule();
   }
 
+  // Native controls are usable immediately, including when optional media fails.
   function initCapabilityScenes() {
-    if (!window.DeepAgentUI) return;
-    const composer = window.DeepAgentUI.mountComposer(el('cap-composer'), {
-      height: 280, models: ['创作练习'], selectedModel: '创作练习',
-      onSubmit: () => {
-        el('cap-feedback').textContent = '再想一想：谁会用它？怎样操作？做到什么就算成功？';
-      },
+    el('practice-form')?.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!el('practice-idea').value.trim()) return;
+      el('cap-feedback').textContent = '再想一想：谁会用它？怎样操作？做到什么就算成功？';
     });
-    const slider = window.DeepAgentUI.mountSlider(el('cap-effort'), {
-      height: 280,
-      onValueChange: (value) => {
-        const labels = {simple: '简单 · 先试一个小步骤', medium: '中度 · 拆开问题，逐步检查', deep: '深度 · 多想几种方案，再比较'};
-        el('effort-feedback').textContent = labels[value];
-      },
+    el('practice-depth')?.addEventListener('input', event => {
+      const values = ['简单', '中度', '深度'];
+      const labels = ['简单 · 先试一个小步骤', '中度 · 拆开问题，逐步检查', '深度 · 多想几种方案，再比较'];
+      event.target.setAttribute('aria-valuetext', values[event.target.value]);
+      el('effort-feedback').textContent = labels[event.target.value];
     });
-    for (const control of [composer, slider]) {
-      const style = document.createElement('style');
-      style.textContent = '.original-deep-agent-stage{padding:12px 8px;min-height:280px;background:transparent}.original-composer-container{max-width:100%}.original-deep-agent-stage button[aria-label="添加文件"],.original-deep-agent-stage button[aria-label^="Context"],.original-deep-agent-stage button[class~="max-w-full"][class~="whitespace-nowrap"]{display:none}';
-      control.root.append(style);
-    }
-  }
-
-  function loadCapabilityScenes() {
-    const host = el('cap-composer');
-    const section = host?.closest('.capability-chapter');
-    if (!section) return;
-
-    const load = () => {
-      const script = document.createElement('script');
-      const offlineBundle = el('offline-deep-agent');
-      if (offlineBundle) {
-        script.textContent = offlineBundle.textContent;
-        document.head.append(script);
-        initCapabilityScenes();
-        return;
-      }
-      script.src = host.dataset.agentSrc;
-      script.onload = initCapabilityScenes;
-      script.onerror = () => {
-        el('cap-feedback').textContent = '互动暂时无法加载，请刷新后再试。';
-        el('effort-feedback').textContent = '互动暂时无法加载。';
-      };
-      document.head.append(script);
-    };
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      load();
-    }, {rootMargin: ['#events', '#contact'].includes(location.hash) ? '-110px 0px 0px' : '100px 0px'});
-    observer.observe(section);
   }
 
   /* QR lightbox uses the already loaded thumbnail, including standalone demos. */
@@ -5815,53 +6072,18 @@ var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescri
   }
 
   function initScrollMotion() {
-    const { gsap, ScrollTrigger } = window;
-    if (!gsap || !ScrollTrigger) return;
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo('.split-left', { x: 18 }, { x: -18, ease: 'none', scrollTrigger: { trigger: '.manifesto-chapter', start: 'top bottom', end: 'bottom top', scrub: true } });
-      gsap.fromTo('.split-right', { x: -18 }, { x: 18, ease: 'none', scrollTrigger: { trigger: '.manifesto-chapter', start: 'top bottom', end: 'bottom top', scrub: true } });
-
-      gsap.fromTo('.manifesto-inner', {y: 26}, {
-        y: 0, ease: 'none',
-        scrollTrigger: {trigger: '#manifesto', start: 'top bottom', end: 'top 40%', scrub: true},
-      });
-      gsap.to('.hero-grid', {
-        opacity: 0, y: -46, scale: .97, ease: 'none',
-        scrollTrigger: {trigger: '#manifesto', start: 'top 88%', end: 'top 42%', scrub: .45},
-      });
-      /* The object mounts after this runs, so its CSS opacity is still 0 here; pin the start values explicitly.
-         x/y start at 0 because the mark is centred by CSS margins, not by a translate GSAP would have to decode. */
-      gsap.fromTo('.hero-object', {opacity: 1, x: 0, y: 0, scale: 1}, {
-        opacity: 0, x: 0, y: -46, scale: .97, ease: 'none', immediateRender: false,
-        scrollTrigger: {trigger: '#manifesto', start: 'top 88%', end: 'top 42%', scrub: .45},
-      });
-      gsap.to('.hero-stage', {
-        y: -32, rotation: -1, ease: 'none',
-        scrollTrigger: {trigger: '.hero-chapter', start: 'top top', end: 'bottom top', scrub: .5},
-      });
-      gsap.fromTo('.ink-line', {opacity: .3, y: 10}, {
-        opacity: 1, y: 0, stagger: .22, ease: 'none',
-        scrollTrigger: {trigger: '.ink-statement', start: 'top 85%', end: 'bottom 55%', scrub: .4},
-      });
-
-      const reveals = [
-        ['.program-list .program-row', '.program-list', 0.06],
-        ['.mentor-card', '.mentor-grid', 0.08],
-        ['.cap-item', '.capability-strip', 0.09],
-        ['.contact-card, .qr-card', '.contact-options', 0.08],
-      ];
-      for (const [selector, trigger, stagger] of reveals) {
-        const nodes = [...document.querySelectorAll(selector)];
-        if (!nodes.length) continue;
-        gsap.from(nodes, {
-          y: 18, opacity: 0, duration: 0.55, stagger, ease: 'power3.out', clearProps: 'transform,opacity',
-          scrollTrigger: { trigger, start: 'top 88%', once: true },
-        });
+    if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        // Do not hide content while waiting for a library or a network request.
+        entry.target.animate?.([{transform:'translateY(14px)', opacity:.65}, {transform:'none', opacity:1}],
+          {duration:400, easing:'cubic-bezier(.22,1,.36,1)'});
       }
-    });
+    }, {threshold:.05});
+    document.querySelectorAll('.program-row, .mentor-card, .cap-item, .contact-card, .qr-card').forEach(node => observer.observe(node));
   }
-
 
   // Keep static posters usable while optional animations download.
   function enhanceHero() {
@@ -5889,12 +6111,11 @@ var CardSwap=(()=>{var M=Object.defineProperty;var _=Object.getOwnPropertyDescri
   } else {
     enhanceHero();
   }
-  loadCapabilityScenes();
+  initCapabilityScenes();
   initQrLightbox();
   initCopyButton();
   initNavigation();
-  if (window.gsap && window.ScrollTrigger) initScrollMotion();
-  else document.addEventListener('DOMContentLoaded', initScrollMotion, { once: true });
+  initScrollMotion();
 })();
 </script>
 </body>

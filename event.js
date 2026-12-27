@@ -188,7 +188,7 @@
   function galleryFigure(event, photo) {
     const figure = document.createElement('figure');
     const img = document.createElement('img');
-    window.SiteMedia ? window.SiteMedia.defer(img, photo.src) : (img.src = photo.src);
+    window.SiteMedia ? window.SiteMedia.defer(img, photo.preview || photo.src) : (img.src = photo.preview || photo.src);
     img.alt = photo.alt || `${event.title}现场照片`;
     if (photo.w && photo.h) {
       img.width = photo.w;

@@ -205,205 +205,239 @@
       "src": "./assets/events/camp-2026-12-26/photo-01.webp",
       "alt": "学员在屏幕前展示作品",
       "w": 1067,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-01.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-02.webp",
       "alt": "少年 AI 创作实验室课堂准备",
       "w": 1600,
-      "h": 1067
+      "h": 1067,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-02.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-03.webp",
       "alt": "课堂作品交流",
       "w": 1600,
-      "h": 1067
+      "h": 1067,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-03.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-04.webp",
       "alt": "老师与学员交流创作想法",
       "w": 1600,
-      "h": 1067
+      "h": 1067,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-04.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-05.webp",
       "alt": "学员们展示与讨论作品",
       "w": 1600,
-      "h": 1067
+      "h": 1067,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-05.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-06.webp",
       "alt": "老师指导学员创作",
       "w": 1600,
-      "h": 1067
+      "h": 1067,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-06.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-07.webp",
       "alt": "课堂演示游戏作品",
       "w": 1067,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-07.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-08.webp",
       "alt": "学员使用电脑创作",
       "w": 1067,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-08.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-09.webp",
       "alt": "老师指导学员操作",
       "w": 1067,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-09.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-10.webp",
       "alt": "家长陪伴学员创作",
       "w": 1067,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-10.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-11.webp",
       "alt": "学员在电脑前学习",
       "w": 1067,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-11.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-12.webp",
       "alt": "老师与学员交流作品",
       "w": 1067,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-12.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-13.webp",
       "alt": "课堂作品分享",
       "w": 1067,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-13.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-14.webp",
       "alt": "半日营课堂环境",
       "w": 1600,
-      "h": 1067
+      "h": 1067,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-14.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-15.webp",
       "alt": "老师讲解与学员动手实践",
       "w": 1600,
-      "h": 1067
+      "h": 1067,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-15.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-16.webp",
       "alt": "老师介绍智能体工具",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-16.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-17.webp",
       "alt": "老师讲解 AI 创作方法",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-17.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-18.webp",
       "alt": "老师进行 AI 案例演示",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-18.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-19.webp",
       "alt": "老师讲解声音分析案例",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-19.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-20.webp",
       "alt": "学员与家长认真听讲",
       "w": 960,
-      "h": 1280
+      "h": 1280,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-20.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-21.webp",
       "alt": "半日营课堂讲解现场",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-21.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-22.webp",
       "alt": "学员们动手创作",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-22.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-23.webp",
       "alt": "学员专注操作电脑",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-23.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-24.webp",
       "alt": "学员听讲与思考",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-24.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-25.webp",
       "alt": "学员体验 AI 工具",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-25.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-26.webp",
       "alt": "老师介绍 AI 商业实战营",
       "w": 1279,
-      "h": 1450
+      "h": 1450,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-26.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-27.webp",
       "alt": "老师进行课程分享",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-27.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-28.webp",
       "alt": "家长陪伴学员操作电脑",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-28.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-29.webp",
       "alt": "老师指导学员完善作品",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-29.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-30.webp",
       "alt": "家长在旁陪伴学员学习",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-30.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-31.webp",
       "alt": "家长和老师协助学员创作",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-31.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-32.webp",
       "alt": "学员展示天空小镇作品",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-32.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-33.webp",
       "alt": "学员分享历史题材游戏作品",
       "w": 1200,
-      "h": 1600
+      "h": 1600,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-33.webp"
     },
     {
       "src": "./assets/events/camp-2026-12-26/photo-34.webp",
       "alt": "12 月 26 日 AI 半日营师生大合照",
       "w": 1600,
-      "h": 900
+      "h": 900,
+      "preview": "./assets/events/camp-2026-12-26/previews/photo-34.webp"
     }
   ],
   "channelsUrl": "https://weixin.qq.com/sph/AnzlukEKUt",

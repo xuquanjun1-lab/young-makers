@@ -30,7 +30,11 @@ embed('ocean-code', ocean);
 // The default demo cards are unused: the school supplies all four images.
 const cardsJS = read('components/card-swap/card-swap.min.js').replace(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g, '');
 embed('card-code', cardsJS);
+embed('course-code', read('course.js'));
+embed('particles-code', read('particles.js'));
 embed('home-code', read('site.js'));
+embed('events-list', read('events-list.js'));
+embed('upcoming-snapshot', JSON.stringify(JSON.parse(read('data/events.json'))).replace(/</g,'\\u003c'));
 const events = JSON.parse(read('data/past-events.json')).events;
 const cards = events.map(({photos,works, ...event}) => ({...event,photos:photos?.slice(0,1)}));
 embed('past-snapshot', JSON.stringify(cards).replace(/</g,'\\u003c'));
@@ -44,8 +48,11 @@ const details = Object.fromEntries(readdirSync(new URL('data/events/', import.me
   .map(name => { const event = JSON.parse(read('data/events/'+name)); return [event.id, event]; }));
 embed('event-snapshot', JSON.stringify(details).replace(/</g, '\\u003c'));
 embed('event-code', read('event.js'));
+const logo = readFileSync(new URL('assets/brand-wave-small.webp', import.meta.url)).toString('base64');
+const embedLogo = page => page.replace(/(class="brand-mark" src=")[^"]+(")/g, '$1data:image/webp;base64,'+logo+'$2');
+html = embedLogo(html);
 const next = html;
-html = homepage;
+html = embedLogo(homepage);
 if (process.argv.includes('--check')) {
   if (html !== original || detail !== next) throw Error('Run node refresh-home.mjs');
 } else {

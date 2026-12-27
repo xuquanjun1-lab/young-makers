@@ -32,7 +32,7 @@
     if (!host || !window.AsciiSharks) return;
     const ocean = window.AsciiSharks.mount(host, {
       height: host.parentElement.clientHeight, showComposer: true,
-      fishCount: 100, sharks: [{kind: 'hammerhead', size: 1}, {kind: 'classic', size: .8}],
+      fishCount: window.matchMedia('(max-width: 960px)').matches ? 32 : 60, sharks: [{kind: 'hammerhead', size: 1}, {kind: 'classic', size: .8}],
       onSubmit: () => {
         document.dispatchEvent(new Event('open-support-consultation'));
       },
@@ -73,6 +73,10 @@
     if (!host) return;
     const compact = window.matchMedia('(max-width: 960px)');
     const variant = new URLSearchParams(location.search).get('hero') === 'glass' ? 'glass' : 'particle';
+    if (variant === 'particle') {
+      window.BrandParticles?.mount(host, host.querySelector('.hero-object-poster'));
+      return;
+    }
     let loaded = false;
     let mounted = null;
     const mount = () => {
@@ -105,57 +109,19 @@
     schedule();
   }
 
+  // Native controls are usable immediately, including when optional media fails.
   function initCapabilityScenes() {
-    if (!window.DeepAgentUI) return;
-    const composer = window.DeepAgentUI.mountComposer(el('cap-composer'), {
-      height: 280, models: ['创作练习'], selectedModel: '创作练习',
-      onSubmit: () => {
-        el('cap-feedback').textContent = '再想一想：谁会用它？怎样操作？做到什么就算成功？';
-      },
+    el('practice-form')?.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!el('practice-idea').value.trim()) return;
+      el('cap-feedback').textContent = '再想一想：谁会用它？怎样操作？做到什么就算成功？';
     });
-    const slider = window.DeepAgentUI.mountSlider(el('cap-effort'), {
-      height: 280,
-      onValueChange: (value) => {
-        const labels = {simple: '简单 · 先试一个小步骤', medium: '中度 · 拆开问题，逐步检查', deep: '深度 · 多想几种方案，再比较'};
-        el('effort-feedback').textContent = labels[value];
-      },
+    el('practice-depth')?.addEventListener('input', event => {
+      const values = ['简单', '中度', '深度'];
+      const labels = ['简单 · 先试一个小步骤', '中度 · 拆开问题，逐步检查', '深度 · 多想几种方案，再比较'];
+      event.target.setAttribute('aria-valuetext', values[event.target.value]);
+      el('effort-feedback').textContent = labels[event.target.value];
     });
-    for (const control of [composer, slider]) {
-      const style = document.createElement('style');
-      style.textContent = '.original-deep-agent-stage{padding:12px 8px;min-height:280px;background:transparent}.original-composer-container{max-width:100%}.original-deep-agent-stage button[aria-label="添加文件"],.original-deep-agent-stage button[aria-label^="Context"],.original-deep-agent-stage button[class~="max-w-full"][class~="whitespace-nowrap"]{display:none}';
-      control.root.append(style);
-    }
-  }
-
-  function loadCapabilityScenes() {
-    const host = el('cap-composer');
-    const section = host?.closest('.capability-chapter');
-    if (!section) return;
-
-    const load = () => {
-      const script = document.createElement('script');
-      const offlineBundle = el('offline-deep-agent');
-      if (offlineBundle) {
-        script.textContent = offlineBundle.textContent;
-        document.head.append(script);
-        initCapabilityScenes();
-        return;
-      }
-      script.src = host.dataset.agentSrc;
-      script.onload = initCapabilityScenes;
-      script.onerror = () => {
-        el('cap-feedback').textContent = '互动暂时无法加载，请刷新后再试。';
-        el('effort-feedback').textContent = '互动暂时无法加载。';
-      };
-      document.head.append(script);
-    };
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      load();
-    }, {rootMargin: ['#events', '#contact'].includes(location.hash) ? '-110px 0px 0px' : '100px 0px'});
-    observer.observe(section);
   }
 
   /* QR lightbox uses the already loaded thumbnail, including standalone demos. */
@@ -240,53 +206,18 @@
   }
 
   function initScrollMotion() {
-    const { gsap, ScrollTrigger } = window;
-    if (!gsap || !ScrollTrigger) return;
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo('.split-left', { x: 18 }, { x: -18, ease: 'none', scrollTrigger: { trigger: '.manifesto-chapter', start: 'top bottom', end: 'bottom top', scrub: true } });
-      gsap.fromTo('.split-right', { x: -18 }, { x: 18, ease: 'none', scrollTrigger: { trigger: '.manifesto-chapter', start: 'top bottom', end: 'bottom top', scrub: true } });
-
-      gsap.fromTo('.manifesto-inner', {y: 26}, {
-        y: 0, ease: 'none',
-        scrollTrigger: {trigger: '#manifesto', start: 'top bottom', end: 'top 40%', scrub: true},
-      });
-      gsap.to('.hero-grid', {
-        opacity: 0, y: -46, scale: .97, ease: 'none',
-        scrollTrigger: {trigger: '#manifesto', start: 'top 88%', end: 'top 42%', scrub: .45},
-      });
-      /* The object mounts after this runs, so its CSS opacity is still 0 here; pin the start values explicitly.
-         x/y start at 0 because the mark is centred by CSS margins, not by a translate GSAP would have to decode. */
-      gsap.fromTo('.hero-object', {opacity: 1, x: 0, y: 0, scale: 1}, {
-        opacity: 0, x: 0, y: -46, scale: .97, ease: 'none', immediateRender: false,
-        scrollTrigger: {trigger: '#manifesto', start: 'top 88%', end: 'top 42%', scrub: .45},
-      });
-      gsap.to('.hero-stage', {
-        y: -32, rotation: -1, ease: 'none',
-        scrollTrigger: {trigger: '.hero-chapter', start: 'top top', end: 'bottom top', scrub: .5},
-      });
-      gsap.fromTo('.ink-line', {opacity: .3, y: 10}, {
-        opacity: 1, y: 0, stagger: .22, ease: 'none',
-        scrollTrigger: {trigger: '.ink-statement', start: 'top 85%', end: 'bottom 55%', scrub: .4},
-      });
-
-      const reveals = [
-        ['.program-list .program-row', '.program-list', 0.06],
-        ['.mentor-card', '.mentor-grid', 0.08],
-        ['.cap-item', '.capability-strip', 0.09],
-        ['.contact-card, .qr-card', '.contact-options', 0.08],
-      ];
-      for (const [selector, trigger, stagger] of reveals) {
-        const nodes = [...document.querySelectorAll(selector)];
-        if (!nodes.length) continue;
-        gsap.from(nodes, {
-          y: 18, opacity: 0, duration: 0.55, stagger, ease: 'power3.out', clearProps: 'transform,opacity',
-          scrollTrigger: { trigger, start: 'top 88%', once: true },
-        });
+    if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        // Do not hide content while waiting for a library or a network request.
+        entry.target.animate?.([{transform:'translateY(14px)', opacity:.65}, {transform:'none', opacity:1}],
+          {duration:400, easing:'cubic-bezier(.22,1,.36,1)'});
       }
-    });
+    }, {threshold:.05});
+    document.querySelectorAll('.program-row, .mentor-card, .cap-item, .contact-card, .qr-card').forEach(node => observer.observe(node));
   }
-
 
   // Keep static posters usable while optional animations download.
   function enhanceHero() {
@@ -314,10 +245,9 @@
   } else {
     enhanceHero();
   }
-  loadCapabilityScenes();
+  initCapabilityScenes();
   initQrLightbox();
   initCopyButton();
   initNavigation();
-  if (window.gsap && window.ScrollTrigger) initScrollMotion();
-  else document.addEventListener('DOMContentLoaded', initScrollMotion, { once: true });
+  initScrollMotion();
 })();
