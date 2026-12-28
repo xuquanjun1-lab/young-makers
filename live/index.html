@@ -92,6 +92,18 @@ nav{gap:0;flex-wrap:wrap}nav button{font-size:clamp(12px,3.45vw,16px)}
 #islandOpen{display:inline-block;padding:.5em .8em}
 .sourceLink{color:var(--b)}
 @media(max-width:760px),(max-aspect-ratio:6/5){#grid26{grid-template-columns:1fr 1fr}#grid26 img{height:auto;aspect-ratio:1.6}#grid26 span{font-size:14px}#originalPair{grid-template-columns:1fr}#originalPair h2{font-size:23px}#switcher{display:flex;flex-wrap:wrap}#recent>.row{font-size:14px}}
+
+.ceoActions{display:flex;gap:.6em;flex-wrap:wrap;flex-shrink:0}.ceoActions button{white-space:nowrap}
+#parentTalk{width:98vw;height:96dvh;max-height:96dvh;background:#101010;color:white;overflow:hidden}
+#parentTalk[open]{display:flex;flex-direction:column}#parentTalk .bar{flex:none;position:static;flex-wrap:wrap;gap:.5em;font-size:clamp(14px,1.1vw,20px)}
+#parentTalk .bar>div{display:flex;gap:1em;align-items:center}#parentTalk .bar a{color:var(--y)}
+.talkStage{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;background:#181818}
+#talkSlide{width:100%;height:100%;object-fit:contain;display:block}#talkError{position:absolute;background:#111;padding:1em;text-align:center}
+.talkControls{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,32px);padding:10px;flex:none;background:#111;font-size:clamp(14px,1.1vw,20px)}
+.talkControls button{padding:.35em .6em;background:#fff;color:#101010}.talkControls button:hover{background:var(--y)}.talkControls button:disabled{opacity:.35;cursor:default}
+#talkPage{font:inherit;width:3.4em;height:auto;padding:.2em;text-align:center;border:1px solid #777;color:white;background:#222}#parentTalk.talkFull{width:100vw;height:100dvh;max-height:100dvh}
+#parentTalk :focus-visible,#parentTalkEntry:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+@media(max-width:760px){.ceoActions{gap:8px}.ceoActions button{font-size:14px;padding:.5em .7em}#parentTalk{width:100vw;height:98dvh;max-height:98dvh}#parentTalk .bar{padding:10px}.talkControls{gap:8px;flex-wrap:wrap}}
 </style>
 <link rel=prefetch href="island.html" as=document>
 <header><div id=logo><img alt="" src="../assets/brand-wave-small.webp"><strong>少年创想家<small>YOUNG MAKERS</small></strong></div><nav></nav><button onclick="full()" title="F">⛶ 全屏</button></header>
@@ -155,7 +167,7 @@ nav{gap:0;flex-wrap:wrap}nav button{font-size:clamp(12px,3.45vw,16px)}
 <button class=campArt onclick="poster(0)"><img loading=lazy decoding=async id=ceoArt alt="少年CEO商业营"><b>活动全貌 ↗</b></button></div>
 <div class=bridge><div><h2>你做的小程序，同学愿意再用一次吗？</h2>
 <p><button onclick="go(1)">线下体验课 ↗</button>　从做一张名片、一款游戏，到为同学解决一个真实问题。</p></div>
-<button class=black onclick="poster(2)">六项能力 ↗</button></div>
+<div class=ceoActions><button class=btn id=parentTalkEntry onclick="openParentTalk()" aria-haspopup=dialog aria-controls=parentTalk>家长宣讲 · 30 页 ↗</button><button class=black onclick="poster(2)">六项能力 ↗</button></div></div>
 <div class=days>
 <article><h2><em>01</em>先听同学怎么说</h2><p>“错题记了很多，复习时却不知道从哪道开始。” 采访同学，选出最想解决的问题，画出第一版草图。</p><strong>需求洞察　/　产品设计</strong></article>
 <article><h2><em>02</em>让同学亲手试一试</h2><p>比如做一个“今天再练三题”的按钮。用 AI 做出初版，观察同学在哪一步卡住，再动手修改。</p><strong>AI 应用　/　同伴协作</strong></article>
@@ -170,6 +182,12 @@ nav{gap:0;flex-wrap:wrap}nav button{font-size:clamp(12px,3.45vw,16px)}
 <h2>让孩子学会驾驭 AI，成为 AI 时代的创造者。</h2></section>
 <footer><b id=page></b><strong>YOUNG MAKERS</strong><div><button onclick="go(idx-1)">← 上一屏</button>　　 <button onclick="go(idx+1)">下一屏 →</button></div></footer>
 <dialog id=pop><div class=bar><b id=caption></b><button class=close onclick="pop.close()">关闭 ×</button></div><div id=inside></div></dialog>
+
+<dialog id=parentTalk aria-labelledby=parentTalkTitle>
+<div class=bar><b id=parentTalkTitle>AI 时代孩子真正需要的能力 · 家长宣讲</b><div><a href="assets/parent-talk/parent-talk.pdf" target=_blank rel=noopener>打开原 PDF ↗</a><button onclick="closeParentTalk()" autofocus>返回活动 ×</button></div></div>
+<div class=talkStage><img id=talkSlide decoding=async alt="家长宣讲第 1 页"><p id=talkError hidden>此页未能加载，请重试或点击上方「打开原 PDF」。</p></div>
+<div class=talkControls><button id=talkPrevious onclick="turnParentTalk(talkIndex-1)" aria-label="宣讲上一页">← 上一页</button><span><input id=talkPage type=number min=1 max=30 value=1 aria-label="跳转到宣讲页码" onchange="turnParentTalk(Number(this.value)-1)"> / 30 页</span><button id=talkNext onclick="turnParentTalk(talkIndex+1)" aria-label="宣讲下一页">下一页 →</button><button id=talkFullscreen onclick="fullscreenParentTalk()">⛶ 全屏讲解</button><span id=talkStatus class=talkStatus role=status aria-live=polite></span></div>
+</dialog>
 <script>
 const [eventsData,items,lessons,online]=[[[29, "camp-2026-11-29", ["assets/61cd7a44baa5b31f.jpg", "assets/edc410e72234aab4.jpg", "assets/fab036f592ceb4cb.jpg", "assets/46e48fb51dd018f7.jpg"]], [28, "camp-2026-11-28", ["assets/cedc95c0f7d02ce8.jpg", "assets/c57db3014c93951a.jpg", "assets/142255e460805188.jpg"]], [22, "camp-2026-11-22", ["assets/c398b5465ffb3d5b.jpg", "assets/7b0d750c9ead640f.jpg", "assets/f4023116db57721a.jpg", "assets/235111aee6d414ba.jpg"]]], [[0, "六一的学习工作台", "assets/e3317a7b98e20b38.png", "https://youngmakers-study-1218.xuquanjun1.chatgpt.site/study/"], [0, "再解 · 高中数学错题本", "assets/c7555a065e50ba67.png", "https://youngmakers-study-1218.xuquanjun1.chatgpt.site/math/"], [28, "每日英练", "assets/e941a4db0a5a99f9.jpg", "https://youngmakers.com.cn/works/camp-2026-11-28/w01/index.html"], [0, "纸艺卡丁车", "assets/2d921bc30e133e0f.webp", "https://raw.githack.com/xuquanjun1-lab/kagit-kart-zh/main/index.html"], [29, "雷霆战机", "assets/c380d9cd8513e70f.jpg", "https://youngmakers.com.cn/works/camp-2026-11-29/w02/index.html"], [29, "糖果世界", "assets/d5c6a09882a6b90a.jpg", "https://youngmakers.com.cn/works/camp-2026-11-29/w03/index.html"], [29, "火影忍者", "assets/ccd8e54490ca49b7.jpg", "https://youngmakers.com.cn/works/camp-2026-11-29/w06/忍者对决3D/index.html"], [28, "侏罗纪斗兽场", "assets/2e384a6dbab59cdc.jpg", "https://youngmakers.com.cn/works/camp-2026-11-28/w02/index.html"], [28, "植物大战僵尸 融合版", "assets/f4fcba873c20ad25.jpg", "https://youngmakers.com.cn/works/camp-2026-11-28/w03/index.html"], [28, "植物大战僵尸", "assets/a7b21755ccec3131.jpg", "https://youngmakers.com.cn/works/camp-2026-11-28/w04/index.html"]], ["01 · 认识 AI 与工具上手 · 认识 AI、学习提问与协作，制作学习助手。", "02 · AI 赋能语文学习 · 阅读理解、写作与表达，制作 AI 作文助手。", "03 · AI 赋能数学学习 · 拆解解题思路、分析错题，搭建数学学习台。", "04 · AI 赋能英语学习 · 练习口语、单词与阅读，定制英语口语助手。", "05 · AI 创意内容制作 · 用图片、视频或音乐表达创意，制作主题作品。", "06 · 互动小游戏开发 ① · 从零制作小游戏，探索游戏逻辑与交互设计。", "07 · 互动小游戏开发 ② · 加入关卡、积分等功能，迭代个性化游戏。", "08 · AI 学习工作台搭建 · 整合笔记、计划与资料，打造个人学习工作台。", "09 · 个人 AI 主页与作品集 · 整理项目、搭建主页，展示自己的作品。", "10 · AI 商业与产品思维 · 从需求出发设计方案，完成一份 AI 产品方案书。", "11 · 青少年 AI 科创课 · 结合传感器或单片机，动手制作智能硬件作品。", "12 · 项目路演与成果展示 · 完善作品、上台介绍，收获反馈与成长证书。"], ["1-01 · 认识 AI：它能做什么、不能做什么", "1-02 · 认识智能体：是什么、分哪几类、怎么选", "1-03 · 主流对话工具怎么选（模型与三类智能体）", "1-04 · 给孩子建学习画像 & 立下家庭防代写公约", "1-05 · 搭出孩子的「AI 私人学习教练」与每周学习计划", "2-01 · 以中考为例，怎样用 AI 学数学？", "2-02 · 制作「举一反三」错题打印机", "2-03 · 制作小学生口算练习器", "2-04 · 制作数学学习工作台", "2-05 · 制作英语有声绘本", "2-06 · 制作英语记单词学习工具", "2-07 · 制作英语学习工作台", "2-08 · 制作英语听力练习工具", "2-09 · 给孩子搭一个「AI 英语口语情景陪练」", "2-10 · 如何生成 AI 识字卡片", "2-11 · 文言文与古诗连环画精读", "2-12 · 看图写话特训", "2-13 · 成语大通关", "2-14 · 把生字变专属故事", "2-15 · 交互式作文闯关营", "2-16 · 用 AI 一步步带孩子读懂阅读理解", "2-17 · 让 AI 当作文修改老师（不替孩子写）", "2-18 · 在同一文件夹持续推进 AI 项目", "2-19 · 用 Obsidian 阅读和整理项目文档", "2-20 · 用 AI 做课前预习、课后复习与知识归纳", "3-01 · 怎么把想法说清楚：让 AI 一次听懂你的需求", "3-02 · 防 AI 一本正经胡说八道：三步核查验收法", "3-03 · 视觉创作入门：AI 图片生成", "3-04 · 不再“抽卡换脸”：角色一致性与画风控制", "3-05 · 成套视觉作品：做一本原创图文绘本 / 主题海报", "3-06 · 视觉创作进阶：AI 视频生成", "3-07 · 导演第一课：故事分镜与“定妆→首尾帧”控镜", "3-08 · AI 短片 / 漫剧成片：配音、音效与剪映收口", "3-09 · AI 编程入门：一句话做个网页小应用", "3-10 · 网页设计优化：布局与交互", "3-11 · GitHub 仓库管理与网页发布", "3-12 · 从实际需求出发制作小工具", "3-13 · 小游戏方向：用 AI 做互动小游戏原型", "3-14 · 让游戏更好玩：关卡难度、美术与音效反馈", "3-15 · 小小游戏制作人：家人试玩、找 Bug 迭代与分享", "3-16 · 产品需求调研与选题", "3-17 · 产品官网、介绍文案与宣传海报", "3-18 · 产品介绍与模拟发布会", "3-19 · 职业探索：AI 时代的三条方向线", "3-20 · 《个人 AI 作品集》整理与 1 分钟项目路演", "4-01 · 如何读懂 AI-Hot 网站", "4-02 · 去哪里持续关注 AI 前沿", "4-03 · 持续更新（滚动专栏）", "4-04 · 2026 年 AI 发展到哪了：给家长的一张地图", "4-06 · 能动性与 AI 时代的通才（AI 会取代什么、放大什么）"]];
 const names=['线上课程','线下体验','学员作品','活动展示栏','联系方式'],sections=[...document.querySelectorAll('section')],nav=document.querySelector('nav')
@@ -211,7 +229,7 @@ function rail(d){
  image.loading='lazy';image.decoding='async';image.src=c;image.alt='';arrow.textContent='↗';link.append(image,arrow,t);return link
  }))
 }
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||pop.open)return;let k=e.key;if(k==='Escape'&&labBox.classList.contains('big'))expandLab();else if('12345'.includes(k))go(+k-1);else if(k==='ArrowRight')go(idx+1);else if(k==='ArrowLeft')go(idx-1);else if(k.toLowerCase()==='f')full()})
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||pop.open||parentTalk.open)return;let k=e.key;if(k==='Escape'&&labBox.classList.contains('big'))expandLab();else if('12345'.includes(k))go(+k-1);else if(k==='ArrowRight')go(idx+1);else if(k==='ArrowLeft')go(idx-1);else if(k.toLowerCase()==='f')full()})
 
 const art=['assets/2ce4b6882df89a2d.jpg','assets/e90f9b6a4551c365.jpg','assets/9a4c2bc8cda5e299.jpg','assets/7a720570a789b475.jpg']
 document.getElementById('ceoArt').src=art[0]
@@ -252,5 +270,38 @@ function poster(i){
 }
 step(0);rail(0);go(location.hash==='#ceo'?3:location.hash==='#works'?2:0)
 lab.addEventListener('load',()=>lab.contentDocument.addEventListener('keydown',e=>{if(e.key==='Escape'&&labBox.classList.contains('big'))expandLab()}))
+
+let talkIndex=0,talkOwnFullscreen=false
+const talkTotal=30
+function turnParentTalk(n){
+ if(!Number.isFinite(n))n=talkIndex
+ talkIndex=Math.max(0,Math.min(talkTotal-1,Math.trunc(n)))
+ talkError.hidden=true
+ talkSlide.src='assets/parent-talk/page-'+String(talkIndex+1).padStart(2,'0')+'.webp'
+ talkSlide.alt='AI 时代孩子真正需要的能力 · 第 '+(talkIndex+1)+' 页'
+ talkPage.value=talkIndex+1
+ talkPrevious.disabled=talkIndex===0;talkNext.disabled=talkIndex===talkTotal-1
+ talkStatus.textContent=''
+ if(talkIndex+1<talkTotal){const next=new Image();next.src='assets/parent-talk/page-'+String(talkIndex+2).padStart(2,'0')+'.webp'}
+}
+function openParentTalk(){film.pause();if(pop.open)pop.close();parentTalk.showModal();parentTalk.classList.toggle('talkFull',!!document.fullscreenElement);turnParentTalk(talkIndex)}
+async function closeParentTalk(){if(talkOwnFullscreen&&document.fullscreenElement)await document.exitFullscreen();parentTalk.close()}
+async function fullscreenParentTalk(){
+ const expanded=parentTalk.classList.toggle('talkFull')
+ talkFullscreen.textContent=expanded?'退出全屏':'⛶ 全屏讲解';talkStatus.textContent=''
+ try{if(expanded&&!document.fullscreenElement){await document.documentElement.requestFullscreen();talkOwnFullscreen=true}else if(!expanded&&talkOwnFullscreen&&document.fullscreenElement)await document.exitFullscreen()}
+ catch{talkOwnFullscreen=false;talkStatus.textContent='已铺满窗口'}
+}
+talkSlide.onerror=()=>talkError.hidden=false
+parentTalk.addEventListener('close',()=>parentTalkEntry.focus())
+document.addEventListener('fullscreenchange',()=>{const active=!!document.fullscreenElement;parentTalk.classList.toggle('talkFull',active);talkFullscreen.textContent=active?'退出全屏':'⛶ 全屏讲解';if(!active)talkOwnFullscreen=false})
+parentTalk.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target===talkPage)return
+ if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();turnParentTalk(talkIndex+1)}
+ else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();turnParentTalk(talkIndex-1)}
+ else if(e.key==='Home'){e.preventDefault();turnParentTalk(0)}
+ else if(e.key==='End'){e.preventDefault();turnParentTalk(talkTotal-1)}
+ else if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreenParentTalk()}
+})
 </script></html>
 
