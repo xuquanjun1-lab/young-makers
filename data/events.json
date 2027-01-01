@@ -1,6 +1,17 @@
 {
-  "generatedAt": "2026-11-27T12:17:44.302Z",
-  "source": "feishu-cli",
-  "count": 0,
-  "events": []
+  "generatedAt": "2027-01-02T01:22:00+08:00",
+  "source": "manual",
+  "count": 1,
+  "events": [
+    {
+      "id": "camp-2027-01-02",
+      "title": "AI 线下半日营",
+      "start": 1798819200000,
+      "end": 1798905600000,
+      "summary": "查看活动课件，提交今天的作品",
+      "cover": "./assets/events/camp-2027-01-02.png",
+      "href": "./camp-2027-01-02.html",
+      "sameTab": true
+    }
+  ]
 }
